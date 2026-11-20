@@ -1,5 +1,7 @@
 Import-Module -Name "$PSScriptRoot\SupportDiagnostic.psm1" -Force
 
-$SystemInfo = Get-SDSystemInfo
+<#$SystemInfo = Get-SDSystemInfo#>
+$HardwareInfo = Get-SDHardwareInfo
 
-$SystemInfo
+<#$SystemInfo#>
+$HardwareInfo.Volumes | Measure-Object
