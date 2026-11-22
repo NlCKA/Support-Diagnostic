@@ -2,5 +2,7 @@
 . "$PSScriptRoot\Collectors\Hardware.ps1"
 . "$PSScriptRoot\Collectors\Network.ps1"
 . "$PSScriptRoot\Core\Diagnostic.ps1" 
+. "$PSScriptRoot\Output\Console.ps1" 
+. "$PSScriptRoot\Output\Formatting.ps1" 
 
-Export-ModuleMember -Function Get-SDSystemInfo, Get-SDHardwareInfo, Get-SDNetworkInfo, Invoke-SDDiagnostic
+Export-ModuleMember -Function Get-SDSystemInfo, Get-SDHardwareInfo, Get-SDNetworkInfo, Invoke-SDDiagnostic, Show-SDDiagnostic
