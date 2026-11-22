@@ -1,9 +1,8 @@
 Import-Module -Name "$PSScriptRoot\SupportDiagnostic.psm1" -Force
 
-# $SystemInfo = Get-SDSystemInfo
-# $HardwareInfo = Get-SDHardwareInfo
-$NetworkInfo = Get-SDNetworkInfo
+$Diagnostic = Invoke-SDDiagnostic
 
-# $SystemInfo
-# $HardwareInfo.Volumes | Format-Table
-$NetworkInfo.Adapters
+$Diagnostic.Duration.TotalSeconds
+$Diagnostic.System.ComputerName
+$Diagnostic.Hardware.ProcessorName
+$Diagnostic.Network.Adapters.Count
