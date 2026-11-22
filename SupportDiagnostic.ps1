@@ -6,4 +6,4 @@ $NetworkInfo = Get-SDNetworkInfo
 
 # $SystemInfo
 # $HardwareInfo.Volumes | Format-Table
-$NetworkInfo.Adapter
+$NetworkInfo.Adapters
