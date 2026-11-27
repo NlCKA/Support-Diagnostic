@@ -4,6 +4,7 @@ function Invoke-SDDiagnostic {
     $HardwareInfo = Get-SDHardwareInfo
     $NetworkInfo = Get-SDNetworkInfo
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
+    $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
     $MemoryAnalysis = Invoke-SDMemoryAnalysis -Hardware $HardwareInfo
     $FinishedAt = Get-Date
 
@@ -16,6 +17,7 @@ function Invoke-SDDiagnostic {
         Analysis = [PSCustomObject]@{
             Storage = $StorageAnalysis
             Memory = $MemoryAnalysis
+            Network = $NetworkAnalysis
         }
         Duration = New-TimeSpan -Start $StartedAt -End $FinishedAt
     }
@@ -52,3 +54,16 @@ function Invoke-SDMemoryAnalysis {
     
     $Result
 }
+
+function Invoke-SDNetworkAnalysis {
+    param (
+        $Network
+    )
+    $Result = foreach ($Adapter in $Network.Adapters) {
+        Test-SDAPIPARule -Value $Adapter.InterfaceIPV4Address `
+            -InterfaceName $Adapter.InterfaceName `
+            -InterfaceStatus $Adapter.InterfaceStatus
+    }
+    $Result
+}
+

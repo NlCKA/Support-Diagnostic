@@ -109,11 +109,52 @@ function Test-SDMemoryRule {
     $MemoryReturn
 }
 
+function Test-SDAPIPARule {
+    param (
+        [string]$Value,
+        [string]$InterfaceName,
+        [string]$InterfaceStatus
+    )
 
-Test-SDMemoryRule -Value 45
-Test-SDMemoryRule -Value 80
-Test-SDMemoryRule -Value 85
-Test-SDMemoryRule -Value 90
-Test-SDMemoryRule -Value 95
-Test-SDMemoryRule -Value $null
-Test-SDMemoryRule -Value 120
+    $Status = "Unknown"
+    $InterfaceMessage = "Adresse IP invalide ou absente"
+    $parsedIp = $null
+
+    if ($InterfaceStatus -ne "Up") {
+        $Status = "Skipped"
+        $InterfaceMessage = "Contrôle ignoré : interface non active"
+    } else {
+        if (-not [string]::IsNullOrWhiteSpace($Value) -and [System.Net.IPAddress]::TryParse($Value, [ref]$parsedIp)) {
+            if ($parsedIp.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork) {
+                $Bytes = $parsedIp.GetAddressBytes()
+                $isApipa = ($bytes[0] -eq 169 -and $bytes[1] -eq 254) 
+    
+                if ($isApipa) {
+                    $Status = "Warning"
+                    $InterfaceMessage = "Adresse APIPA détectée"
+                } else {
+                    $Status = "OK"
+                    $InterfaceMessage = "Adresse IPv4 non APIPA"
+                }
+            } else {
+                $Status = "Unknown"
+                $InterfaceMessage = "Adresse fournie non IPv4"
+            }
+        }
+    }
+
+    $Results = [PSCustomObject]@{
+        ID = "NETWORK_APIPA"
+        Status = $Status
+        Value = $Value
+        Target = "$InterfaceName"
+        Message = $InterfaceMessage
+    }
+    $Results
+}
+
+
+Test-SDAPIPARule `
+    -Value "169.254.12.45" `
+    -InterfaceName "Ethernet 2" `
+    -InterfaceStatus "Up"
