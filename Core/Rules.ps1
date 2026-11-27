@@ -161,7 +161,7 @@ function Test-SDGatewayRule {
         [nullable[bool]]$GatewayExpected        
     )
     $Status = "Unknown"
-    $InterfaceMessage = "Status de la passerelle et de l'interface inconnue"
+    $InterfaceMessage = "État de l'interface indéterminé"
 
     if ($InterfaceStatus -ne "Up") {
         $Status = "Skipped"
@@ -169,17 +169,17 @@ function Test-SDGatewayRule {
     } else {
         if (-not [string]::IsNullOrWhiteSpace($DefaultGateway)) {
             $Status = "OK"
-            $InterfaceMessage = "Interface contient une passerelle"
+            $InterfaceMessage = "Passerelle par défaut configurée"
         } else {
             if ($null -eq $GatewayExpected){
                 $Status = "Unknown"
-                $InterfaceMessage = "Interface sans passerelle et on sait pas si il en faut"
+                $InterfaceMessage = "Nécessité d'une passerelle indéterminée"
             } elseif ($GatewayExpected) {
                 $Status = "Warning"
-                $InterfaceMessage = "Interface sans passerelle et une est requise"
+                $InterfaceMessage = "Passerelle absente alors qu'elle est attendue"
             } else {
                 $Status = "OK"
-                $InterfaceMessage = "Interface sans passerelle et il en faut pas"
+                $InterfaceMessage = "Aucune passerelle nécessaire sur cette interface"
             }
         }
     }
@@ -193,13 +193,59 @@ function Test-SDGatewayRule {
     $Results
 }
 
+function Test-SDDefaultRouteRule {
+    param (
+        [string]$InterfaceName,
+        [string]$InterfaceStatus,
+        [string]$DefaultGateway,
+        [nullable[bool]]$HasDefaultRoute
+    )
 
-Test-SDGatewayRule -InterfaceName "Ethernet 2" -InterfaceStatus "Up" -DefaultGateway "10.0.0.5" -GatewayExpected $true
+    $Status = "Unknown"
+    $InterfaceMessage = "Status de la passerelle et de l'interface inconnue"
 
-Test-SDGatewayRule -InterfaceName "Ethernet 2" -InterfaceStatus "Up" -DefaultGateway $null -GatewayExpected $true
+    if ($InterfaceStatus -ne "Up") {
+        $Status = "Skipped"
+        $InterfaceMessage = "Contrôle ignoré : interface non active"
+    } elseif ($null -eq $HasDefaultRoute) {
+        $Status = "Unknown"
+        $InterfaceMessage = "Impossible de déterminer la présence d'une route par défaut"
+    } elseif (-not [string]::IsNullOrWhiteSpace($DefaultGateway)) {
+        if ($HasDefaultRoute) {
+            $Status = "OK"
+            $InterfaceMessage = "Passerelle configurée et route par défaut présente"
+        } else {
+            $Status = "Warning"
+            $InterfaceMessage = "Passerelle configurée, mais aucune route par défaut détectée"       
+        }
+    } else {
+        if ($HasDefaultRoute) {
+            $Status = "Info"
+            $InterfaceMessage = "Route par défaut présente sans passerelle classique"
+        } else {
+            $Status = "Info"
+            $InterfaceMessage = "Aucune route par défaut ni passerelle configurée"
+        }
+    }
 
-Test-SDGatewayRule -InterfaceName "WSL" -InterfaceStatus "Up" -DefaultGateway $null -GatewayExpected $false
+    $Results = [PSCustomObject]@{
+        ID = "NETWORK_DEFAULT_ROUTE"
+        Status = $Status
+        Value = $DefaultGateway
+        Target = "$InterfaceName"
+        HasDefaultRoute = $HasDefaultRoute
+        Message = $InterfaceMessage
+    }
+    $Results
+}
 
-Test-SDGatewayRule -InterfaceName "VPN" -InterfaceStatus "Up" -DefaultGateway $null -GatewayExpected $null
 
-Test-SDGatewayRule -InterfaceName "Ethernet" -InterfaceStatus "Disconnected" -DefaultGateway $null -GatewayExpected $true
+Test-SDDefaultRouteRule -InterfaceName "Ethernet" -InterfaceStatus "Up" -DefaultGateway "10.0.0.5" -HasDefaultRoute $true
+
+Test-SDDefaultRouteRule -InterfaceName "Ethernet" -InterfaceStatus "Up" -DefaultGateway "10.0.0.5" -HasDefaultRoute $false
+
+Test-SDDefaultRouteRule -InterfaceName "WSL" -InterfaceStatus "Up" -DefaultGateway $null -HasDefaultRoute $false
+
+Test-SDDefaultRouteRule -InterfaceName "Ethernet" -InterfaceStatus "Up" -DefaultGateway $null -HasDefaultRoute $null
+
+Test-SDDefaultRouteRule -InterfaceName "VPN" -InterfaceStatus "Disconnected" -DefaultGateway $null -HasDefaultRoute $false

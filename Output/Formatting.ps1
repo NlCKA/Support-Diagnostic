@@ -30,12 +30,15 @@ function Format-SDDuration {
     )
 
     if ($null -ne $Value) {
+        $DayText = if ($Value.Days -eq 1) { "jour" } else { "jours" }
+        $HourText = if ($Value.Hours -eq 1) { "heure" } else { "heures" }
+        $MinuteText = if ($Value.Minutes -eq 1) { "minute" } else { "minutes" }
         if (0 -ne $Value.Days) {
-            $FormattedValue = "$($Value.Days) jours, $($Value.Hours) heures, $($Value.Minutes) minutes"
+            $FormattedValue = "$($Value.Days) $DayText, $($Value.Hours) $HourText, $($Value.Minutes) $MinuteText"
         } elseif ($Value.Hours -ne 0){
-            $FormattedValue = "$($Value.Hours) heures, $($Value.Minutes) minutes"
+            $FormattedValue = "$($Value.Hours) $HourText, $($Value.Minutes) $MinuteText"
         } elseif ($Value.Minutes -ne 0) {
-            $FormattedValue = "$($Value.Minutes) minutes"
+            $FormattedValue = "$($Value.Minutes) $MinuteText"
         } else {
             $FormattedValue = "0 minute"
         }
