@@ -1,15 +1,4 @@
-﻿function Write-SDConsoleLine {
-    param (
-        [string]$Label,
-        $Value
-    )
-    if ($null -eq $Value) {
-        $Value = "Indisponible"
-    }
-
-    Write-Host("{0,-20} : {1}" -f $Label, $Value)
-}
-function Show-SDDiagnostic {
+﻿function Show-SDDiagnostic {
     param (
         $Diagnostic
     )
@@ -38,9 +27,7 @@ function Show-SDDiagnostic {
 
     Write-Host("`n[STOCKAGE]")
     foreach ($Result in $Diagnostic.Analysis.Storage) {
-        $Value = Format-SDPercentage -Value $Result.Value
-
-        Write-Host("[$($Result.Status)] $($Result.Volume): - $Value disponibles")
+        Write-SDAnalysisResult -Result $Result
     }
 
     # foreach($Volume in $Volumes) {

@@ -32,6 +32,7 @@ function Test-SDStorageRule {
         Status = $SpacePercentStatus
         Volume = $VolumeLetter
         Value = $Value
+        Target = "${VolumeLetter}"
         Unit = "%"
         WarningThreshold = $WarningThreshold
         ErrorThreshold = $ErrorThreshold
