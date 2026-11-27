@@ -9,8 +9,8 @@ $Diagnostic = Invoke-SDDiagnostic
 # # $Diagnostic.Hardware
 # # $Diagnostic.Analysis.Storage
 # # $Diagnostic.Analysis.Memory
-$network = $Diagnostic.Analysis.Network
-$network | Format-Table Target, Status, Value, Message -AutoSize
+$Diagnostic.Analysis.Network |
+    Format-Table ID, Target, Status, Message -AutoSize
 
 # $Output = Show-SDDiagnostic -Diagnostic $Diagnostic
 
