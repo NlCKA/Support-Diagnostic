@@ -1,11 +1,17 @@
 function Get-SDNetworkInfo {
     $NetAdapterInfo = $null
-    
+    $DefaultRoutes = $null  
     try {
         $NetAdapterInfo = Get-NetAdapter -ErrorAction Stop
     }
     catch {
         Write-Warning "Impossible de recuperer les informations de l'adaptateur réseau : $($_.Exception.Message)"
+    }
+    try {
+        $DefaultRoutes = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -ErrorAction Stop)
+    }
+    catch {
+        Write-Warning "Impossible de recuperer les information des routes par defaut : $($_.Exception.Message)"
     }
     
 
@@ -22,7 +28,7 @@ function Get-SDNetworkInfo {
             }
             try {
                 
-                $IPConfig = Get-NetIPConfiguration -InterfaceIndex $Adapter.ifIndex
+                $IPConfig = Get-NetIPConfiguration -InterfaceIndex $Adapter.ifIndex -ErrorAction Stop
             }
             catch {
                 Write-Warning "Impossible de recuperer les informations de l'interface : $($_.Exception.Message)"
@@ -32,6 +38,17 @@ function Get-SDNetworkInfo {
             }
             catch {
                 Write-Warning "Impossible de recuperer les informations DHCP : $($_.Exception.Message)"
+            }
+            $interfaceRoutes = @(
+                $DefaultRoutes | Where-Object {
+                    $_.InterfaceIndex -eq $Adapter.ifIndex 
+                }
+            )
+            if ($null -ne $DefaultRoutes) {
+                $HasDefaultRoute = ($interfaceRoutes.Count -gt 0)
+            }
+            else {
+                $HasDefaultRoute = $null
             }
 
             $Return = [PSCustomObject]@{
@@ -48,6 +65,8 @@ function Get-SDNetworkInfo {
                 InterfaceDNSServers = $DNSInfo.ServerAddresses
                 
                 InterfaceDHCPStatus = $DHCPInfo.Dhcp
+
+                HasDefaultRoute = $HasDefaultRoute
             }
 
         $Return 

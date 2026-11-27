@@ -153,8 +153,53 @@ function Test-SDAPIPARule {
     $Results
 }
 
+function Test-SDGatewayRule {
+    param (
+        [string]$InterfaceName,
+        [string]$InterfaceStatus,
+        [string]$DefaultGateway,
+        [nullable[bool]]$GatewayExpected        
+    )
+    $Status = "Unknown"
+    $InterfaceMessage = "Status de la passerelle et de l'interface inconnue"
 
-Test-SDAPIPARule `
-    -Value "169.254.12.45" `
-    -InterfaceName "Ethernet 2" `
-    -InterfaceStatus "Up"
+    if ($InterfaceStatus -ne "Up") {
+        $Status = "Skipped"
+        $InterfaceMessage = "Contrôle ignoré : interface non active"
+    } else {
+        if (-not [string]::IsNullOrWhiteSpace($DefaultGateway)) {
+            $Status = "OK"
+            $InterfaceMessage = "Interface contient une passerelle"
+        } else {
+            if ($null -eq $GatewayExpected){
+                $Status = "Unknown"
+                $InterfaceMessage = "Interface sans passerelle et on sait pas si il en faut"
+            } elseif ($GatewayExpected) {
+                $Status = "Warning"
+                $InterfaceMessage = "Interface sans passerelle et une est requise"
+            } else {
+                $Status = "OK"
+                $InterfaceMessage = "Interface sans passerelle et il en faut pas"
+            }
+        }
+    }
+    $Results = [PSCustomObject]@{
+        ID = "NETWORK_GATEWAY"
+        Status = $Status
+        Value = $DefaultGateway
+        Target = "$InterfaceName"
+        Message = $InterfaceMessage
+    }
+    $Results
+}
+
+
+Test-SDGatewayRule -InterfaceName "Ethernet 2" -InterfaceStatus "Up" -DefaultGateway "10.0.0.5" -GatewayExpected $true
+
+Test-SDGatewayRule -InterfaceName "Ethernet 2" -InterfaceStatus "Up" -DefaultGateway $null -GatewayExpected $true
+
+Test-SDGatewayRule -InterfaceName "WSL" -InterfaceStatus "Up" -DefaultGateway $null -GatewayExpected $false
+
+Test-SDGatewayRule -InterfaceName "VPN" -InterfaceStatus "Up" -DefaultGateway $null -GatewayExpected $null
+
+Test-SDGatewayRule -InterfaceName "Ethernet" -InterfaceStatus "Disconnected" -DefaultGateway $null -GatewayExpected $true

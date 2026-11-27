@@ -48,7 +48,8 @@ function Invoke-SDMemoryAnalysis {
 
     $UsedPercentage = $Hardware.UsedMemoryPercentage
 
-    $Result = Test-SDMemoryRule -Value $UsedPercentage `
+    $Result = Test-SDMemoryRule `
+        -Value $UsedPercentage `
         -WarningThreshold 80 `
         -ErrorThreshold 90
     
@@ -60,9 +61,16 @@ function Invoke-SDNetworkAnalysis {
         $Network
     )
     $Result = foreach ($Adapter in $Network.Adapters) {
-        Test-SDAPIPARule -Value $Adapter.InterfaceIPV4Address `
+        Test-SDAPIPARule `
+            -Value $Adapter.InterfaceIPV4Address `
             -InterfaceName $Adapter.InterfaceName `
             -InterfaceStatus $Adapter.InterfaceStatus
+
+        Test-SDGatewayRule `
+            -InterfaceName $Adapter.InterfaceName `
+            -InterfaceStatus $Adapter.InterfaceStatus `
+            -DefaultGateway $Adapter.InterfaceDefaultGateway `
+            -GatewayExpected $null
     }
     $Result
 }
