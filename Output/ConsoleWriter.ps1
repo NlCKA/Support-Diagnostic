@@ -18,6 +18,15 @@ function Write-SDAnalysisResult {
     $Target = $Results.Target
     $Message = $Results.Message
 
-    Write-Host("[$Status] $Target - $Message")
+    switch ($Results.Status) {
+        "OK" { $Color = "Green" }
+        "Warning" { $Color = "Yellow" }
+        "Error" { $Color = "Red" }
+        "Unknown" { $Color = "Gray" }
+        default { $Color = "White" }
+    }
+
+    Write-Host "[$Status] " -ForegroundColor $Color -NoNewline
+    Write-Host "$Target - $Message"
     
 }

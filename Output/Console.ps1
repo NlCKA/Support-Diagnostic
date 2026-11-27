@@ -15,18 +15,22 @@
 
 
     Write-Host("`n[MATERIEL]")
-    $TotalMemory = Format-SDSize -Value $Diagnostic.Hardware.TotalMemory
-    $UsedMemory = Format-SDSize -Value $Diagnostic.Hardware.UsedMemory
-    $MemoryPercentage = Format-SDPercentage -Value $Diagnostic.Hardware.UsedMemoryPercentage
+    # $TotalMemory = Format-SDSize -Value $Diagnostic.Hardware.TotalMemory
+    # $UsedMemory = Format-SDSize -Value $Diagnostic.Hardware.UsedMemory
+    # $MemoryPercentage = Format-SDPercentage -Value $Diagnostic.Hardware.UsedMemoryPercentage
     
     # $Volumes = $Diagnostic.Hardware.Volumes | Sort-Object -Property VolumeLetter
     
-    Write-SDConsoleLine -Label "Processeur" -Value $Diagnostic.Hardware.ProcessorName
-    Write-SDConsoleLine -Label "Mémoire total"  -Value $TotalMemory
-    Write-SDConsoleLine -Label "Mémoire utilisée" -Value "$UsedMemory ($MemoryPercentage)"
+    # Write-SDConsoleLine -Label "Processeur" -Value $Diagnostic.Hardware.ProcessorName
+    # Write-SDConsoleLine -Label "Mémoire total"  -Value $TotalMemory
+    # Write-SDConsoleLine -Label "Mémoire utilisée" -Value "$UsedMemory ($MemoryPercentage)"
+    Write-Host("`n`t[ANALYSE MEMOIRE]")
+    Write-Host "`t`t" -NoNewline
+    Write-SDAnalysisResult -Result $Diagnostic.Analysis.Memory
 
-    Write-Host("`n[STOCKAGE]")
+    Write-Host("`n`t[STOCKAGE]")
     foreach ($Result in $Diagnostic.Analysis.Storage) {
+        Write-Host "`t`t" -NoNewline
         Write-SDAnalysisResult -Result $Result
     }
 

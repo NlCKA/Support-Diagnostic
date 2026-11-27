@@ -1,4 +1,4 @@
-function Get-SDThresholdStatus {
+﻿function Get-SDThresholdStatus {
     param (
         [nullable[double]]$Value,
         [double]$WarningThreshold,
@@ -47,7 +47,8 @@ function Test-SDStorageRule {
         [double]$WarningThreshold = 20,
         [double]$ErrorThreshold = 10
     )
-    $SpacePercentStatus = $SpacePercentStatus = Get-SDThresholdStatus `
+
+    $SpacePercentStatus = Get-SDThresholdStatus `
         -Value $Value `
         -WarningThreshold $WarningThreshold `
         -ErrorThreshold $ErrorThreshold `
@@ -57,7 +58,7 @@ function Test-SDStorageRule {
         "OK" { $SpaceStatusMessage = "Espace disque disponible suffisant" }
         "Warning" { $SpaceStatusMessage = "Espace disque disponible faible" }
         "Error" { $SpaceStatusMessage = "Espace disque disponible critique" }
-        Default { $SpaceStatusMessage = "Impossible de determiner le status du disque" }
+        Default { $SpaceStatusMessage = "Impossible de déterminer le statut du disque" }
     }
 
     $StorageReturn = [PSCustomObject]@{
@@ -75,14 +76,44 @@ function Test-SDStorageRule {
     $StorageReturn
 }
 
+function Test-SDMemoryRule {
+    param (
+        [nullable[double]]$Value,
+        [double]$WarningThreshold = 80,
+        [double]$ErrorThreshold = 90
+    )
+    $UsedPercentStatus = Get-SDThresholdStatus `
+        -Value $Value `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold `
+        -Direction "HigherIsWorse"
 
-# Stockage
-Get-SDThresholdStatus -Value 15 -WarningThreshold 20 -ErrorThreshold 10 -Direction "LowerIsWorse"
+    switch ($UsedPercentStatus) {
+        "OK" { $MemoryStatusMessage = "Utilisation de la mémoire normale" }
+        "Warning" { $MemoryStatusMessage = "Utilisation de la mémoire élevée" }
+        "Error" { $MemoryStatusMessage = "Utilisation de la mémoire critique" }
+        "Unknown" { $MemoryStatusMessage = "Impossible de déterminer l'utilisation de la mémoire" }
+        Default { $MemoryStatusMessage = "Impossible de déterminer le statut de la mémoire" }
+    }
 
-# Mémoire
-Get-SDThresholdStatus -Value 80 -WarningThreshold 80 -ErrorThreshold 90 -Direction "HigherIsWorse"
+    $MemoryReturn = [PSCustomObject]@{
+        ID = "MEMORY_USED"
+        Status = $UsedPercentStatus
+        Value = $Value
+        Target = "RAM"
+        Unit = "%"
+        WarningThreshold = $WarningThreshold
+        ErrorThreshold = $ErrorThreshold
+        Message = $MemoryStatusMessage
+    }
+    $MemoryReturn
+}
 
-Get-SDThresholdStatus -Value 90 -WarningThreshold 80 -ErrorThreshold 90 -Direction "HigherIsWorse"
 
-# Donnée indisponible
-Get-SDThresholdStatus -Value $null -WarningThreshold 80 -ErrorThreshold 90 -Direction "HigherIsWorse"
+Test-SDMemoryRule -Value 45
+Test-SDMemoryRule -Value 80
+Test-SDMemoryRule -Value 85
+Test-SDMemoryRule -Value 90
+Test-SDMemoryRule -Value 95
+Test-SDMemoryRule -Value $null
+Test-SDMemoryRule -Value 120

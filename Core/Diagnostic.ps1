@@ -4,6 +4,7 @@ function Invoke-SDDiagnostic {
     $HardwareInfo = Get-SDHardwareInfo
     $NetworkInfo = Get-SDNetworkInfo
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
+    $MemoryAnalysis = Invoke-SDMemoryAnalysis -Hardware $HardwareInfo
     $FinishedAt = Get-Date
 
     $Return = [PSCustomObject]@{
@@ -14,6 +15,7 @@ function Invoke-SDDiagnostic {
         Network = $NetworkInfo
         Analysis = [PSCustomObject]@{
             Storage = $StorageAnalysis
+            Memory = $MemoryAnalysis
         }
         Duration = New-TimeSpan -Start $StartedAt -End $FinishedAt
     }
@@ -34,5 +36,19 @@ function Invoke-SDStorageAnalysis {
             -VolumeLetter $Volume.VolumeLetter
     }
 
+    $Result
+}
+
+function Invoke-SDMemoryAnalysis {
+    param (
+        $Hardware
+    )
+
+    $UsedPercentage = $Hardware.UsedMemoryPercentage
+
+    $Result = Test-SDMemoryRule -Value $UsedPercentage `
+        -WarningThreshold 80 `
+        -ErrorThreshold 90
+    
     $Result
 }
