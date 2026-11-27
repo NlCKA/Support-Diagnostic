@@ -9,7 +9,6 @@
 
     Write-Host("{0,-20} : {1}" -f $Label, $Value)
 }
-
 function Show-SDDiagnostic {
     param (
         $Diagnostic
@@ -31,18 +30,24 @@ function Show-SDDiagnostic {
     $UsedMemory = Format-SDSize -Value $Diagnostic.Hardware.UsedMemory
     $MemoryPercentage = Format-SDPercentage -Value $Diagnostic.Hardware.UsedMemoryPercentage
     
-    $Volumes = $Diagnostic.Hardware.Volumes | Sort-Object -Property VolumeLetter
+    # $Volumes = $Diagnostic.Hardware.Volumes | Sort-Object -Property VolumeLetter
     
     Write-SDConsoleLine -Label "Processeur" -Value $Diagnostic.Hardware.ProcessorName
     Write-SDConsoleLine -Label "Mémoire total"  -Value $TotalMemory
     Write-SDConsoleLine -Label "Mémoire utilisée" -Value "$UsedMemory ($MemoryPercentage)"
 
+    Write-Host("`n[STOCKAGE]")
+    foreach ($Result in $Diagnostic.Analysis.Storage) {
+        $Value = Format-SDPercentage -Value $Result.Value
 
-    foreach($Volume in $Volumes) {
-        $FreeSpace = Format-SDSize -Value $Volume.VolumeRemainingSize
-        $FreeSpacePercent = Format-SDPercentage -Value $Volume.VolumeFreeSpacePercent
-        Write-SDConsoleLine -Label "Stockage" -Value "$($Volume.VolumeLetter): $FreeSpace disponibles ($FreeSpacePercent)"
+        Write-Host("[$($Result.Status)] $($Result.Volume): - $Value disponibles")
     }
+
+    # foreach($Volume in $Volumes) {
+    #     $FreeSpace = Format-SDSize -Value $Volume.VolumeRemainingSize
+    #     $FreeSpacePercent = Format-SDPercentage -Value $Volume.VolumeFreeSpacePercent
+    #     Write-SDConsoleLine -Label "Stockage" -Value "$($Volume.VolumeLetter): $FreeSpace disponibles ($FreeSpacePercent)"
+    # }
 
     Write-Host("`n[RESEAU]")
     $Adapters = $Diagnostic.Network.Adapters | Sort-Object -Property InterfaceIndex
