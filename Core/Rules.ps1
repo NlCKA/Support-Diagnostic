@@ -238,14 +238,3 @@ function Test-SDDefaultRouteRule {
     }
     $Results
 }
-
-
-Test-SDDefaultRouteRule -InterfaceName "Ethernet" -InterfaceStatus "Up" -DefaultGateway "10.0.0.5" -HasDefaultRoute $true
-
-Test-SDDefaultRouteRule -InterfaceName "Ethernet" -InterfaceStatus "Up" -DefaultGateway "10.0.0.5" -HasDefaultRoute $false
-
-Test-SDDefaultRouteRule -InterfaceName "WSL" -InterfaceStatus "Up" -DefaultGateway $null -HasDefaultRoute $false
-
-Test-SDDefaultRouteRule -InterfaceName "Ethernet" -InterfaceStatus "Up" -DefaultGateway $null -HasDefaultRoute $null
-
-Test-SDDefaultRouteRule -InterfaceName "VPN" -InterfaceStatus "Disconnected" -DefaultGateway $null -HasDefaultRoute $false
