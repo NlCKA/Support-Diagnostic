@@ -71,6 +71,12 @@ function Invoke-SDNetworkAnalysis {
             -InterfaceStatus $Adapter.InterfaceStatus `
             -DefaultGateway $Adapter.InterfaceDefaultGateway `
             -GatewayExpected $null
+
+        Test-SDDefaultRouteRule `
+            -InterfaceName $Adapter.InterfaceName `
+            -InterfaceStatus $Adapter.InterfaceStatus `
+            -DefaultGateway $Adapter.InterfaceDefaultGateway `
+            -HasDefaultRoute $Adapter.HasDefaultRoute
     }
     $Result
 }

@@ -1,6 +1,8 @@
 ﻿function Show-SDDiagnostic {
     param (
-        $Diagnostic
+        $Diagnostic,
+        [ValidateSet("Summary", "Detailed")]
+        [string]$ViewMode = "Detailed"
     )
     $UpTime = Format-SDDuration -Value $Diagnostic.System.UpTime
 
@@ -16,23 +18,22 @@
 
     Write-Host("`n[MATERIEL]")
     
-    Write-Host("`t[ANALYSE MEMOIRE]")
-    Write-Host "`t`t" -NoNewline
-    Write-SDAnalysisResult -Result $Diagnostic.Analysis.Memory
+    Write-SDAnalysisSection `
+        -Title "ANALYSE MEMOIRE" `
+        -Results @($Diagnostic.Analysis.Memory) `
+        -ViewMode $ViewMode
 
-    Write-Host("`t[STOCKAGE]")
-    foreach ($Result in $Diagnostic.Analysis.Storage) {
-        Write-Host "`t`t" -NoNewline
-        Write-SDAnalysisResult -Result $Result
-    }
+    Write-SDAnalysisSection `
+        -Title "STOCKAGE" `
+        -Results @($Diagnostic.Analysis.Storage) `
+        -ViewMode $ViewMode
 
     Write-Host("`n[RESEAU]")
     
-    Write-Host "`t[ANALYSE RESEAU]"
-    foreach ($Result in $Diagnostic.Analysis.Network) {
-        Write-Host "`t`t" -NoNewline
-        Write-SDAnalysisResult -Result $Result
-    }
+    Write-SDAnalysisSection `
+        -Title "ANALYSE RESEAU" `
+        -Results @($Diagnostic.Analysis.Network) `
+        -ViewMode $ViewMode
 
     # $Adapters = $Diagnostic.Network.Adapters | Sort-Object -Property InterfaceIndex
     # foreach($Adapter in $Adapters) {
