@@ -22,10 +22,25 @@ function Write-SDAnalysisResult {
     $Status = $Results.Status
     $Target = $Results.Target
     $Message = $Results.Message
+    if (-not [string]::IsNullOrWhiteSpace($Results.Value)) {
+        $Value = $Results.Value
+        if (-not [string]::IsNullOrWhiteSpace($Results.Unit)) {
+            $FormattedTarget = Format-SDPercentage -Value $Results.Value
+        } else {
+            $FormattedTarget = "$Value"
+        }
+    } else {
+        $FormattedTarget = $null
+    }
+
     
     $Color = Format-SDStatusColor -Value $Results.Status
         Write-Host "[$Status] " -ForegroundColor $Color -NoNewline
-        Write-Host "$Target - $Message"
+        if ($null -ne $FormattedTarget) {
+            Write-Host "$Target - $Message ($FormattedTarget)"
+        } else {
+            Write-Host "$Target - $Message"
+        }
 }
     
 function Write-SDAnalysisSection {
@@ -70,8 +85,10 @@ function Write-SDDiagnosticSummary {
     }
 }
 
-# $Diagnostic = Invoke-SDDiagnostic
+# $Diagnostic = 
 # $Summary = Get-SDDiagnosticSummary -Analysis $Diagnostic.Analysis
+
+# Write-SDAnalysisResult -Results $Diagnostic.Hardware.UsedMemory
 
 # # Write-Host($Summary)
 
