@@ -4,10 +4,12 @@ function Get-SDDiagnosticSummary {
     )
 
     $AllResult = @(
-        $Analysis.Memory
-        $Analysis.Storage
-        $Analysis.Network        
-    ) | Where-Object { $null -ne $_ }
+        @(
+            $Analysis.Memory
+            $Analysis.Storage
+            $Analysis.Network        
+        ) | Where-Object { $null -ne $_ }
+    )
 
     $StatusList = @(
         'OK'
@@ -33,12 +35,3 @@ function Get-SDDiagnosticSummary {
     $Result
 }
 
-
-# $Diagnostic = Invoke-SDDiagnostic
-# $Analysis = $Diagnostic.Analysis
-
-# $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
-
-# # $Summary
-
-# Write-Host $Summary | Format-Table Name, Count
