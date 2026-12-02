@@ -3,6 +3,7 @@
 . "$PSScriptRoot\Collectors\Network.ps1"
 . "$PSScriptRoot\Core\Diagnostic.ps1" 
 . "$PSScriptRoot\Core\Rules.ps1"
+. "$PSScriptRoot\Core\Thresholds.ps1"
 . "$PSScriptRoot\Output\Console.ps1" 
 . "$PSScriptRoot\Output\Formatting.ps1" 
 . "$PSScriptRoot\Output\ConsoleWriter.ps1" 

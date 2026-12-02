@@ -1,13 +1,18 @@
 ﻿function Write-SDConsoleLine {
     param (
         [string]$Label,
-        $Value
+        $Value,
+        [string]$Color = "White"
     )
     if ($null -eq $Value) {
         $Value = "Indisponible"
     }
 
-    Write-Host("{0,-20} : {1}" -f $Label, $Value)
+    if ($null -eq $Color) {
+        $Color = 'White'
+    }
+
+    Write-Host("{0,-20} : {1}" -f $Label, $Value) -ForegroundColor $Color
 }
 
 function Write-SDAnalysisResult {
@@ -19,13 +24,7 @@ function Write-SDAnalysisResult {
     $Target = $Results.Target
     $Message = $Results.Message
     
-    switch ($Results.Status) {
-        "OK" { $Color = "Green" }
-        "Warning" { $Color = "Yellow" }
-        "Error" { $Color = "Red" }
-        "Unknown" { $Color = "Gray" }
-        default { $Color = "White" }
-    }
+    $Color = Format-SDStatusColor -Value $Results.Status
         Write-Host "[$Status] " -ForegroundColor $Color -NoNewline
         Write-Host "$Target - $Message"
 }
@@ -59,3 +58,20 @@ function Write-SDAnalysisSection {
     }
      
 }
+
+function Write-SDDiagnosticSummary {
+    param (
+        $Summary
+    )
+    foreach ($Property in $Summary.PSObject.Properties) {
+        $Color = Format-SDStatusColor -Value $Property.Name
+        Write-SDConsoleLine -Label $Property.Name -Value $Property.Value -Color $Color
+    }
+}
+
+# $Diagnostic = Invoke-SDDiagnostic
+# $Summary = Get-SDDiagnosticSummary -Analysis $Diagnostic.Analysis
+
+# # Write-Host($Summary)
+
+# Write-SDDiagnosticSummary -Summary $Summary

@@ -6,7 +6,14 @@ function Invoke-SDDiagnostic {
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
     $MemoryAnalysis = Invoke-SDMemoryAnalysis -Hardware $HardwareInfo
+    $Analysis = [PSCustomObject]@{
+        Storage = $StorageAnalysis
+        Memory = $MemoryAnalysis
+        Network = $NetworkAnalysis
+    }
+    $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
     $FinishedAt = Get-Date
+
 
     $Return = [PSCustomObject]@{
         StartedAt = $StartedAt
@@ -14,11 +21,8 @@ function Invoke-SDDiagnostic {
         System = $SystemInfo
         Hardware = $HardwareInfo
         Network = $NetworkInfo
-        Analysis = [PSCustomObject]@{
-            Storage = $StorageAnalysis
-            Memory = $MemoryAnalysis
-            Network = $NetworkAnalysis
-        }
+        Analysis = $Analysis
+        Summary = $Summary
         Duration = New-TimeSpan -Start $StartedAt -End $FinishedAt
     }
 

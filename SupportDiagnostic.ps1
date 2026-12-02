@@ -12,5 +12,5 @@ $Diagnostic = Invoke-SDDiagnostic
 # $Diagnostic.Analysis.Network |
 #     Format-Table ID, Target, Status, Message -AutoSize
 
-Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Summary"
-# Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Detailed"
+# Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Summary"
+Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Detailed"

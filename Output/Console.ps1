@@ -9,6 +9,10 @@
     Write-Host("SUPPORT DIAGNOSTIC — V1")
     Write-Host("─────────────────────────────────")
 
+    Write-Host("`n[SYNTHESE]")
+    $Summary = Get-SDDiagnosticSummary -Analysis $Diagnostic.Analysis
+    Write-SDDiagnosticSummary -Summary $Summary
+
     Write-Host("[SYSTEME]")
     Write-SDConsoleLine -Label "Poste" -Value $Diagnostic.System.ComputerName
     Write-SDConsoleLine -Label "Windows" -Value $Diagnostic.System.WindowsName

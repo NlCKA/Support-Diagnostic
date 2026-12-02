@@ -47,3 +47,21 @@ function Format-SDDuration {
     }
     $FormattedValue
 }
+
+function Format-SDStatusColor {
+    param (
+        $Value
+    )
+
+    switch ($Value) {
+        "OK" { $Color = "Green" }
+        "Warning" { $Color = "Yellow" }
+        "Error" { $Color = "Red" }
+        "Unknown" { $Color = "Gray" }
+        "Info" { $Color = "Cyan" }
+        "Skipped" { $Color = "DarkGray"}
+        default { $Color = "White" }
+    }
+
+    $Color
+}
