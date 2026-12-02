@@ -7,5 +7,6 @@
 . "$PSScriptRoot\Output\Console.ps1" 
 . "$PSScriptRoot\Output\Formatting.ps1" 
 . "$PSScriptRoot\Output\ConsoleWriter.ps1" 
+. "$PSScriptRoot\Output\Groupping.ps1" 
 
 Export-ModuleMember -Function Get-SDSystemInfo, Get-SDHardwareInfo, Get-SDNetworkInfo, Invoke-SDDiagnostic, Show-SDDiagnostic

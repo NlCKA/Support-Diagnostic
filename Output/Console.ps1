@@ -27,6 +27,8 @@
         -Results @($Diagnostic.Analysis.Memory) `
         -ViewMode $ViewMode
 
+    
+    
     Write-SDAnalysisSection `
         -Title "STOCKAGE" `
         -Results @($Diagnostic.Analysis.Storage) `

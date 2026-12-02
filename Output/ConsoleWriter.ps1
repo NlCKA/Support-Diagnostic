@@ -7,7 +7,6 @@
     if ($null -eq $Value) {
         $Value = "Indisponible"
     }
-
     if ($null -eq $Color) {
         $Color = 'White'
     }
@@ -39,15 +38,17 @@ function Write-SDAnalysisSection {
 
     Write-Host "`t[$Title]"
 
-    $FilteredObject = @(
+    $FilteredResults = @(
         $Results | Where-Object {
             $ViewMode -eq "Detailed" -or
             $_.Status -in @("Warning", "Error", "Unknown")
         }
     )
 
-    if ($FilteredObject.Count -gt 0) {
-        foreach ($Object in $FilteredObject) {
+    $DisplayResults = @(Merge-SDSkippedResults -Results $FilteredResults)
+
+    if ($DisplayResults.Count -gt 0) {
+        foreach ($Object in $DisplayResults) {
             Write-Host "`t`t" -NoNewline
             Write-SDAnalysisResult -Result $Object
         }
