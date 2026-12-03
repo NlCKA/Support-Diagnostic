@@ -1,434 +1,354 @@
 # Support Diagnostic
 
-**A modular, read-only Windows diagnostic tool built with PowerShell for IT support technicians.**
-
-Support Diagnostic is a PowerShell-based tool designed to simplify workstation troubleshooting by collecting system, hardware, and network information and evaluating it through a set of diagnostic rules.
-
-The project focuses on providing structured, actionable information to IT support technicians while keeping data collection, analysis, and presentation clearly separated.
-
-> **Project status:** Work in progress — Version 1 under development.
+A lightweight, modular PowerShell diagnostic tool designed for IT support technicians working in Windows environments.
 
 ## Overview
 
-Troubleshooting a Windows workstation often requires running multiple commands, examining system information, and manually interpreting results.
+Support Diagnostic provides an initial assessment of a Windows workstation by collecting system, hardware, and network information, evaluating diagnostic rules, and presenting the results in a structured console interface.
 
-Support Diagnostic aims to streamline this process by offering:
+The project aims to simplify troubleshooting, reduce repetitive manual checks, and help IT support technicians identify potential issues.
 
-- Centralized system, hardware, and network information collection.
-- Automated evaluation of common diagnostic indicators.
-- Configurable warning and error thresholds.
-- Structured diagnostic results with consistent status levels.
-- Color-coded PowerShell console output.
-- Summary and detailed display modes.
-- A non-intrusive, read-only approach.
+Support Diagnostic is strictly diagnostic. It does not modify system settings or perform automatic repairs.
 
-**The tool does not automatically modify system settings or perform corrective actions.**
+## Current Version
+
+**v0.4.0-alpha**
+
+The project is currently under active development. Features, diagnostic rules, and internal architecture may evolve between releases.
 
 ## Features
 
 ### System Information
 
-Collects general Windows workstation information, including:
+- Computer name
+- Manufacturer and model
+- BIOS information
+- Serial number
+- Windows version and build
+- System architecture
+- Last boot time
+- System uptime
 
-- Computer name.
-- Manufacturer and model.
-- BIOS serial number and version.
-- Windows edition, version, and build number.
-- System architecture.
-- Last boot time and system uptime.
+### Hardware Diagnostics
 
-### Hardware Information
+- Processor information
+- Physical and logical processor count
+- Total, available, and used memory
+- Memory usage analysis
+- Storage capacity and usage
+- Available disk space analysis
+- Configurable rule thresholds within the source code
 
-Collects hardware and resource utilization data:
+### Network Diagnostics
 
-- Processor model.
-- Physical core and logical processor counts.
-- Total, available, and used physical memory.
-- Memory utilization percentage.
-- Storage volumes and capacities.
-- Used and available disk space in GiB.
-- Available disk space percentage.
+- Network adapter enumeration
+- Interface status
+- IPv4 configuration
+- DHCP configuration
+- DNS server configuration
+- Default gateway configuration
+- Default route detection
+- APIPA address detection
+- Network configuration consistency checks
 
-### Network Information
+### Diagnostic Engine
 
-Collects IPv4 network configuration and interface information:
+- Centralized diagnostic execution
+- Reusable diagnostic rules
+- Threshold-based evaluation
+- Standardized diagnostic result objects
+- Global diagnostic summary
+- Diagnostic execution duration
 
-- Network adapter names, descriptions, and connection states.
-- IPv4 addresses and prefix lengths.
-- Configured default gateways.
-- DNS server addresses.
-- DHCP configuration.
-- Presence of IPv4 default routes per interface.
+### Console Interface
 
-Default routes are matched to adapters using their interface indexes.
+- Structured diagnostic output
+- Centralized status colors
+- Summary and Detailed display modes
+- Display of measured values and units
+- Grouping of redundant skipped results
+- Human-readable system information
 
-## Diagnostic Engine
+### Testing
 
-Support Diagnostic evaluates collected information using independent diagnostic rules.
+- Reusable test assertions
+- Diagnostic summary tests
+- Initial skipped result grouping tests
+- Edge case validation
+- No external testing framework required
 
-Each rule returns a structured PowerShell object containing information such as:
+Automated test coverage is currently partial.
 
-| Property | Description |
-|---|---|
-| `ID` | Unique identifier for the diagnostic rule type |
-| `Status` | Diagnostic classification |
-| `Target` | Resource or interface being evaluated |
-| `Value` | Collected value |
-| `Unit` | Measurement unit, when applicable |
-| `Message` | Human-readable diagnostic description |
+## Diagnostic Statuses
 
-Additional properties may include thresholds, volume identifiers, or routing information.
+| Status | Description |
+|--------|-------------|
+| OK | No issue detected by the diagnostic rule |
+| Warning | A potential issue requires attention |
+| Error | A critical condition has been detected |
+| Unknown | Insufficient information to evaluate the rule |
+| Info | Informational result |
+| Skipped | The diagnostic rule was not evaluated |
 
-### Diagnostic Status Levels
+Diagnostic results are intended to assist troubleshooting and do not necessarily establish the root cause of an issue.
 
-| Status | Meaning |
-|---|---|
-| `OK` | The condition meets the rule's criteria |
-| `Warning` | A condition requires attention or investigation |
-| `Error` | A critical threshold has been reached |
-| `Unknown` | Insufficient, unavailable, or invalid information |
-| `Info` | Informational result without an identified anomaly |
-| `Skipped` | The check was intentionally skipped |
-
-These statuses describe rule outcomes, not definitive diagnoses.
-
-### Implemented Rules
-
-**Hardware diagnostics**
-
-| Rule ID | Description |
-|---|---|
-| `STORAGE_FREE_SPACE` | Evaluates available disk space for each volume |
-| `MEMORY_USED` | Evaluates physical memory utilization |
-
-**Network diagnostics**
-
-| Rule ID | Description |
-|---|---|
-| `NETWORK_APIPA` | Detects APIPA IPv4 addresses on active interfaces |
-| `NETWORK_GATEWAY` | Evaluates gateway presence against known requirements |
-| `NETWORK_DEFAULT_ROUTE` | Checks consistency between configured gateways and IPv4 default routes |
-
-Network rules account for inactive interfaces and avoid assuming that every active adapter requires a default gateway.
-
-Virtual network adapters, VPN interfaces, and specialized network configurations may have valid configurations that differ from conventional physical network interfaces.
-
-## Threshold Evaluation
-
-Support Diagnostic uses a reusable threshold evaluation function:
-
-`Get-SDThresholdStatus`
-
-It supports two evaluation directions:
-
-- `LowerIsWorse`: lower values indicate a more concerning condition.
-- `HigherIsWorse`: higher values indicate a more concerning condition.
-
-### Default Thresholds
-
-| Metric | OK | Warning | Error |
-|---|---|---|---|
-| Available disk space | ≥ 20% | 10% to less than 20% | Less than 10% |
-| Memory utilization | Less than 80% | 80% to less than 90% | ≥ 90% |
-
-Thresholds can be overridden through the corresponding rule parameters.
-
-Values outside the supported percentage range are classified as `Unknown`. Invalid threshold configurations trigger an exception.
-
-These thresholds are configurable diagnostic indicators, not universal standards for Windows system health.
-
-## Console Interface
-
-Support Diagnostic provides a structured PowerShell console interface with colored diagnostic statuses.
-
-The console presentation is separated from the collection and analysis components.
-
-### Display Modes
-
-**Summary mode**
-
-Displays only results classified as:
-
-- `Warning`
-- `Error`
-- `Unknown`
-
-Sections with no matching results display an informational message.
-
-**Detailed mode**
-
-Displays every diagnostic result, including `OK`, `Info`, and `Skipped`.
-
-This mode is useful for inspecting the complete diagnostic evaluation.
-
-### Example Output
-
-The following example illustrates the console structure in Summary mode.
-
-All computer names, resources, addresses, and diagnostic conditions are fictional.
-
-```text
-SUPPORT DIAGNOSTIC — V1
-─────────────────────────────────
-[SYSTEME]
-Poste                : WORKSTATION-01
-Windows              : Microsoft Windows 11 Pro
-Constructeur         : Example Manufacturer
-UpTime               : 2 jours, 4 heures, 15 minutes
-
-[MATERIEL]
-        [ANALYSE MEMOIRE]
-                Aucun résultat nécessitant une attention
-
-        [STOCKAGE]
-                [Warning] D: - Espace disque disponible faible
-
-[RESEAU]
-        [ANALYSE RESEAU]
-                [Unknown] Virtual Adapter - Nécessité d'une passerelle indéterminée
-```
-
-The actual application currently uses French console messages. The README is written in English to make the project accessible to a broader audience.
-
-## Project Architecture
-
-Support Diagnostic follows a modular architecture based on separate responsibilities.
+## Project Structure
 
 ```text
 Support-Diagnostic/
-│
-├── Collectors/
-│   ├── System.ps1
-│   ├── Hardware.ps1
-│   └── Network.ps1
-│
-├── Core/
-│   ├── Diagnostic.ps1
-│   ├── Rules.ps1
-│   └── Thresholds.ps1
-│
-├── Output/
-│   ├── Console.ps1
-│   ├── ConsoleWriter.ps1
-│   └── Formatting.ps1
-│
-├── SupportDiagnostic.psm1
-└── SupportDiagnostic.ps1
+|
+|-- Collectors/
+|   |-- System.ps1
+|   |-- Hardware.ps1
+|   `-- Network.ps1
+|
+|-- Core/
+|   |-- Diagnostic.ps1
+|   |-- Rules.ps1
+|   |-- Threshold.ps1
+|   `-- Summary.ps1
+|
+|-- Output/
+|   |-- Console.ps1
+|   |-- ConsoleWriter.ps1
+|   |-- Formatting.ps1
+|   `-- Grouping.ps1
+|
+|-- Tests/
+|   |-- TestHelpers.ps1
+|   |-- Summary.Tests.ps1
+|   |-- Grouping.Tests.ps1
+|   `-- Formatting.Tests.ps1
+|
+|-- SupportDiagnostic.psm1
+|-- SupportDiagnostic.ps1
+`-- README.md
 ```
 
-*The structure illustrates the project's modular organization. Component filenames may be adjusted as development progresses.*
+## Architecture
+
+Support Diagnostic follows a modular architecture based on
+separation of responsibilities.
+
+```text
+Collectors
+    |
+    v
+Diagnostic Engine
+    |
+    v
+Diagnostic Rules
+    |
+    v
+Diagnostic Results
+    |
+    +----> Global Summary
+    |
+    v
+Output Layer
+```
 
 ### Collectors
 
-Responsible for gathering information from Windows using native PowerShell commands and CIM/WMI classes.
-
-Collectors do not determine diagnostic severity or perform corrective actions.
+Responsible for retrieving raw information from the Windows
+operating system.
 
 ### Core
 
-Contains the main diagnostic logic:
-
-- `Diagnostic.ps1`: coordinates information collection and rule evaluation.
-- `Rules.ps1`: defines individual diagnostic checks.
-- `Thresholds.ps1`: contains reusable threshold evaluation logic.
-
-The core layer produces structured results independently of console formatting.
+Responsible for coordinating diagnostic execution, evaluating
+rules, managing thresholds, and generating diagnostic summaries.
 
 ### Output
 
-Responsible for presenting diagnostic information:
+Responsible for formatting, grouping, and displaying diagnostic
+results without modifying the original diagnostic data.
 
-- `Console.ps1`: organizes the final diagnostic interface.
-- `ConsoleWriter.ps1`: provides reusable console output functions.
-- `Formatting.ps1`: formats memory sizes, percentages, and durations.
+### Tests
 
-This separation allows diagnostic rules to be extended without duplicating console presentation logic.
-
-### PowerShell Module
-
-`SupportDiagnostic.psm1` loads the project components and exposes public functions.
-
-Internal helper functions remain accessible within the module without necessarily being exported.
+Responsible for validating individual components using simulated
+diagnostic data.
 
 ## Requirements
 
-- Windows 10 or Windows 11.
-- Windows PowerShell 5.1.
-- Native Windows networking and system management cmdlets.
+- Windows
+- Windows PowerShell 5.1
+- No external dependencies
 
-The project is designed to avoid third-party PowerShell module dependencies.
+Some system information may require additional permissions
+depending on the Windows environment.
 
-Some information may be unavailable depending on the operating system, supported cmdlets, and execution permissions.
+## Usage
 
-## Getting Started
+Clone the repository and open a PowerShell terminal in the
+project directory.
 
-### 1. Clone the Repository
-
-```powershell
-git clone <repository-url>
-cd Support-Diagnostic
-```
-
-Replace `<repository-url>` with the repository's GitHub URL.
-
-### 2. Import the Module
+### Run a Diagnostic
 
 ```powershell
 Import-Module .\SupportDiagnostic.psm1 -Force
-```
 
-### 3. Run a Diagnostic
-
-```powershell
 $Diagnostic = Invoke-SDDiagnostic
+
+Show-SDDiagnostic -Diagnostic $Diagnostic
 ```
 
-The resulting object contains the collected information and diagnostic analyses.
+### Detailed Mode
 
-### 4. Display the Results
-
-**Detailed view**
+Displays all diagnostic results, including informational and
+skipped results.
 
 ```powershell
-Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Detailed"
+Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode Detailed
 ```
 
-**Summary view**
+### Summary Mode
+
+Displays diagnostic results requiring attention, including
+warnings, errors, and unknown results.
 
 ```powershell
-Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Summary"
+Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode Summary
 ```
 
-### 5. Inspect Structured Data
+### Access Raw Diagnostic Data
 
-Individual sections can be accessed directly:
+Diagnostic results can also be accessed directly as PowerShell
+objects.
 
 ```powershell
 $Diagnostic.System
 $Diagnostic.Hardware
 $Diagnostic.Network
 $Diagnostic.Analysis
+$Diagnostic.Summary
 ```
 
-For example, storage diagnostic results can be inspected using:
+## Example Output
+
+The following example uses entirely fictional diagnostic data.
+
+```text
+SUPPORT DIAGNOSTIC — V1
+----------------------------------------
+
+[SYNTHESE]
+Total                : 8
+OK                   : 4
+Warning              : 1
+Error                : 0
+Unknown              : 0
+Skipped              : 3
+Info                 : 0
+
+[SYSTEME]
+Poste                : DEMO-PC-01
+Windows              : Microsoft Windows 11 Pro
+Constructeur         : Example Manufacturer
+UpTime               : 2 jours, 4 heures, 15 minutes
+
+[MATERIEL]
+    [ANALYSE MEMOIRE]
+        [Warning] RAM - Utilisation de la mémoire élevée (84.6 %)
+
+    [STOCKAGE]
+        [OK] C: - Espace disque disponible suffisant (62.5 %)
+
+[RESEAU]
+    [ANALYSE RESEAU]
+        [OK] Wi-Fi - Adresse IPv4 non APIPA (192.0.2.10)
+        [OK] Wi-Fi - Passerelle par défaut configurée (192.0.2.1)
+        [OK] Wi-Fi - Passerelle configurée et route par défaut présente (192.0.2.1)
+        [Skipped] Ethernet 1 - Interface non active (3 contrôles ignorés)
+```
+
+The global summary counts individual diagnostic rules, while
+the console interface groups redundant skipped results for
+better readability.
+
+## Running Tests
+
+The currently implemented test scenarios can be executed directly
+from PowerShell.
 
 ```powershell
-$Diagnostic.Analysis.Storage |
-    Format-Table Volume, Status, Value, Message -AutoSize
+.\Tests\Summary.Tests.ps1
+.\Tests\Grouping.Tests.ps1
 ```
 
-## Design Principles
+Tests use fictional data and do not depend on the actual
+configuration of the workstation.
 
-### Read-Only Diagnostics
+## Development Principles
 
-The tool gathers and analyzes information without automatically changing system settings, network configurations, or hardware parameters.
-
-### Separation of Concerns
-
-Information collection, diagnostic evaluation, orchestration, and console presentation are implemented as independent components.
-
-### Structured Results
-
-Diagnostic rules return PowerShell objects rather than formatted console strings, allowing the data to be reused by different output components.
-
-### Reliable Handling of Missing Data
-
-Unavailable information is distinguished from valid values.
-
-For example, a failed route collection should not automatically be interpreted as confirmation that no default route exists.
-
-### Extensibility
-
-Reusable threshold evaluation, standardized diagnostic results, and generic console writers make it easier to introduce additional diagnostic checks.
-
-## Development Status
-
-| Component | Status |
-|---|---|
-| System information collection | Implemented |
-| Hardware information collection | Implemented |
-| Network information collection | Implemented |
-| Storage diagnostic rules | Implemented |
-| Memory diagnostic rules | Implemented |
-| APIPA detection | Implemented |
-| Gateway configuration analysis | Implemented |
-| Default route analysis | Implemented |
-| Configurable threshold evaluation | Implemented |
-| Color-coded console output | Implemented |
-| Summary and Detailed views | Implemented |
-| Global diagnostic summary | Planned |
-| Advanced DNS and DHCP diagnostics | Planned |
-| Connectivity testing | Planned |
-| Additional Windows health checks | Planned |
-| TXT and JSON export | Planned |
-| Support ticket report generation | Planned |
-| Automated rule testing | Planned |
+- Modular architecture
+- Separation of responsibilities
+- Read-only diagnostic operations
+- Native Windows PowerShell compatibility
+- Reusable diagnostic rules
+- Consistent diagnostic result structure
+- Minimal external dependencies
+- Progressive and incremental development
+- No sensitive workstation data in documentation or test fixtures
 
 ## Roadmap
 
-### Phase 1 — Core Diagnostic Framework
+### v0.1.0-alpha — System Collection
 
-Establish the foundational diagnostic architecture.
+- [x] System information collection
+- [x] Operating system information
+- [x] Hardware information collection
 
-- [x] Modular PowerShell project structure.
-- [x] System, hardware, and network collectors.
-- [x] Structured diagnostic results.
-- [x] Generic threshold evaluation.
-- [x] Memory and storage rules.
-- [x] Initial network diagnostic rules.
-- [x] Console formatting and status colors.
-- [x] Summary and Detailed views.
+### v0.2.0-alpha — Diagnostic Engine
 
-### Phase 2 — Diagnostic Improvements
+- [x] Diagnostic rule architecture
+- [x] Memory usage analysis
+- [x] Storage space analysis
+- [x] Threshold evaluation
 
-Improve the usefulness and reliability of diagnostic results.
+### v0.3.0-alpha — Network Diagnostics
 
-- [ ] Add global diagnostic status counts.
-- [ ] Reduce redundant network results in console output.
-- [ ] Improve handling of unknown network interface states.
-- [ ] Add DNS configuration checks.
-- [ ] Add DHCP configuration checks.
-- [ ] Introduce network connectivity tests.
-- [ ] Expand Windows system health diagnostics.
+- [x] Network adapter collection
+- [x] IPv4 configuration analysis
+- [x] APIPA detection
+- [x] Default gateway analysis
+- [x] Default route analysis
+- [x] Summary and Detailed display modes
 
-### Phase 3 — Reporting and Automation
+### v0.4.0-alpha — Diagnostic Improvements
 
-Improve how technicians use and share diagnostic information.
+- [x] Global diagnostic summary
+- [x] Centralized status colors
+- [x] Redundant skipped result grouping
+- [x] Display of measured values and units
+- [x] Reusable test helpers
+- [x] Diagnostic summary tests
+- [x] Initial grouping tests
 
-- [ ] Export structured results to JSON.
-- [ ] Export readable reports to TXT.
-- [ ] Generate support ticket summaries.
-- [ ] Add configurable diagnostic profiles.
-- [ ] Implement automated tests for diagnostic rules.
-- [ ] Improve error handling and logging.
+### v0.5.0-alpha — Advanced Diagnostics
 
-The roadmap is indicative and may change as the project evolves.
+- [ ] Gateway connectivity checks
+- [ ] Internet connectivity checks
+- [ ] DNS resolution checks
+- [ ] Windows service diagnostics
+- [ ] Windows event log analysis
 
-## Limitations
+### v0.6.0-alpha — Reporting
 
-Support Diagnostic is under active development.
+- [ ] JSON report export
+- [ ] TXT report export
+- [ ] Support ticket report generation
+- [ ] Diagnostic report formatting
 
-Current limitations include:
+### v1.0.0 — Stable Release
 
-- Network checks primarily focus on IPv4 configurations.
-- Some rules require contextual information that cannot yet be determined automatically.
-- A valid IP address or gateway configuration does not guarantee network connectivity.
-- High resource utilization does not necessarily indicate a hardware or software failure.
-- Diagnostic status levels are based on predefined rules and must be interpreted in context.
-- Report export and automated testing are not yet implemented.
+- [ ] Complete core diagnostic features
+- [ ] Improved reliability and error handling
+- [ ] Windows compatibility validation
+- [ ] Complete documentation
+- [ ] Stable diagnostic interface
 
-The tool is intended to assist IT support technicians, not replace professional troubleshooting and investigation.
+## Project Status
 
-## Privacy and Security
-
-Support Diagnostic is designed to operate locally and does not intentionally transmit collected information to an external service.
-
-Diagnostic output may contain sensitive system information, including computer names, serial numbers, IP addresses, and network configuration details.
-
-Users should review and anonymize diagnostic information before sharing logs or reports publicly.
-
-All examples in this README use fictional data.
-
-## License
-
-No open-source license has been selected yet.
+Support Diagnostic is an independent learning and development
+project focused on Windows administration, IT infrastructure,
+PowerShell programming, and technical support automation.
