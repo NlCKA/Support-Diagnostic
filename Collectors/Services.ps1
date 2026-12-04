@@ -56,7 +56,3 @@ function Get-SDServiceInfo {
         Services = $AllServices
     }
 }
-
-$Result = Get-SDServiceInfo
-
-$Result.Services

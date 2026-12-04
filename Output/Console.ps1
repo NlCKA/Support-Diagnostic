@@ -4,13 +4,15 @@
         [ValidateSet("Summary", "Detailed")]
         [string]$ViewMode = "Detailed"
     )
+    $Analysis = $Diagnostic.Analysis
+
     $UpTime = Format-SDDuration -Value $Diagnostic.System.UpTime
 
     Write-Host("SUPPORT DIAGNOSTIC — V1")
     Write-Host("─────────────────────────────────")
 
     Write-Host("`n[SYNTHESE]")
-    $Summary = Get-SDDiagnosticSummary -Analysis $Diagnostic.Analysis
+    $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
     Write-SDDiagnosticSummary -Summary $Summary
 
     Write-Host("[SYSTEME]")
@@ -24,21 +26,26 @@
     
     Write-SDAnalysisSection `
         -Title "ANALYSE MEMOIRE" `
-        -Results @($Diagnostic.Analysis.Memory) `
+        -Results @($Analysis.Memory) `
         -ViewMode $ViewMode
-
-    
     
     Write-SDAnalysisSection `
         -Title "STOCKAGE" `
-        -Results @($Diagnostic.Analysis.Storage) `
+        -Results @($Analysis.Storage) `
+        -ViewMode $ViewMode
+
+    Write-Host("`n[SERVICES WINDOWS]")
+
+    Write-SDAnalysisSection `
+        -Title "ANALYSE SERVICES" `
+        -Results @($Analysis.Services) `
         -ViewMode $ViewMode
 
     Write-Host("`n[RESEAU]")
     
     Write-SDAnalysisSection `
         -Title "ANALYSE RESEAU" `
-        -Results @($Diagnostic.Analysis.Network) `
+        -Results @($Analysis.Network) `
         -ViewMode $ViewMode
 
     # $Adapters = $Diagnostic.Network.Adapters | Sort-Object -Property InterfaceIndex

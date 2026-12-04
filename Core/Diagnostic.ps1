@@ -1,15 +1,18 @@
-function Invoke-SDDiagnostic {
+﻿function Invoke-SDDiagnostic {
     $StartedAt = Get-Date
     $SystemInfo = Get-SDSystemInfo
     $HardwareInfo = Get-SDHardwareInfo
     $NetworkInfo = Get-SDNetworkInfo
+    $ServicesInfo = Get-SDServiceInfo
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
     $MemoryAnalysis = Invoke-SDMemoryAnalysis -Hardware $HardwareInfo
+    $ServicesAnalysis = @(Invoke-SDServiceAnalysis -Services $ServicesInfo)
     $Analysis = [PSCustomObject]@{
         Storage = $StorageAnalysis
         Memory = $MemoryAnalysis
         Network = $NetworkAnalysis
+        Services = $ServicesAnalysis
     }
     $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
     $FinishedAt = Get-Date
@@ -85,3 +88,22 @@ function Invoke-SDNetworkAnalysis {
     $Result
 }
 
+function Invoke-SDServiceAnalysis {
+    param (
+        [PSCustomObject]$Services
+    )
+    if ($Services.CollectionSucceed) {
+        $Return = @(foreach ($Service in $Services.Services) {
+            Test-SDServiceRule -Service $Service
+        })
+    } else {
+        $Return = [PSCustomObject]@{
+            ID = "SERVICE_COLLECTION"
+            Status = "Unknown"
+            Target = "Services Window"
+            Value = $null
+            Message = "Impossible de récupérer les informations des services Windows"
+        }
+    }
+    $Return
+}
