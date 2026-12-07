@@ -48,6 +48,11 @@
         -Results @($Analysis.Network) `
         -ViewMode $ViewMode
 
+    Write-Host("`n[JOURNAUX D'EVENEMENTS]")
+    Write-SDAnalysisSection `
+        -Title "ANALYSE EVENEMENTS" `
+        -Results @($Analysis.Event)
+
     # $Adapters = $Diagnostic.Network.Adapters | Sort-Object -Property InterfaceIndex
     # foreach($Adapter in $Adapters) {
     #     # if ($null -ne $Adapter.InterfaceIPPrefixLength -and

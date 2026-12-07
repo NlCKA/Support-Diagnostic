@@ -4,15 +4,18 @@
     $HardwareInfo = Get-SDHardwareInfo
     $NetworkInfo = Get-SDNetworkInfo
     $ServicesInfo = Get-SDServiceInfo
+    $EventLogInfo = Get-SDEventLogInfo
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
-    $MemoryAnalysis = Invoke-SDMemoryAnalysis -Hardware $HardwareInfo
+    $MemoryAnalysis = @(Invoke-SDMemoryAnalysis -Hardware $HardwareInfo)
     $ServicesAnalysis = @(Invoke-SDServiceAnalysis -Services $ServicesInfo)
+    $EventsAnalysis = @(Invoke-SDEventLogAnalysis -EventLogInfo $EventLogInfo)
     $Analysis = [PSCustomObject]@{
         Storage = $StorageAnalysis
         Memory = $MemoryAnalysis
         Network = $NetworkAnalysis
         Services = $ServicesAnalysis
+        Event = $EventsAnalysis
     }
     $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
     $FinishedAt = Get-Date
@@ -107,3 +110,29 @@ function Invoke-SDServiceAnalysis {
     }
     $Return
 }
+
+function Invoke-SDEventLogAnalysis {
+    param (
+        [PSCustomObject]$EventLogInfo
+    )
+    $Events = $EventLogInfo.Events
+    if ($EventLogInfo.CollectionSucceeded) {
+        Test-SDUnexpectedShutdownRule -Events $Events
+        Test-SDHardwareEventRule -Events $Events
+        Test-SDStorageEventRule -Events $Events
+        Test-SDApplicationCrashRule -Events $Events
+        Test-SDRecurringEventRule -Events $Events
+    } else {
+        [PSCustomObject]@{
+            ID = "EVENT_LOG_COLLECTION"
+            Status = "Unknown"
+            Target = "Journaux d'événements"
+            Value = $null
+            Message = "Impossible de récupérer les journaux d'événements Windows"
+        }
+    }
+}
+
+$Test = Get-SDEventLogInfo
+
+Invoke-SDEventLogAnalysis -EventLogInfo $Test

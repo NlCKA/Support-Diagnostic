@@ -86,37 +86,90 @@ function Test-SDStorageEventRule {
     $Result
 }
 
-$Tets = @(
-    [PSCustomObject]@{
-        EventID = 7
-        EventProvider = "disk"
-        EventLogName = "System"
+function Test-SDApplicationCrashRule {
+    param (
+        [array]$Events
+    )
+
+    $WarnEvent = Get-SDThresholdEvent `
+        -Events $Events `
+        -EventsID @(1000, 1002) `
+        -EventsProvidersName @('Application Error', 'Application Hang') `
+        -EventLogName 'Application'
+
+    $Status = if ($WarnEvent -gt 0) {
+        "Warning"
+        $Message = "Événements associés à des plantages ou blocages applicatifs détectés"
+    } else {
+        "OK"
+        $Message = "Aucun événement associé à un incident applicatif détecté"
+    }   
+    $Result = [PSCustomObject]@{
+            ID = "EVENT_APPLICATION_CRASH"
+            Status = $Status
+            Target = "Applications"
+            Value = $WarnEvent
+            Unit = "événements"
+            Message = $Message
+        }
+    $Result
+    
+}
+
+function Test-SDRecurringEventRule {
+    param (
+        [array]$Events,
+        [int]$Threshold = 5
+    )
+
+    $GroupedEvents = $Events | Group-Object -Property EventID, EventProvider, EventLogName
+
+    $RecurringEvents = @($GroupedEvents | Where-Object { $_.Count -ge $Threshold }).Count
+
+    if ($RecurringEvents -gt 0){
+        $Status = "Warning"
+        $Message = "Des erreurs récurrentes ont été détectées"
+    } else {
+        $Status = "OK"
+        $Message = "Aucune erreur récurrente détectée"
     }
-    [PSCustomObject]@{
-        EventID = 51
-        EventProvider = "disk"
-        EventLogName = "System"
+
+    $Result = [PSCustomObject]@{
+        ID = "EVENT_RECURRING_ERROR"
+        Status = $Status
+        Target = "Erreurs récurrentes"
+        Value = $RecurringEvents
+        Unit = "groupes"
+        Threshold = $Threshold
+        Message = $Message
     }
-    [PSCustomObject]@{
-        EventID = 55
-        EventProvider = "Ntfs"
-        EventLogName = "System"
+    $Result
+}
+
+$MockRecurringEvents = @(
+    1..6 | ForEach-Object {
+        [PSCustomObject]@{
+            EventID = 1000
+            EventProvider = "Application Error"
+            EventLogName = "Application"
+        }
     }
-    [PSCustomObject]@{
-        EventID = 7
-        EventProvider = "ExampleProvider"
-        EventLogName = "System"
+
+    1..5 | ForEach-Object {
+        [PSCustomObject]@{
+            EventID = 7
+            EventProvider = "disk"
+            EventLogName = "System"
+        }
     }
-    [PSCustomObject]@{
-        EventID = 55
-        EventProvider = "disk"
-        EventLogName = "System"
-    }
-    [PSCustomObject]@{
-        EventID = 41
-        EventProvider = "Microsoft-Windows-Kernel-Power"
-        EventLogName = "System"
+
+    1..3 | ForEach-Object {
+        [PSCustomObject]@{
+            EventID = 18
+            EventProvider = "Microsoft-Windows-WHEA-Logger"
+            EventLogName = "System"
+        }
     }
 )
 
-Test-SDStorageEventRule -Events $Tets
+Test-SDRecurringEventRule -Events $MockRecurringEvents 

@@ -24,9 +24,12 @@ function Write-SDAnalysisResult {
     $Message = $Results.Message
     if (-not [string]::IsNullOrWhiteSpace($Results.Value)) {
         $Value = $Results.Value
-        if (-not [string]::IsNullOrWhiteSpace($Results.Unit)) {
+        if ($Results.Unit -eq '%') {
             $FormattedTarget = Format-SDPercentage -Value $Results.Value
-        } else {
+        } elseif (-not [string]::IsNullOrWhiteSpace($Results.Unit)) {
+            $FormattedTarget = "$Value $($Results.Unit)"
+        } 
+        else {
             $FormattedTarget = "$Value"
         }
     } else {
