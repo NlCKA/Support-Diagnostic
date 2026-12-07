@@ -1,4 +1,4 @@
-function Get-SDThresholdStatus {
+﻿function Get-SDThresholdStatus {
     param (
         [nullable[double]]$Value,
         [double]$WarningThreshold,
@@ -38,4 +38,30 @@ function Get-SDThresholdStatus {
         }
     }
     return $ThresholdStatus 
+}
+
+function Get-SDThresholdEvent {
+    param (
+        [array]$Events,
+        [int[]]$EventsID,
+        [string[]]$EventsProvidersName,
+        [string]$EventLogName
+    )
+    if ($EventsID.Count -ne $EventsProvidersName.Count) {
+        throw "Le nombre d'identifiants d'événements doit correspondre au nombre de fournisseurs."
+    }
+
+    $WarnEvent = 0
+    foreach ($Log in $Events) {
+        for ($i = 0; $i -lt $EventsID.Count; $i++) {
+            if ($Log.EventLogName -eq $EventLogName -and (
+                $Log.EventID -eq $EventsID[$i] -and $Log.EventProvider -eq $EventsProvidersName[$i]
+            )){
+                $WarnEvent += 1
+                break
+            }
+        }
+    }
+
+    return $WarnEvent
 }

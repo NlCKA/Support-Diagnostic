@@ -6,7 +6,7 @@ function Get-SDEventLogInfo {
     $QualifiedError = $null
     $StartTime = (Get-Date) - (New-TimeSpan -Hours $Hours)
     try {
-        $Events = Get-WinEvent -FilterHashtable @{ LogName=@('System', 'Application'); Level=1; StartTime=$StartTime } -ErrorAction Stop
+        $Events = Get-WinEvent -FilterHashtable @{ LogName=@('System', 'Application'); Level=1, 2; StartTime=$StartTime } -ErrorAction Stop
     }
     catch {
         $QualifiedError = $_.FullyQualifiedErrorId

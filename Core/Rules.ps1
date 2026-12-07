@@ -252,4 +252,62 @@ function Test-SDServiceRule {
     $Result
 }
 
+function Test-SDUnexpectedShutdownRule {
+    param (
+        [array]$Events
+    )
+    
+    $WarnEvent = Get-SDThresholdEvent `
+        -Events $Events `
+        -EventsID @(41, 6008) `
+        -EventsProvidersName @('Microsoft-Windows-Kernel-Power', 'EventLog') `
+        -EventLogName 'System'
 
+    $Status = if ($WarnEvent -gt 0) {
+        "Warning"
+        $Message = "Événements associés à des arrêts inattendus détectés"
+    } else {
+        "OK"
+        $Message = "Aucun événement associé à un arrêt inattendu détecté"
+    }
+    
+    $Result = [PSCustomObject]@{
+            ID = "EVENT_UNEXPECTED_SHUTDOWN"
+            Status = $Status
+            Target = "Arrêts système"
+            Value = $WarnEvent
+            Unit = "événements"
+            Message = $Message
+        }
+    $Result
+}
+
+function Test-SDHardwareEventRule {
+    param (
+        [array]$Events
+    )
+
+    $WarnEvent = Get-SDThresholdEvent `
+        -Events $Events `
+        -EventsID @(18, 20) `
+        -EventsProvidersName @('Microsoft-Windows-WHEA-Logger', 'Microsoft-Windows-WHEA-Logger') `
+        -EventLogName 'System'
+
+    $Status = if ($WarnEvent -gt 0) {
+        "Warning"
+        $Message = "Événements associés à des erreurs matérielles détectés"
+    } else {
+        "OK"
+        $Message = "Aucun événement associé à des erreurs matérielles détecté"
+    }
+    
+    $Result = [PSCustomObject]@{
+            ID = "EVENT_HARDWARE_ERROR"
+            Status = $Status
+            Target = "Matériel"
+            Value = $WarnEvent
+            Unit = "événements"
+            Message = $Message
+        }
+    $Result
+}
