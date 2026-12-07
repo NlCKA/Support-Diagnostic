@@ -1,20 +1,35 @@
-. "$PSScriptRoot\Collectors\System.ps1"
-. "$PSScriptRoot\Collectors\Hardware.ps1"
-. "$PSScriptRoot\Collectors\Network.ps1"
-. "$PSScriptRoot\Collectors\Services.ps1"
-. "$PSScriptRoot\Collectors\EventLogs.ps1"
-. "$PSScriptRoot\Core\Diagnostic.ps1" 
-# . "$PSScriptRoot\Core\Rules.ps1"
+# Load collectors
+$Collectors = Get-ChildItem "$PSScriptRoot\Collectors" -Filter "*.ps1" -File
+foreach ($Collector in $Collectors) {
+    . $Collector.FullName
+}
+# Load core helpers
 . "$PSScriptRoot\Core\Thresholds.ps1"
 . "$PSScriptRoot\Core\Summary.ps1"
-. "$PSScriptRoot\Output\Console.ps1" 
-. "$PSScriptRoot\Output\Formatting.ps1" 
-. "$PSScriptRoot\Output\ConsoleWriter.ps1" 
-. "$PSScriptRoot\Output\Grouping.ps1" 
-
+# Load diagnostic rules
 $Rules = Get-ChildItem "$PSScriptRoot\Core\Rules" -Filter "*.ps1" -File
 foreach ($Rule in $Rules) {
     . $Rule.FullName
 }
+# Load diagnostic engine
+. "$PSScriptRoot\Core\Diagnostic.ps1"
 
-Export-ModuleMember -Function Get-SDSystemInfo, Get-SDHardwareInfo, Get-SDNetworkInfo, Invoke-SDDiagnostic, Show-SDDiagnostic
+# Load output components
+. "$PSScriptRoot\Output\Formatting.ps1" 
+. "$PSScriptRoot\Output\Grouping.ps1" 
+. "$PSScriptRoot\Output\ConsoleWriter.ps1" 
+. "$PSScriptRoot\Output\Console.ps1" 
+
+# Define public functions
+$PublicFunctions = @(
+    "Get-SDSystemInfo"
+    "Get-SDHardwareInfo"
+    "Get-SDNetworkInfo"
+    "Get-SDServiceInfo"
+    "Get-SDEventLogInfo"
+    "Invoke-SDDiagnostic"
+    "Show-SDDiagnostic"
+)
+
+# Export public functions
+Export-ModuleMember -Function $PublicFunctions
