@@ -15,7 +15,7 @@
     $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
     Write-SDDiagnosticSummary -Summary $Summary
 
-    Write-Host("[SYSTEME]")
+    Write-Host("`n[SYSTEME]")
     Write-SDConsoleLine -Label "Poste" -Value $Diagnostic.System.ComputerName
     Write-SDConsoleLine -Label "Windows" -Value $Diagnostic.System.WindowsName
     Write-SDConsoleLine -Label "Constructeur" -Value $Diagnostic.System.Manufacturer

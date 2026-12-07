@@ -1,12 +1,41 @@
 function Get-SDEventLogInfo {
     param (
-        [int]$Hours = 24
+        [validaterange(1,168)][int]$Hours = 24
     )
-    $Date = (Get-Date) -  (New-TimeSpan -Hours $Hours)
-    $EventRes = Get-WinEvent -FilterHashtable @{ LogName=@('System', 'Application'); Level=@(1, 2); StartTime=$Date }
-
-    $EventRes
-    # Write-Host $Time
+    $Events = $null
+    $QualifiedError = $null
+    $StartTime = (Get-Date) - (New-TimeSpan -Hours $Hours)
+    try {
+        $Events = Get-WinEvent -FilterHashtable @{ LogName=@('System', 'Application'); Level=1; StartTime=$StartTime } -ErrorAction Stop
+    }
+    catch {
+        $QualifiedError = $_.FullyQualifiedErrorId
+    }
+    if ($null -eq $QualifiedError) {
+        $CollectionSucceeded = $true
+    } elseif ($QualifiedError -like 'NoMatchingEventsFound*') {
+        $CollectionSucceeded = $true
+    } else {
+        $CollectionSucceeded = $false
+        Write-Warning "Impossible de récupérer les journaux d'événements Windows"
+    }
+    
+    $CollectedEvents = @(foreach ($Log in $Events) {
+        [PSCustomObject]@{
+            EventID = $Log.ID
+            EventLogName = $Log.LogName
+            EventProvider = $Log.ProviderName
+            EventLevel = $Log.Level
+            EventLevelName = $Log.LevelDisplayName
+            EventTimeCreation = $Log.TimeCreated
+            EventMessage = $Log.Message
+        }
+    })
+    $Return = [PSCustomObject]@{
+        CollectionSucceeded = $CollectionSucceeded
+        Hours = $Hours
+        StartTime = $StartTime
+        Events = $CollectedEvents 
+    }
+    $Return
 }
-
-Get-SDEventLogInfo
