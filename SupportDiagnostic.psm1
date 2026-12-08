@@ -29,6 +29,9 @@ $PublicFunctions = @(
     "Get-SDEventLogInfo"
     "Invoke-SDDiagnostic"
     "Show-SDDiagnostic"
+    "Get-SDGatewayConnectivity"
+    "Get-SDInternetConnectivity"
+    "Get-SDDNSConnectivity"
 )
 
 # Export public functions
