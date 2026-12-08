@@ -5,6 +5,10 @@
     $NetworkInfo = Get-SDNetworkInfo
     $ServicesInfo = Get-SDServiceInfo
     $EventLogInfo = Get-SDEventLogInfo
+    $GatewayConnectivity = @(Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo)
+    $InternetConnectivity = Get-SDInternetConnectivity -Destination "1.1.1.1"
+    $DNSConnectivity = Get-SDDNSConnectivity
+    $ConnectivityAnalysis = @(Invoke-SDConnectivityAnalysis -GatewayConnectivity $GatewayConnectivity -InternetConnectivity $InternetConnectivity -DNSConnectivity $DNSConnectivity)
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
     $MemoryAnalysis = @(Invoke-SDMemoryAnalysis -Hardware $HardwareInfo)
@@ -16,7 +20,9 @@
         Network = $NetworkAnalysis
         Services = $ServicesAnalysis
         Event = $EventsAnalysis
+        Connectivity = $ConnectivityAnalysis
     }
+    
     $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
     $FinishedAt = Get-Date
 
@@ -27,6 +33,13 @@
         System = $SystemInfo
         Hardware = $HardwareInfo
         Network = $NetworkInfo
+        Services = $ServicesInfo
+        EventLogs = $EventLogInfo
+        Connectivity = [PSCustomObject]@{
+            Gateway = $GatewayConnectivity
+            Internet = $InternetConnectivity
+            DNS = $DNSConnectivity
+        }
         Analysis = $Analysis
         Summary = $Summary
         Duration = New-TimeSpan -Start $StartedAt -End $FinishedAt
@@ -132,7 +145,3 @@ function Invoke-SDEventLogAnalysis {
         }
     }
 }
-
-$Test = Get-SDEventLogInfo
-
-Invoke-SDEventLogAnalysis -EventLogInfo $Test

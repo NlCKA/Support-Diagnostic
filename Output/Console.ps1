@@ -47,6 +47,11 @@
         -Title "ANALYSE RESEAU" `
         -Results @($Analysis.Network) `
         -ViewMode $ViewMode
+    
+    Write-SDAnalysisSection `
+        -Title "CONNECTIVITÉ RÉSEAU" `
+        -Result @($Analysis.Connectivity) `
+        -ViewMode $ViewMode
 
     Write-Host("`n[JOURNAUX D'EVENEMENTS]")
     Write-SDAnalysisSection `

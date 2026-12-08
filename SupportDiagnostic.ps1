@@ -4,13 +4,13 @@ Import-Module -Name "$PSScriptRoot\SupportDiagnostic.psm1" -Force
 # $NetworkInfo = Get-SDNetworkInfo
 
 # $Hardware.Volumes[0]
-# $Diagnostic = Invoke-SDDiagnostic
-$NetworkInfo = Get-SDNetworkInfo
+$Diagnostic = Invoke-SDDiagnostic
+# $NetworkInfo = Get-SDNetworkInfo
 
 # Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo
 
 # Get-SDDNSConnectivity
-Get-SDInternetConnectivity -Destination "1.1.1.1"
+# Get-SDInternetConnectivity -Destination "1.1.1.1"
 
 # # $Diagnostic.Hardware
 # # $Diagnostic.Analysis.Storage
@@ -19,4 +19,4 @@ Get-SDInternetConnectivity -Destination "1.1.1.1"
 #     Format-Table ID, Target, Status, Message -AutoSize
 
 # Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Summary"
-# Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Detailed"
+Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Detailed"
