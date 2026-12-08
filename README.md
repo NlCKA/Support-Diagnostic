@@ -4,15 +4,15 @@ A lightweight, modular PowerShell diagnostic tool designed for IT support techni
 
 ## Overview
 
-Support Diagnostic provides an initial assessment of a Windows workstation by collecting system, hardware, and network information, evaluating diagnostic rules, and presenting the results in a structured console interface.
+Support Diagnostic provides an initial assessment of a Windows workstation by collecting system, hardware, network, Windows service, and event log information, evaluating diagnostic rules, and presenting the results in a structured console interface.
 
 The project aims to simplify troubleshooting, reduce repetitive manual checks, and help IT support technicians identify potential issues.
 
-Support Diagnostic is strictly diagnostic. It does not modify system settings or perform automatic repairs.
+Support Diagnostic is strictly diagnostic. It does not modify system settings or perform automatic repairs. Active connectivity checks generate ICMP requests and DNS queries.
 
 ## Current Version
 
-**v0.4.0-alpha**
+**v0.5.0-alpha**
 
 The project is currently under active development. Features, diagnostic rules, and internal architecture may evolve between releases.
 
@@ -51,10 +51,40 @@ The project is currently under active development. Features, diagnostic rules, a
 - APIPA address detection
 - Network configuration consistency checks
 
+### Network Connectivity
+
+- Default gateway ICMP connectivity checks
+- External destination ICMP connectivity checks
+- Sent and received packet counts
+- Average ICMP response time
+- Packet loss calculation
+- DNS name resolution checks
+- Resolved IPv4 addresses and DNS resolution duration
+- ICMP execution error handling
+
+### Windows Service Diagnostics
+
+- Collection of selected Windows services
+- Service availability and current state
+- Service startup mode
+- Service process identifiers and exit codes
+- Detection of stopped automatic services
+- Evaluation of manual, disabled, and transitional service states
+
+### Windows Event Log Analysis
+
+- System and Application event log collection
+- Critical and error event analysis over a configurable time window (24 hours by default)
+- Unexpected shutdown event detection
+- Hardware error event detection
+- Storage error event detection
+- Application crash and hang event detection
+- Recurring error event detection
+
 ### Diagnostic Engine
 
 - Centralized diagnostic execution
-- Reusable diagnostic rules
+- Reusable diagnostic rules organized by category
 - Threshold-based evaluation
 - Standardized diagnostic result objects
 - Global diagnostic summary
@@ -74,10 +104,10 @@ The project is currently under active development. Features, diagnostic rules, a
 - Reusable test assertions
 - Diagnostic summary tests
 - Initial skipped result grouping tests
-- Edge case validation
+- Edge case validation for selected components
 - No external testing framework required
 
-Automated test coverage is currently partial.
+Automated test coverage is currently partial. The new connectivity collectors and console integration have been manually checked under normal operating conditions.
 
 ## Diagnostic Statuses
 
@@ -100,13 +130,21 @@ Support-Diagnostic/
 |-- Collectors/
 |   |-- System.ps1
 |   |-- Hardware.ps1
-|   `-- Network.ps1
+|   |-- Network.ps1
+|   |-- Services.ps1
+|   |-- EventLogs.ps1
+|   `-- Connectivity.ps1
 |
 |-- Core/
 |   |-- Diagnostic.ps1
-|   |-- Rules.ps1
-|   |-- Threshold.ps1
-|   `-- Summary.ps1
+|   |-- Thresholds.ps1
+|   |-- Summary.ps1
+|   `-- Rules/
+|       |-- Hardware.ps1
+|       |-- Network.ps1
+|       |-- Services.ps1
+|       |-- EventLogs.ps1
+|       `-- Connectivity.ps1
 |
 |-- Output/
 |   |-- Console.ps1
@@ -127,8 +165,7 @@ Support-Diagnostic/
 
 ## Architecture
 
-Support Diagnostic follows a modular architecture based on
-separation of responsibilities.
+Support Diagnostic follows a modular architecture based on separation of responsibilities.
 
 ```text
 Collectors
@@ -150,23 +187,19 @@ Output Layer
 
 ### Collectors
 
-Responsible for retrieving raw information from the Windows
-operating system.
+Responsible for retrieving raw information from the Windows operating system and performing active network connectivity checks.
 
 ### Core
 
-Responsible for coordinating diagnostic execution, evaluating
-rules, managing thresholds, and generating diagnostic summaries.
+Responsible for coordinating diagnostic execution, evaluating rules, managing thresholds, and generating diagnostic summaries. Rules are separated into category-specific files.
 
 ### Output
 
-Responsible for formatting, grouping, and displaying diagnostic
-results without modifying the original diagnostic data.
+Responsible for formatting, grouping, and displaying diagnostic results without modifying the original diagnostic data.
 
 ### Tests
 
-Responsible for validating individual components using simulated
-diagnostic data.
+Responsible for validating individual components using simulated diagnostic data.
 
 ## Requirements
 
@@ -174,13 +207,13 @@ diagnostic data.
 - Windows PowerShell 5.1
 - No external dependencies
 
-Some system information may require additional permissions
-depending on the Windows environment.
+Some system information and event logs may require additional permissions depending on the Windows environment.
+
+Active network checks require access to the relevant destinations and should be performed in accordance with local network policies.
 
 ## Usage
 
-Clone the repository and open a PowerShell terminal in the
-project directory.
+Clone the repository and open a PowerShell terminal in the project directory.
 
 ### Run a Diagnostic
 
@@ -194,8 +227,7 @@ Show-SDDiagnostic -Diagnostic $Diagnostic
 
 ### Detailed Mode
 
-Displays all diagnostic results, including informational and
-skipped results.
+Displays all diagnostic results, including informational and skipped results.
 
 ```powershell
 Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode Detailed
@@ -203,42 +235,60 @@ Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode Detailed
 
 ### Summary Mode
 
-Displays diagnostic results requiring attention, including
-warnings, errors, and unknown results.
+Displays diagnostic results requiring attention, including warnings, errors, and unknown results.
 
 ```powershell
 Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode Summary
 ```
 
+### Run Individual Connectivity Checks
+
+```powershell
+$NetworkInfo = Get-SDNetworkInfo
+
+Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo
+
+Get-SDDNSConnectivity -DomainName "example.com"
+```
+
+The Internet connectivity collector accepts a destination through its `Destination` parameter. Use an authorized external test destination.
+
 ### Access Raw Diagnostic Data
 
-Diagnostic results can also be accessed directly as PowerShell
-objects.
+Diagnostic results can also be accessed directly as PowerShell objects.
 
 ```powershell
 $Diagnostic.System
 $Diagnostic.Hardware
 $Diagnostic.Network
 $Diagnostic.Analysis
+$Diagnostic.Analysis.Connectivity
 $Diagnostic.Summary
+```
+
+Individual service and event log collectors can also be called directly.
+
+```powershell
+Get-SDServiceInfo
+Get-SDEventLogInfo
 ```
 
 ## Example Output
 
-The following example uses entirely fictional diagnostic data.
+The following shortened example uses entirely fictional diagnostic data. The global summary represents all evaluated rules, including results omitted from this excerpt.
 
 ```text
 SUPPORT DIAGNOSTIC — V1
 ----------------------------------------
 
 [SYNTHESE]
-Total                : 8
-OK                   : 4
-Warning              : 1
+Total                : 24
+OK                   : 16
+Warning              : 2
 Error                : 0
 Unknown              : 0
 Skipped              : 3
-Info                 : 0
+Info                 : 3
 
 [SYSTEME]
 Poste                : DEMO-PC-01
@@ -259,24 +309,35 @@ UpTime               : 2 jours, 4 heures, 15 minutes
         [OK] Wi-Fi - Passerelle par défaut configurée (192.0.2.1)
         [OK] Wi-Fi - Passerelle configurée et route par défaut présente (192.0.2.1)
         [Skipped] Ethernet 1 - Interface non active (3 contrôles ignorés)
+
+    [CONNECTIVITÉ RÉSEAU]
+        [OK] Wi-Fi - La destination répond correctement (0 %)
+        [OK] Internet - La destination répond correctement (0 %)
+        [OK] DNS - La résolution DNS fonctionne correctement (25 ms)
 ```
 
-The global summary counts individual diagnostic rules, while
-the console interface groups redundant skipped results for
-better readability.
+The global summary counts individual diagnostic rules, while the console interface groups redundant skipped results for better readability.
+
+## Diagnostic Limitations
+
+- ICMP connectivity checks do not establish that all Internet services are available. ICMP traffic may be blocked even when a destination is accessible through other protocols.
+- Windows selects the outgoing network interface according to its routing configuration. Gateway checks do not explicitly bind ICMP requests to a specific adapter.
+- DNS checks may benefit from the local resolver cache. Resolution duration is not necessarily the response time of a remote DNS server.
+- Service diagnostics cover a selected set of Windows services rather than all installed services.
+- Event log analysis covers selected critical and error events. Multiple events may describe the same incident, and detected events do not establish its root cause.
+- Diagnostic reports and collected data may contain sensitive workstation information and should be reviewed before sharing.
+- Automated coverage and validation of failure scenarios remain incomplete.
 
 ## Running Tests
 
-The currently implemented test scenarios can be executed directly
-from PowerShell.
+The currently implemented test scenarios can be executed directly from PowerShell.
 
 ```powershell
 .\Tests\Summary.Tests.ps1
 .\Tests\Grouping.Tests.ps1
 ```
 
-Tests use fictional data and do not depend on the actual
-configuration of the workstation.
+Tests use fictional data and do not depend on the actual configuration of the workstation.
 
 ## Development Principles
 
@@ -286,7 +347,7 @@ configuration of the workstation.
 - Native Windows PowerShell compatibility
 - Reusable diagnostic rules
 - Consistent diagnostic result structure
-- Minimal external dependencies
+- No external dependencies
 - Progressive and incremental development
 - No sensitive workstation data in documentation or test fixtures
 
@@ -326,18 +387,22 @@ configuration of the workstation.
 
 ### v0.5.0-alpha — Advanced Diagnostics
 
-- [ ] Gateway connectivity checks
-- [ ] Internet connectivity checks
-- [ ] DNS resolution checks
-- [ ] Windows service diagnostics
-- [ ] Windows event log analysis
+- [x] Gateway connectivity checks
+- [x] Internet connectivity checks
+- [x] DNS resolution checks
+- [x] Windows service diagnostics
+- [x] Windows event log analysis
+- [x] Category-specific diagnostic rule organization
+- [x] Advanced diagnostic console integration
 
 ### v0.6.0-alpha — Reporting
 
 - [ ] JSON report export
 - [ ] TXT report export
 - [ ] Support ticket report generation
+- [ ] HTML diagnostic report generation
 - [ ] Diagnostic report formatting
+- [ ] Command-line arguments for report export
 
 ### v1.0.0 — Stable Release
 
@@ -349,6 +414,4 @@ configuration of the workstation.
 
 ## Project Status
 
-Support Diagnostic is an independent learning and development
-project focused on Windows administration, IT infrastructure,
-PowerShell programming, and technical support automation.
+Support Diagnostic is an independent learning and development project focused on Windows administration, IT infrastructure, PowerShell programming, and technical support automation.
