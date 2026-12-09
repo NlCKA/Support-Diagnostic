@@ -20,6 +20,12 @@ foreach ($Rule in $Rules) {
 . "$PSScriptRoot\Output\ConsoleWriter.ps1" 
 . "$PSScriptRoot\Output\Console.ps1" 
 
+#Load reports components
+$Reports = Get-ChildItem "$PSScriptRoot\Reports" -Filter "*.ps1" -File
+foreach ($Report in $Reports) {
+    . $Report.FullName
+}
+
 # Define public functions
 $PublicFunctions = @(
     "Get-SDSystemInfo"
@@ -32,6 +38,7 @@ $PublicFunctions = @(
     "Get-SDGatewayConnectivity"
     "Get-SDInternetConnectivity"
     "Get-SDDNSConnectivity"
+    "Export-SDJsonReport"
 )
 
 # Export public functions
