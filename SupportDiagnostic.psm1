@@ -39,6 +39,7 @@ $PublicFunctions = @(
     "Get-SDInternetConnectivity"
     "Get-SDDNSConnectivity"
     "Export-SDJsonReport"
+    "Import-SDJsonReport"
 )
 
 # Export public functions

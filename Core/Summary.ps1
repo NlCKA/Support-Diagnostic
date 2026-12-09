@@ -7,14 +7,6 @@ function Get-SDDiagnosticSummary {
         @(
             $Analysis.Memory
             $Analysis.Storage
-            $Analysis.Network        
-        ) | Where-Object { $null -ne $_ }
-    )
-
-    $AllResult = @(
-        @(
-            $Analysis.Memory
-            $Analysis.Storage
             $Analysis.Network
             $Analysis.Services
             $Analysis.Event
@@ -22,10 +14,18 @@ function Get-SDDiagnosticSummary {
         ) | Where-Object { $null -ne $_ }
     )
 
+    $StatusList = @(
+        'OK'
+        'Warning'
+        'Error'
+        'Unknown'
+        'Skipped'
+        'Info'
+    )
+
     $Result = [ordered]@{
         Total = $AllResult.Count
     }
-
     foreach ($Status in $StatusList) {
         $Result[$Status] = @(
             $AllResult | Where-Object { $_.Status -eq $Status }
