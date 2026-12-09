@@ -11,13 +11,15 @@ function Get-SDDiagnosticSummary {
         ) | Where-Object { $null -ne $_ }
     )
 
-    $StatusList = @(
-        'OK'
-        'Warning'
-        'Error'
-        'Unknown'
-        'Skipped'
-        'Info'
+    $AllResult = @(
+        @(
+            $Analysis.Memory
+            $Analysis.Storage
+            $Analysis.Network
+            $Analysis.Services
+            $Analysis.Event
+            $Analysis.Connectivity
+        ) | Where-Object { $null -ne $_ }
     )
 
     $Result = [ordered]@{
