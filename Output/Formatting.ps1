@@ -33,6 +33,7 @@ function Format-SDDuration {
         $DayText = if ($Value.Days -eq 1) { "jour" } else { "jours" }
         $HourText = if ($Value.Hours -eq 1) { "heure" } else { "heures" }
         $MinuteText = if ($Value.Minutes -eq 1) { "minute" } else { "minutes" }
+        $SecondText = if($Value.Seconds -eq 1) { "seconde" } else { "secondes" }
         if (0 -ne $Value.Days) {
             $FormattedValue = "$($Value.Days) $DayText, $($Value.Hours) $HourText, $($Value.Minutes) $MinuteText"
         } elseif ($Value.Hours -ne 0){
@@ -40,7 +41,7 @@ function Format-SDDuration {
         } elseif ($Value.Minutes -ne 0) {
             $FormattedValue = "$($Value.Minutes) $MinuteText"
         } else {
-            $FormattedValue = "0 minute"
+            $FormattedValue = "$($Value.Seconds) $SecondText"
         }
     } else {
         $FormattedValue = "Indisponible"
@@ -64,4 +65,24 @@ function Format-SDStatusColor {
     }
 
     $Color
+}
+
+function Format-SDAnalysisValue {
+    param (
+        $Result
+    )
+
+    if ($null -ne $Result.Value) {
+        if ($Result.Unit -eq '%') {
+            $Return = Format-SDPercentage -Value $Result.Value
+        } elseif ([string]::IsNullOrWhiteSpace($Result.Unit)) {
+            $Return = "$($Result.Value) $($Result.Unit)"
+        } else {
+            $Return = "$($Result.Value)"
+        }
+    } else {
+        $Return = $null
+    }
+
+    $Return
 }
