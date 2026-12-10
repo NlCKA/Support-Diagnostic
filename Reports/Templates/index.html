@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <title>Support Diagnostic — Rapport</title>
+    </head>
+        <body>
+            <header class="topbar">
+                <span class="brand">Support-Diagnostic</span>
+                <span class="version">Rapport local · v0.6.0</span>
+            </header>
+
+            <main>
+                <section class="report-header">
+                    <div class="report-identity">
+                        <span class="report-label">DIAGNOSTIC DU POSTE</span>
+                        <h1 class="report-title">DEMO-PC-01</h1>
+                        <div class="report-meta">
+                            <span class="report-system">Windows 11 Pro</span>
+                            <span class="report-date">10 décembre 2026, 11:30</span>
+                        </div>
+                    </div>
+                    <div class="report-status">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Attention requise</span>
+                    </div>
+                </section>
+                <section class="report-nav">
+                    <nav>
+                        <button class="nav-item active">Vue d'ensemble</button>
+                        <button class="nav-item">Système</button>
+                        <button class="nav-item">Matériel</button>
+                        <button class="nav-item">Réseau</button>
+                        <button class="nav-item">Services</button>
+                        <button class="nav-item">Événements</button>
+                    </nav>
+                </section>
+                <section class="report-content">
+                    <div class="diagnostic-summary">
+                        <div class="summary-header">
+                            <span class="summary-title">Résultats du diagnostic</span>
+                            <span class="summary-meta">30 contrôles · 8 secondes</span>
+                        </div>
+                        <div class="summary-bar" role="group" aria-label="Répartition des résultats du diagnostic">
+                            <div class="summary-segment success"></div>
+                            <div class="summary-segment warning"></div>
+                            <div class="summary-segment error"></div>
+                            <div class="summary-segment skipped"></div>
+                            <div class="summary-segment unknown"></div>
+                            <div class="summary-segment info" ></div>
+                        </div>
+                        <div class="summary-legend">
+                            <legend class="legend-item">
+                                <span class="legend-dot success"></span>
+                                <span>18 conformes</span>
+                            </legend>
+                            <legend class="legend-item">
+                                <span class="legend-dot warning"></span>
+                                <span>3 avertissements</span>
+                            </legend>
+                            <legend class="legend-item">
+                                <span class="legend-dot error"></span>
+                                <span>0 erreur</span>
+                            </legend>
+                            <legend class="legend-item">
+                                <span class="legend-dot skipped"></span>
+                                <span>9 ignorés</span>
+                            </legend>
+                            <legend class="legend-item ">
+                                <span class="legend-dot unknown"></span>
+                                <span>0 indéterminé</span>
+                            </legend>
+                            <legend class="legend-item">
+                                <span class="legend-dot info"></span>
+                                <span>0 information</span>
+                            </legend>
+                        </div>
+                    </div>
+                    <div class="attention-section">
+                        <div class="attention-header">
+                            <span class="attention-title">Points d'attention</span>
+                            <span class="attention-count">3 résultats</span>
+                        </div>
+                        <table class="attention-table">
+                            <thead>
+                                <tr>
+                                    <th>Statut</th>
+                                    <th>Cible</th>
+                                    <th>Description</th>
+                                    <th>Valeur</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="table-status status-warning">
+                                            <span class="legend-dot warning"></span>
+                                            <span>Avertissements</span>
+                                        </div>
+                                    </td>
+                                    <td>Wi-Fi</td>
+                                    <td>Passerelle sans réponse ICMP</td>
+                                    <td>100 %</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="table-status status-warning">
+                                            <span class="legend-dot warning"></span>
+                                            <span>Avertissements</span>
+                                        </div>
+                                    </td>
+                                    <td>Applications</td>
+                                    <td>Plantages applicatifs détectés</td>
+                                    <td>3 événements</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="table-status status-warning">
+                                            <span class="legend-dot warning"></span>
+                                            <span>Avertissements</span>
+                                        </div>
+                                    </td>
+                                    <td>Erreurs récurrentes</td>
+                                    <td>Erreurs récurrentes détectées</td>
+                                    <td>1 groupe</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="technical-overview">
+                    <div class="overview-header">
+                        <span class="overview-title">Aperçu technique</span>
+                    </div>
+                    <div class="overview-grid">
+                        <div class="overview-group">
+                            <h3 class="group-title">MATÉRIEL</h3>
+
+                            <div class="overview-item">
+                                <span class="item-label">Processeur</span>
+                                <span class="item-value">Intel Core i5-12500</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Cœurs / Threads</span>
+                                <span class="item-value">6 cœurs / 12 threads</span>
+                            </div>
+                            <div class="overview-item with-usage">
+                                <div class="overview-item-header">
+                                    <span class="item-label">Mémoire utilisée</span>
+                                    <span class="item-value">9,6 / 16 Go (60 %)</span>
+                                </div>
+                                <div class="usage-bar">
+                                    <div class="usage-fill" style="width: 60%;"></div>
+                                </div>    
+                            </div>
+                            <div class="overview-item with-usage">
+                                <div class="overview-item-header">
+                                    <span class="item-label">Stockage C:</span>
+                                    <span class="item-value">180 / 500 Go (36 %)</span>
+                                </div>
+                                <div class="usage-bar">
+                                    <div class="usage-fill" style="width: 36%;"></div>
+                                </div>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Temps de fonctionnement</span>
+                                <span class="item-value">2 jours, 4 heures</span>
+                            </div>
+                        </div>
+                        <div class="overview-group">
+                            <h3 class="group-title">CONNECTIVITÉ</h3>
+
+                            <div class="overview-item">
+                                <span class="item-label">Interface active</span>
+                                <span class="item-value">Wi-Fi</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Passerelle</span>
+                                <span class="item-value status-warning">Sans réponse ICMP</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Accès Internet</span>
+                                <span class="item-value status-success">Accessible</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Latence Internet</span>
+                                <span class="item-value">24 ms</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Perte de paquets</span>
+                                <span class="item-value">0 %</span>
+                            </div>
+                            <div class="overview-item">
+                                <span class="item-label">Résolution DNS</span>
+                                <span class="item-value status-success">Fonctionnelle</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </body>
+</html>
