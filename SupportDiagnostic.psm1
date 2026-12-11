@@ -40,6 +40,10 @@ $PublicFunctions = @(
     "Get-SDDNSConnectivity"
     "Export-SDJsonReport"
     "Import-SDJsonReport"
+    "Copy-SDTextReport"
+    "Export-SDTextReport"
+    "Format-SDHtmlReport"
+    "Export-SDHtmlReport"
 )
 
 # Export public functions

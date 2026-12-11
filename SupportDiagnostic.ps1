@@ -1,26 +1,13 @@
 Import-Module -Name "$PSScriptRoot\SupportDiagnostic.psm1" -Force
 
-# $Hardware = Get-SDHardwareInfo
-# $NetworkInfo = Get-SDNetworkInfo
-
-# $Hardware.Volumes[0]
 $Diagnostic = Invoke-SDDiagnostic
-# $NetworkInfo = Get-SDNetworkInfo
+# $Diagnostic.Summary | Format-List *
 
-# Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo
+# Export-SDJsonReport -Diagnostic $Diagnostic -Path ".\diagnostic.json"
 
-# Get-SDDNSConnectivity
-# Get-SDInternetConnectivity -Destination "1.1.1.1"
+# $ImportedDiagnostic = Import-SDJsonReport -Path ".\diagnostic.json"
+# $ImportedDiagnostic.Summary | Format-List *
 
-# # $Diagnostic.Hardware
-# # $Diagnostic.Analysis.Storage
-# # $Diagnostic.Analysis.Memory
-# $Diagnostic.Analysis.Network |
-#     Format-Table ID, Target, Status, Message -AutoSize
+# Export-SDTextReport -Diagnostic $Diagnostic -Path ".\diagnostic.txt"
 
-# Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Summary"
-# Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode "Detailed"
-
-Export-SDJsonReport -Diagnostic $Diagnostic -Path ".\diagnostic.json"
-
-Get-Content .\diagnostic.json -Raw | ConvertFrom-Json
+Export-SDHtmlReport -Diagnostic $Diagnostic -Path ".\index.html" -Open

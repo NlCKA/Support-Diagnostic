@@ -108,33 +108,33 @@
 
                                 <div class="overview-item">
                                     <span class="item-label">Processeur</span>
-                                    <span class="item-value">Intel Core i5-12500</span>
+                                    <span class="item-value">{{CPU_NAME}}</span>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Cœurs / Threads</span>
-                                    <span class="item-value">6 cœurs / 12 threads</span>
+                                    <span class="item-value">{{CPU_CORES_THREADS}}</span>
                                 </div>
                                 <div class="overview-item with-usage">
                                     <div class="overview-item-header">
                                         <span class="item-label">Mémoire utilisée</span>
-                                        <span class="item-value">9,6 / 16 Go (60 %)</span>
+                                        <span class="item-value">{{MEMORY_USAGE}}</span>
                                     </div>
                                     <div class="usage-bar">
-                                        <div class="usage-fill" style="width: 60%;"></div>
+                                        <div class="usage-fill {{MEMORY_STATUS_CLASS}}" style="width: {{MEMORY_PERCENT}}%;"></div>
                                     </div>    
                                 </div>
                                 <div class="overview-item with-usage">
                                     <div class="overview-item-header">
                                         <span class="item-label">Stockage C:</span>
-                                        <span class="item-value">180 / 500 Go (36 %)</span>
+                                        <span class="item-value">{{STORAGE_USAGE}}</span>
                                     </div>
                                     <div class="usage-bar">
-                                        <div class="usage-fill" style="width: 36%;"></div>
+                                        <div class="usage-fill {{STORAGE_STATUS_CLASS}}" style="width: {{STORAGE_PERCENT}}%;"></div>
                                     </div>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Temps de fonctionnement</span>
-                                    <span class="item-value">2 jours, 4 heures</span>
+                                    <span class="item-value">{{UPTIME}}</span>
                                 </div>
                             </div>
                             <div class="overview-group">
@@ -142,27 +142,27 @@
 
                                 <div class="overview-item">
                                     <span class="item-label">Interface active</span>
-                                    <span class="item-value">Wi-Fi</span>
+                                    <span class="item-value">{{ACTIVE_INTERFACE}}</span>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Passerelle</span>
-                                    <span class="item-value status-warning">Sans réponse ICMP</span>
+                                    <span class="item-value {{GATEWAY_STATUS_CLASS}}">{{GATEWAY_STATUS}}</span>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Accès Internet</span>
-                                    <span class="item-value status-success">Accessible</span>
+                                    <span class="item-value {{INTERNET_STATUS_CLASS}}">{{INTERNET_STATUS}}</span>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Latence Internet</span>
-                                    <span class="item-value">24 ms</span>
+                                    <span class="item-value">{{INTERNET_LATENCY}}</span>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Perte de paquets</span>
-                                    <span class="item-value">0 %</span>
+                                    <span class="item-value">{{PACKET_LOSS}}</span>
                                 </div>
                                 <div class="overview-item">
                                     <span class="item-label">Résolution DNS</span>
-                                    <span class="item-value status-success">Fonctionnelle</span>
+                                    <span class="item-value {{DNS_STATUS_CLASS}}">{{DNS_STATUS}}</span>
                                 </div>
                             </div>
                         </div>
