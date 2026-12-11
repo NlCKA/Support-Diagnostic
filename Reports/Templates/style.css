@@ -87,7 +87,7 @@ main {
 
 .status-text {
     font-size: 13px;
-    color: var(--attention-required);
+    color: inherit;
     white-space: nowrap;
 }
 
@@ -95,7 +95,7 @@ main {
     height: 7px;
     width: 7px;
     border-radius: 50%;
-    background-color: var(--attention-required);
+    background-color: currentColor;
     flex-shrink: 0;
 }
 
@@ -168,6 +168,10 @@ main {
     
 }
 
+.summary-segment[style="flex-grow: 0;"] {
+    display: none;
+}
+
 .legend-item {
     display: flex;
     align-items: center;
@@ -198,28 +202,6 @@ main {
 }
 .info {
     background-color: var(--status-info);
-}
-
-.summary-segment.success {
-    flex-grow: 18;
-}
-.summary-segment.warning {
-    flex-grow: 3;
-}
-.summary-segment.error {
-    flex-grow: 0;
-    display: none;
-}
-.summary-segment.unknown {
-    flex-grow: 0;
-    display: none;
-}
-.summary-segment.skipped {
-    flex-grow: 9;
-}
-.summary-segment.info {
-    flex-grow: 0;
-    display: none;
 }
 
 .attention-header {
@@ -270,12 +252,20 @@ tbody td:hover {
     background: var(--bg-secondary);
 }
 
+.status-success {
+    color: var(--status-success);
+}
+
 .status-warning {
     color: var(--status-warning);
 }
 
-.status-success {
-    color: var(--status-success);
+.status-error {
+    color: var(--status-error);
+}
+
+.status-unkown {
+    color: var(--status-unknown);
 }
 
 .table-status {
@@ -347,4 +337,10 @@ tbody td:hover {
 
 .tab-panel.active {
     display: block;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 24px;
 }

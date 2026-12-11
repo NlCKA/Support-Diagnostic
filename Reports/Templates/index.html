@@ -16,15 +16,15 @@
             <section class="report-header">
                 <div class="report-identity">
                     <span class="report-label">DIAGNOSTIC DU POSTE</span>
-                    <h1 class="report-title">DEMO-PC-01</h1>
+                    <h1 class="report-title">{{COMPUTER_NAME}}</h1>
                     <div class="report-meta">
-                        <span class="report-system">Windows 11 Pro</span>
-                        <span class="report-date">10 décembre 2026, 11:30</span>
+                        <span class="report-system">{{WINDOWS_NAME}}</span>
+                        <span class="report-date">{{REPORT_DATE}}</span>
                     </div>
                 </div>
-                <div class="report-status">
+                <div class="report-status {{GLOBAL_STATUS_CLASS}}">
                     <span class="status-dot"></span>
-                    <span class="status-text">Attention requise</span>
+                    <span class="status-text">{{GLOBAL_STATUS_TEXT}}</span>
                 </div>
             </section>
             <section class="report-nav">
@@ -42,47 +42,47 @@
                     <div class="diagnostic-summary">
                         <div class="summary-header">
                             <span class="summary-title">Résultats du diagnostic</span>
-                            <span class="summary-meta">30 contrôles · 8 secondes</span>
+                            <span class="summary-meta">{{SUMMARY_TOTAL}} contrôles · {{DIAGNOSTIC_SUMMARY}}</span>
                         </div>
                         <div class="summary-bar" role="group" aria-label="Répartition des résultats du diagnostic">
-                            <div class="summary-segment success"></div>
-                            <div class="summary-segment warning"></div>
-                            <div class="summary-segment error"></div>
-                            <div class="summary-segment skipped"></div>
-                            <div class="summary-segment unknown"></div>
-                            <div class="summary-segment info" ></div>
+                            <div    class="summary-segment success" style="flex-grow: {{SUMMARY_OK}};"></div>
+                            <div class="summary-segment warning" style="flex-grow: {{SUMMARY_WARNING}};"></div>
+                            <div class="summary-segment error" style="flex-grow: {{SUMMARY_ERROR}};"></div>
+                            <div class="summary-segment skipped" style="flex-grow: {{SUMMARY_SKIPPED}};"></div>
+                            <div class="summary-segment unknown" style="flex-grow: {{SUMMARY_UNKNOWN}};"></div>
+                            <div class="summary-segment info" style="flex-grow: {{SUMMARY_INFO}};"></div>
                         </div>
                         <div class="summary-legend">
                             <div class="legend-item">
                                 <span class="legend-dot success"></span>
-                                <span>18 conformes</span>
+                                <span>{{SUMMARY_OK}} conformes</span>
                             </div>
                             <div class="legend-item">
                                 <span class="legend-dot warning"></span>
-                                <span>3 avertissements</span>
+                                <span>{{SUMMARY_WARNING}} avertissements</span>
                             </div>
                             <div class="legend-item">
                                 <span class="legend-dot error"></span>
-                                <span>0 erreur</span>
+                                <span>{{SUMMARY_ERROR}} erreur</span>
                             </div>
                             <div class="legend-item">
                                 <span class="legend-dot skipped"></span>
-                                <span>9 ignorés</span>
+                                <span>{{SUMMARY_SKIPPED}} ignorés</span>
                             </div>
                             <div class="legend-item ">
                                 <span class="legend-dot unknown"></span>
-                                <span>0 indéterminé</span>
+                                <span>{{SUMMARY_UNKNOWN}} indéterminé</span>
                             </div>
                             <div class="legend-item">
                                 <span class="legend-dot info"></span>
-                                <span>0 information</span>
+                                <span>{{SUMMARY_INFO}} information</span>
                             </div>
                         </div>
                     </div>
                     <div class="attention-section">
                         <div class="attention-header">
                             <span class="attention-title">Points d'attention</span>
-                            <span class="attention-count">3 résultats</span>
+                            <span class="attention-count">{{ATTENTION_COUNT}} résultats</span>
                         </div>
                         <table class="attention-table">
                             <thead>
@@ -94,39 +94,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>
-                                        <div class="table-status status-warning">
-                                            <span class="legend-dot warning"></span>
-                                            <span>Avertissements</span>
-                                        </div>
-                                    </td>
-                                    <td>Wi-Fi</td>
-                                    <td>Passerelle sans réponse ICMP</td>
-                                    <td>100 %</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="table-status status-warning">
-                                            <span class="legend-dot warning"></span>
-                                            <span>Avertissements</span>
-                                        </div>
-                                    </td>
-                                    <td>Applications</td>
-                                    <td>Plantages applicatifs détectés</td>
-                                    <td>3 événements</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="table-status status-warning">
-                                            <span class="legend-dot warning"></span>
-                                            <span>Avertissements</span>
-                                        </div>
-                                    </td>
-                                    <td>Erreurs récurrentes</td>
-                                    <td>Erreurs récurrentes détectées</td>
-                                    <td>1 groupe</td>
-                                </tr>
+                                {{ATTENTION_ROWS}}
                             </tbody>
                         </table>
                     </div>
