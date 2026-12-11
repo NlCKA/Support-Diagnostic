@@ -35,6 +35,9 @@
         '{{ATTENTION_COUNT}}' = $AttentionSection.Count
     }
 
+    $Replacements += (Get-SDHtmlHardwareOverview -Diagnostic $Diagnostic)
+    $Replacements += (Get-SDHtmlConnectivityOverview -Diagnostic $Diagnostic)
+
     foreach ($Key in $Replacements.Keys) {
         $Value = [System.Net.WebUtility]::HtmlEncode([string]$Replacements[$Key])
         $Templates = $Templates.Replace($Key, $Value)
@@ -141,4 +144,149 @@ function Format-SDHtmlAttentionSection {
         Rows = $Rows -join "`n"
         Count = $AttentionResults.Count
     }
+}
+
+function Get-SDHtmlHardwareOverview {
+    param (
+        [PSCustomObject]$Diagnostic
+    )
+    $Hardware = $Diagnostic.Hardware
+    $System = $Diagnostic.System
+    $Volume = $Hardware.Volumes | Where-Object { $_.VolumeLetter -eq 'C'}
+    $StorageResult = $Diagnostic.Analysis.Storage |
+        Where-Object { $_.Target -eq 'C:' }
+
+    # Write-Host $Diagnostic.Analysis.Storage 
+    $MemoryStatusClass = Get-SDHtmlStatusClass -Status $Diagnostic.Analysis.Memory.Status
+    $StorageStatusClass = Get-SDHtmlStatusClass -Status $StorageResult.Status
+
+    $StorageUsedPercent = 100 - $Volume.VolumeFreeSpacePercent
+
+    $Replacements = @{
+        '{{CPU_NAME}}' = $Hardware.ProcessorName
+        '{{CPU_CORES_THREADS}}' = "$($Hardware.CoresCount) coeurs / $($Hardware.ThreadCount) threads"
+        '{{MEMORY_USAGE}}' = "$($Hardware.UsedMemory) / $(Format-SDSize -Value $Hardware.TotalMemory) ($(Format-SDPercentage -Value $Hardware.UsedMemoryPercentage))"
+        '{{MEMORY_PERCENT}}' = $Hardware.UsedMemoryPercentage
+        '{{STORAGE_USAGE}}' = "$($Volume.VolumeUsedSpace) / $(Format-SDSize -Value $Volume.VolumeTotalSize) ($(Format-SDPercentage -Value $StorageUsedPercent))"
+        '{{STORAGE_PERCENT}}' = $StorageUsedPercent
+        '{{UPTIME}}' = (Format-SDDuration -Value $System.UpTime)
+        '{{MEMORY_STATUS_CLASS}}' = $MemoryStatusClass
+        '{{STORAGE_STATUS_CLASS}}' = $StorageStatusClass
+    }
+
+    $Replacements
+}
+
+function Get-SDHtmlStatusClass {
+    param (
+        [string]$Status
+    )
+    switch ($Status) {
+        'OK' { $Class = 'success' }
+        'Warning' { $Class = 'warning' }
+        'Error' { $Class = 'error' }
+        'Unknown' { $Class = 'unknown' }
+        'Skipped' { $Class = 'skipped' }
+        'Info' { $Class = 'info' }
+        Default { $Class = 'unknown' }
+    }
+
+    $Class
+}
+
+function Get-SDHtmlConnectivityOverview {
+    param (
+        [PSCustomObject]$Diagnostic
+    )
+
+    $Network = $Diagnostic.Network.Adapters
+    $Connectivity = $Diagnostic.Connectivity
+    $Internet = $Connectivity.Internet
+    $DNS = $Connectivity.DNS.ResolutionSucceeded
+
+    $ActiveInterface = $Network |
+        Where-Object {
+            $_.InterfaceStatus -eq 'Up' -and
+            $_.HasDefaultRoute -eq $true
+        } |
+        Select-Object -First 1
+        
+    if ($null -ne $ActiveInterface) {
+        $InterfaceName = $ActiveInterface.InterfaceName
+
+        $Gateway = $Connectivity.Gateway |
+            Where-Object { $_.InterfaceName -eq $ActiveInterface.InterfaceName } |
+            Select-Object -First 1
+    } else {
+        $InterfaceName = "Aucune interface active détectée"
+        $Gateway = $null
+    }
+
+    if ($DNS) {
+        $DnsMessage = "Fonctionnelle"
+        $DnsClass = "status-success"
+    } elseif ($DNS -eq $false) {
+        $DnsMessage = "Échec de résolution"
+        $DnsClass = "status-error"
+    } else {
+        $DnsMessage = "Indéterminé"
+        $DnsClass = "status-unknown"
+    }
+
+    if ($Internet.CollectionSucceeded -and $null -ne $Internet.AverageResponseTime) {
+        $InternetLatency = "$($Internet.AverageResponseTime) ms"
+    } else {
+        $InternetLatency = '—'
+    }
+
+    if ($Internet.CollectionSucceeded -and $null -ne $Internet.PacketLossPercentage) {
+        $PacketLoss = Format-SDPercentage -Value $Internet.PacketLossPercentage
+    } else {
+        $PacketLoss = '—'
+    }
+
+
+    $GatewayStatus = Get-SDConnectivityStatus -Connectivity $Gateway
+    $InternetStatus = Get-SDConnectivityStatus -Connectivity $Internet
+
+    $Replacements = @{
+        '{{ACTIVE_INTERFACE}}' = $InterfaceName
+        '{{GATEWAY_STATUS}}' = $GatewayStatus.Message
+        '{{GATEWAY_STATUS_CLASS}}' = $GatewayStatus.Class
+        '{{INTERNET_STATUS}}' = $InternetStatus.Message
+        '{{INTERNET_STATUS_CLASS}}' = $InternetStatus.Class
+        '{{INTERNET_LATENCY}}' = $InternetLatency
+        '{{PACKET_LOSS}}' = $PacketLoss
+        '{{DNS_STATUS}}' = $DnsMessage
+        '{{DNS_STATUS_CLASS}}' = $DnsClass
+    }
+
+    $Replacements
+}
+
+function Get-SDConnectivityStatus {
+    param (
+        [parameter(Mandatory=$true)]
+        [AllowNull()]
+        [PSCustomObject]$Connectivity
+    )
+
+    if ($Connectivity.CollectionSucceeded) {
+        if ($Connectivity.Reachable) {
+            $ConnectivityStatusMsg = 'Accessible'
+            $ConnectivityStatusClass = 'status-success'
+        } else {
+            $ConnectivityStatusMsg = 'Sans réponse ICMP'
+            $ConnectivityStatusClass = 'status-warning'
+        }
+    } else {
+        $ConnectivityStatusMsg = 'Indéterminé'
+        $ConnectivityStatusClass = 'status-unknown'
+    }
+
+    $Return = [PSCustomObject]@{
+        Message = $ConnectivityStatusMsg
+        Class = $ConnectivityStatusClass
+    }
+    $Return
 }
