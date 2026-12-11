@@ -340,3 +340,11 @@ tbody td:hover {
     height: 100%;
     background: var(--status-success);
 }
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}

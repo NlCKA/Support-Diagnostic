@@ -6,38 +6,39 @@
         <link rel="stylesheet" href="style.css">
         <title>Support Diagnostic — Rapport</title>
     </head>
-        <body>
-            <header class="topbar">
-                <span class="brand">Support-Diagnostic</span>
-                <span class="version">Rapport local · v0.6.0</span>
-            </header>
+    <body>
+        <header class="topbar">
+            <span class="brand">Support-Diagnostic</span>
+            <span class="version">Rapport local · v0.6.0</span>
+        </header>
 
-            <main>
-                <section class="report-header">
-                    <div class="report-identity">
-                        <span class="report-label">DIAGNOSTIC DU POSTE</span>
-                        <h1 class="report-title">DEMO-PC-01</h1>
-                        <div class="report-meta">
-                            <span class="report-system">Windows 11 Pro</span>
-                            <span class="report-date">10 décembre 2026, 11:30</span>
-                        </div>
+        <main>
+            <section class="report-header">
+                <div class="report-identity">
+                    <span class="report-label">DIAGNOSTIC DU POSTE</span>
+                    <h1 class="report-title">DEMO-PC-01</h1>
+                    <div class="report-meta">
+                        <span class="report-system">Windows 11 Pro</span>
+                        <span class="report-date">10 décembre 2026, 11:30</span>
                     </div>
-                    <div class="report-status">
-                        <span class="status-dot"></span>
-                        <span class="status-text">Attention requise</span>
-                    </div>
-                </section>
-                <section class="report-nav">
-                    <nav>
-                        <button class="nav-item active">Vue d'ensemble</button>
-                        <button class="nav-item">Système</button>
-                        <button class="nav-item">Matériel</button>
-                        <button class="nav-item">Réseau</button>
-                        <button class="nav-item">Services</button>
-                        <button class="nav-item">Événements</button>
-                    </nav>
-                </section>
-                <section class="report-content">
+                </div>
+                <div class="report-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Attention requise</span>
+                </div>
+            </section>
+            <section class="report-nav">
+                <nav>
+                    <button class="nav-item active" data-tab="overview">Vue d'ensemble</button>
+                    <button class="nav-item" data-tab="system">Système</button>
+                    <button class="nav-item" data-tab="hardware">Matériel</button>
+                    <button class="nav-item" data-tab="network">Réseau</button>
+                    <button class="nav-item" data-tab="services">Services</button>
+                    <button class="nav-item" data-tab="events">Événements</button>
+                </nav>
+            </section>
+            <section class="report-content">
+                <div class="tab-panel active" id="overview">
                     <div class="diagnostic-summary">
                         <div class="summary-header">
                             <span class="summary-title">Résultats du diagnostic</span>
@@ -52,30 +53,30 @@
                             <div class="summary-segment info" ></div>
                         </div>
                         <div class="summary-legend">
-                            <legend class="legend-item">
+                            <div class="legend-item">
                                 <span class="legend-dot success"></span>
                                 <span>18 conformes</span>
-                            </legend>
-                            <legend class="legend-item">
+                            </div>
+                            <div class="legend-item">
                                 <span class="legend-dot warning"></span>
                                 <span>3 avertissements</span>
-                            </legend>
-                            <legend class="legend-item">
+                            </div>
+                            <div class="legend-item">
                                 <span class="legend-dot error"></span>
                                 <span>0 erreur</span>
-                            </legend>
-                            <legend class="legend-item">
+                            </div>
+                            <div class="legend-item">
                                 <span class="legend-dot skipped"></span>
                                 <span>9 ignorés</span>
-                            </legend>
-                            <legend class="legend-item ">
+                            </div>
+                            <div class="legend-item ">
                                 <span class="legend-dot unknown"></span>
                                 <span>0 indéterminé</span>
-                            </legend>
-                            <legend class="legend-item">
+                            </div>
+                            <div class="legend-item">
                                 <span class="legend-dot info"></span>
                                 <span>0 information</span>
-                            </legend>
+                            </div>
                         </div>
                     </div>
                     <div class="attention-section">
@@ -129,76 +130,93 @@
                             </tbody>
                         </table>
                     </div>
-                </section>
-                <section class="technical-overview">
-                    <div class="overview-header">
-                        <span class="overview-title">Aperçu technique</span>
-                    </div>
-                    <div class="overview-grid">
-                        <div class="overview-group">
-                            <h3 class="group-title">MATÉRIEL</h3>
+                    <section class="technical-overview">
+                        <div class="overview-header">
+                            <span class="overview-title">Aperçu technique</span>
+                        </div>
+                        <div class="overview-grid">
+                            <div class="overview-group">
+                                <h3 class="group-title">MATÉRIEL</h3>
 
-                            <div class="overview-item">
-                                <span class="item-label">Processeur</span>
-                                <span class="item-value">Intel Core i5-12500</span>
-                            </div>
-                            <div class="overview-item">
-                                <span class="item-label">Cœurs / Threads</span>
-                                <span class="item-value">6 cœurs / 12 threads</span>
-                            </div>
-                            <div class="overview-item with-usage">
-                                <div class="overview-item-header">
-                                    <span class="item-label">Mémoire utilisée</span>
-                                    <span class="item-value">9,6 / 16 Go (60 %)</span>
+                                <div class="overview-item">
+                                    <span class="item-label">Processeur</span>
+                                    <span class="item-value">Intel Core i5-12500</span>
                                 </div>
-                                <div class="usage-bar">
-                                    <div class="usage-fill" style="width: 60%;"></div>
-                                </div>    
-                            </div>
-                            <div class="overview-item with-usage">
-                                <div class="overview-item-header">
-                                    <span class="item-label">Stockage C:</span>
-                                    <span class="item-value">180 / 500 Go (36 %)</span>
+                                <div class="overview-item">
+                                    <span class="item-label">Cœurs / Threads</span>
+                                    <span class="item-value">6 cœurs / 12 threads</span>
                                 </div>
-                                <div class="usage-bar">
-                                    <div class="usage-fill" style="width: 36%;"></div>
+                                <div class="overview-item with-usage">
+                                    <div class="overview-item-header">
+                                        <span class="item-label">Mémoire utilisée</span>
+                                        <span class="item-value">9,6 / 16 Go (60 %)</span>
+                                    </div>
+                                    <div class="usage-bar">
+                                        <div class="usage-fill" style="width: 60%;"></div>
+                                    </div>    
+                                </div>
+                                <div class="overview-item with-usage">
+                                    <div class="overview-item-header">
+                                        <span class="item-label">Stockage C:</span>
+                                        <span class="item-value">180 / 500 Go (36 %)</span>
+                                    </div>
+                                    <div class="usage-bar">
+                                        <div class="usage-fill" style="width: 36%;"></div>
+                                    </div>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Temps de fonctionnement</span>
+                                    <span class="item-value">2 jours, 4 heures</span>
                                 </div>
                             </div>
-                            <div class="overview-item">
-                                <span class="item-label">Temps de fonctionnement</span>
-                                <span class="item-value">2 jours, 4 heures</span>
+                            <div class="overview-group">
+                                <h3 class="group-title">CONNECTIVITÉ</h3>
+
+                                <div class="overview-item">
+                                    <span class="item-label">Interface active</span>
+                                    <span class="item-value">Wi-Fi</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Passerelle</span>
+                                    <span class="item-value status-warning">Sans réponse ICMP</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Accès Internet</span>
+                                    <span class="item-value status-success">Accessible</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Latence Internet</span>
+                                    <span class="item-value">24 ms</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Perte de paquets</span>
+                                    <span class="item-value">0 %</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Résolution DNS</span>
+                                    <span class="item-value status-success">Fonctionnelle</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="overview-group">
-                            <h3 class="group-title">CONNECTIVITÉ</h3>
-
-                            <div class="overview-item">
-                                <span class="item-label">Interface active</span>
-                                <span class="item-value">Wi-Fi</span>
-                            </div>
-                            <div class="overview-item">
-                                <span class="item-label">Passerelle</span>
-                                <span class="item-value status-warning">Sans réponse ICMP</span>
-                            </div>
-                            <div class="overview-item">
-                                <span class="item-label">Accès Internet</span>
-                                <span class="item-value status-success">Accessible</span>
-                            </div>
-                            <div class="overview-item">
-                                <span class="item-label">Latence Internet</span>
-                                <span class="item-value">24 ms</span>
-                            </div>
-                            <div class="overview-item">
-                                <span class="item-label">Perte de paquets</span>
-                                <span class="item-value">0 %</span>
-                            </div>
-                            <div class="overview-item">
-                                <span class="item-label">Résolution DNS</span>
-                                <span class="item-value status-success">Fonctionnelle</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </main>
-        </body>
+                    </section>
+                </div>
+                <div class="tab-panel" id="system">
+                    <h3>system</h3>
+                </div>
+                <div class="tab-panel" id="hardware">
+                    <h3>hardware</h3>
+                </div>
+                <div class="tab-panel" id="network">
+                    <h3>network</h3>
+                </div>
+                <div class="tab-panel" id="services">
+                    <h3>services</h3>
+                </div>
+                <div class="tab-panel" id="events">
+                    <h3>events</h3>
+                </div>
+            </section>
+        </main>
+        <script src="main.js"></script>
+    </body>
 </html>
