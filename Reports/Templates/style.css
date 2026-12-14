@@ -268,6 +268,15 @@ tbody td:hover {
     color: var(--status-unknown);
 }
 
+.status-skipped {
+    color: var(--status-skipped);
+}
+
+.status-info {
+    color: var(--status-info);
+}
+
+
 .table-status {
     display: flex;
     align-items: center;
@@ -410,4 +419,27 @@ tbody td:hover {
     .detail-row {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
+}
+
+/* Hardware details */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 100px;
+}
+
+.table-usage-value {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.table-usage .usage-bar {
+    height: 4px;
 }
