@@ -169,7 +169,79 @@
                     </section>
                 </div>
                 <div class="tab-panel" id="system">
-                    <h3>system</h3>
+                    <div class="detail-header">
+                        <h2 class="detail-title">Informations système</h2>
+                        <p class="detail-description">
+                            Identification du poste, environnement Windows et informations de démarrage.
+                        </p>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">IDENTIFICATION DU POSTE</h3>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Nom du poste</span>
+                            <span class="detail-value">{{COMPUTER_NAME}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Fabricant</span>
+                            <span class="detail-value">{{MANUFACTURER}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Modèle</span>
+                            <span class="detail-value">{{MODEL}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Numéro de série</span>
+                            <span class="detail-value">{{SERIAL_NUMBER}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Version du BIOS</span>
+                            <span class="detail-value">{{BIOS_VERSION}}</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">SYSTÈME D'EXPLOITATION</h3>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Système</span>
+                            <span class="detail-value">{{WINDOWS_NAME}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Version</span>
+                            <span class="detail-value">{{WINDOWS_VERSION}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Build</span>
+                            <span class="detail-value">{{WINDOWS_BUILD}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Architecture</span>
+                            <span class="detail-value">{{ARCHITECTURE}}</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">DÉMARRAGE ET DISPONIBILITÉ</h3>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Dernier démarrage</span>
+                            <span class="detail-value">{{LAST_BOOT_TIME}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Temps de fonctionnement</span>
+                            <span class="detail-value">{{UPTIME}}</span>
+                        </div>
+                    </div>
                 </div>
                 <div class="tab-panel" id="hardware">
                     <h3>hardware</h3>

@@ -351,3 +351,63 @@ tbody td:hover {
     color: var(--text-secondary);
     padding: 24px;
 }
+
+/* Detail panels */
+
+.detail-header {
+    margin-bottom: 24px;
+}
+
+.detail-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.detail-description {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.detail-group {
+    margin-bottom: 24px;
+}
+
+.detail-group:last-child {
+    margin-bottom: 0;
+}
+
+.detail-row {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-secondary);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.detail-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+/* Responsive detail panels */
+
+@media (max-width: 600px) {
+    .detail-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
