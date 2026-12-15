@@ -16,6 +16,8 @@
                         @($Diagnostic.Analysis.Storage)
     $NetworkResults = @($Diagnostic.Analysis.Network) +
                   @($Diagnostic.Analysis.Connectivity)
+    $ServicesAnalysisRows = Format-SDHtmlAnalysisRows `
+        -Results $Diagnostic.Analysis.Services
 
     $GlobalStatus = Get-SDHtmlGlobalStatus -Summary $Summary
     $AttentionSection = Format-SDHtmlAttentionSection -Diagnostic $Diagnostic
@@ -24,6 +26,7 @@
     $NetworkSection = Format-SDHtmlNetworkInterfaces -Diagnostic $Diagnostic
     $ConnectivitySection = Format-SDHtmlConnectivityRows -Diagnostic $Diagnostic
     $NetworkAnalysisRows = Format-SDHtmlAnalysisRows -Results $NetworkResults
+    $ServiceSection = Format-SDHtmlServicesRows -Diagnostic $Diagnostic
 
     $Replacements  = @{
         '{{COMPUTER_NAME}}' = $ComputerName
@@ -82,6 +85,16 @@
     $Templates = $Templates.Replace(
         '{{NETWORK_ANALYSIS_ROWS}}',
         $NetworkAnalysisRows
+    )
+
+    $Templates = $Templates.Replace(
+        '{{SERVICES_ROWS}}',
+        $ServiceSection
+    )
+
+    $Templates = $Templates.Replace(
+        '{{SERVICES_ANALYSIS_ROWS}}',
+        $ServicesAnalysisRows 
     )
 
     $Templates = Add-SDHtmlAssets -Html $Templates
