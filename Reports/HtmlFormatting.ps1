@@ -27,6 +27,8 @@
     $ConnectivitySection = Format-SDHtmlConnectivityRows -Diagnostic $Diagnostic
     $NetworkAnalysisRows = Format-SDHtmlAnalysisRows -Results $NetworkResults
     $ServiceSection = Format-SDHtmlServicesRows -Diagnostic $Diagnostic
+    $EventLogsSection = Format-SDHtmlEventRows -Diagnostic $Diagnostic
+    $EventAnalysisRows = Format-SDHtmlAnalysisRows -Results $Diagnostic.Analysis.Event
 
     $Replacements  = @{
         '{{COMPUTER_NAME}}' = $ComputerName
@@ -52,6 +54,7 @@
     $Replacements += (Get-SDHtmlConnectivityOverview -Diagnostic $Diagnostic)
     $Replacements += (Get-SDHtmlSystemDetails -Diagnostic $Diagnostic)
     $Replacements += (Get-SDHtmlHardwareDetails -Diagnostic $Diagnostic)
+    $Replacements += (Get-SDHtmlEventDetails -Diagnostic $Diagnostic)
 
     foreach ($Key in $Replacements.Keys) {
         $Value = [System.Net.WebUtility]::HtmlEncode([string]$Replacements[$Key])
@@ -95,6 +98,16 @@
     $Templates = $Templates.Replace(
         '{{SERVICES_ANALYSIS_ROWS}}',
         $ServicesAnalysisRows 
+    )
+
+    $Templates = $Templates.Replace(
+        '{{EVENT_ROWS}}',
+        $EventLogsSection
+    )
+
+    $Templates = $Templates.Replace(
+        '{{EVENT_ANALYSIS_ROWS}}',
+        $EventAnalysisRows
     )
 
     $Templates = Add-SDHtmlAssets -Html $Templates

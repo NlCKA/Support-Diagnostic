@@ -450,7 +450,79 @@
                     </div>
                 </div>
                 <div class="tab-panel" id="events">
-                    <h3>events</h3>
+                    <div class="detail-header">
+                        <h2 class="detail-title">Événements Windows</h2>
+                        <p class="detail-description">
+                            Événements critiques et erreurs enregistrés dans les journaux Windows.
+                        </p>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">INFORMATIONS DE COLLECTE</h3>
+
+                        <div class="detail-row">
+                            <span class="detail-label">État de la collecte</span>
+                            <span class="detail-value {{EVENT_COLLECTION_CLASS}}">
+                                {{EVENT_COLLECTION_STATUS}}
+                            </span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Période analysée</span>
+                            <span class="detail-value">{{EVENT_HOURS}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Début de la période</span>
+                            <span class="detail-value">{{EVENT_START_TIME}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Événements collectés</span>
+                            <span class="detail-value">{{EVENT_COUNT}}</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">ÉVÉNEMENTS COLLECTÉS</h3>
+
+                        <div class="table-container">
+                            <table class="attention-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Niveau</th>
+                                        <th>Journal</th>
+                                        <th>Source</th>
+                                        <th>ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{EVENT_ROWS}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">RÉSULTATS D'ANALYSE</h3>
+
+                        <div class="table-container">
+                            <table class="attention-table">
+                                <thead>
+                                    <tr>
+                                        <th>Statut</th>
+                                        <th>Cible</th>
+                                        <th>Description</th>
+                                        <th>Valeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{EVENT_ANALYSIS_ROWS}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>

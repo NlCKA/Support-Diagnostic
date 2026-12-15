@@ -481,3 +481,42 @@ tbody td:hover {
     font-size: 12px;
     font-weight: 500;
 }
+
+/* Event details */
+
+.event-message-row td {
+    padding-top: 0;
+}
+
+.event-details summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.event-details summary:hover {
+    color: var(--text-primary);
+}
+
+.event-message {
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-left: 2px solid var(--border-primary);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.detail-value.status-success {
+    color: var(--status-success);
+}
+
+.detail-value.status-error {
+    color: var(--status-error);
+}
+
+.detail-value.status-unknown {
+    color: var(--status-unknown);
+}
