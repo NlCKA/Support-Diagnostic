@@ -264,7 +264,7 @@ tbody td:hover {
     color: var(--status-error);
 }
 
-.status-unkown {
+.status-unknown {
     color: var(--status-unknown);
 }
 
@@ -442,4 +442,42 @@ tbody td:hover {
 
 .table-usage .usage-bar {
     height: 4px;
+}
+
+/* Network details */
+
+.network-interface {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.network-interface:last-child {
+    border-bottom: none;
+}
+
+.interface-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.interface-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.interface-description {
+    margin: 4px 0 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.interface-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
 }

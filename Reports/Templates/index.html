@@ -344,10 +344,110 @@
                     </div>
                 </div>
                 <div class="tab-panel" id="network">
-                    <h3>network</h3>
+                    <div class="detail-header">
+                        <h2 class="detail-title">Informations réseau</h2>
+                        <p class="detail-description">
+                            Configuration des interfaces réseau et résultats des tests de connectivité.
+                        </p>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">INTERFACES RÉSEAU</h3>
+
+                        <div class="network-interfaces">
+                            {{NETWORK_INTERFACES}}
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">TESTS DE CONNECTIVITÉ</h3>
+
+                        <div class="table-container">
+                            <table class="attention-table">
+                                <thead>
+                                    <tr>
+                                        <th>Test</th>
+                                        <th>Destination</th>
+                                        <th>Statut</th>
+                                        <th>Latence</th>
+                                        <th>Perte</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{CONNECTIVITY_ROWS}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">RÉSULTATS D'ANALYSE</h3>
+
+                        <div class="table-container">
+                            <table class="attention-table">
+                                <thead>
+                                    <tr>
+                                        <th>Statut</th>
+                                        <th>Cible</th>
+                                        <th>Description</th>
+                                        <th>Valeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{NETWORK_ANALYSIS_ROWS}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
                 <div class="tab-panel" id="services">
-                    <h3>services</h3>
+                    <div class="detail-header">
+                        <h2 class="detail-title">Services Windows</h2>
+                        <p class="detail-description">
+                            État opérationnel et configuration des services Windows surveillés.
+                        </p>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">SERVICES SURVEILLÉS</h3>
+
+                        <div class="table-container">
+                            <table class="attention-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Nom système</th>
+                                        <th>État</th>
+                                        <th>Démarrage</th>
+                                        <th>PID</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{SERVICES_ROWS}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="detail-group">
+                        <h3 class="group-title">RÉSULTATS D'ANALYSE</h3>
+
+                        <div class="table-container">
+                            <table class="attention-table">
+                                <thead>
+                                    <tr>
+                                        <th>Statut</th>
+                                        <th>Cible</th>
+                                        <th>Description</th>
+                                        <th>Valeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{SERVICES_ANALYSIS_ROWS}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
                 <div class="tab-panel" id="events">
                     <h3>events</h3>
