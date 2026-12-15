@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +9,16 @@
     <body>
         <header class="topbar">
             <span class="brand">Support-Diagnostic</span>
-            <span class="version">Rapport local · v0.6.0</span>
+            <div class="topbar-actions">
+                <span class="version">Rapport local · v0.6.0</span>
+
+                <select id="theme-selector" class="theme-selector"
+                        aria-label="Thème du rapport">
+                    <option value="light">Clair</option>
+                    <option value="dark">Sombre</option>
+                    <option value="auto" selected>Automatique</option>
+                </select>
+            </div>
         </header>
 
         <main>

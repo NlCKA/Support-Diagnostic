@@ -1,5 +1,13 @@
 const navItems = document.querySelectorAll(".nav-item");
 const tabPanels = document.querySelectorAll(".tab-panel")
+const selector = document.getElementById("theme-selector");
+const htmlElement = document.documentElement;
+const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
+const themeStorageKey = "sd-report-theme";
+const availableThemes = ["light", "dark", "auto"];
+
+selector.value = getSavedTheme();
+applyTheme(selector.value);
 
 navItems.forEach(navItem => {
     navItem.addEventListener('click', e => {
@@ -22,3 +30,54 @@ navItems.forEach(navItem => {
         selectedPanel.classList.add("active");
     });
 });
+
+selector.addEventListener("change", e => {
+    const changeValue = e.currentTarget.value;
+
+    applyTheme(changeValue);
+    saveTheme(changeValue);
+});
+
+systemTheme.addEventListener("change", () => {
+    if (selector.value === "auto") {
+        applyTheme("auto");
+    }
+});
+
+function applyTheme(theme) {
+    let changeValue;
+
+    if (theme === "auto") {
+        if (systemTheme.matches) {
+            changeValue = "light";
+        } else {
+            changeValue = "dark";
+        }
+    } else {
+        changeValue = theme;
+    }
+
+    htmlElement.dataset.theme = changeValue;
+}
+
+function saveTheme(theme) {
+    try {
+        localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+        console.warn("Impossible de mémoriser le thème.", error);
+    }
+}
+
+function getSavedTheme() {
+    try {
+        const savedTheme = localStorage.getItem(themeStorageKey);
+
+        if (availableThemes.includes(savedTheme)) {
+            return savedTheme;
+        }
+    } catch (error) {
+        console.warn("Impossible de récupérer le thème enregistré.", error);
+    }
+
+    return "auto";
+}

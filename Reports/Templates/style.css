@@ -14,11 +14,38 @@
     --border-secondary: #E7E9ED;
     --accent: #2563EB;
     --attention-required: #A16207;
+
+    color-scheme: light;
+}
+:root[data-theme="dark"] {
+    --status-success: #4BC397;
+    --status-warning: #E5B45C;
+    --status-error: #F87171;
+    --status-unknown: #929BAA;
+    --status-skipped: #414955;
+    --status-info: #60A5FA;
+
+    --bg-primary: #14171C;
+    --bg-secondary: #1C2027;
+
+    --text-primary: #E5E7EB;
+    --text-secondary: #929BAA;
+    --text-muted: #A7AFBC;
+
+    --border-primary: #2D333D;
+    --border-secondary: #252B34;
+
+    --accent: #60A5FA;
+    --attention-required: #E5B45C;
+
+    color-scheme: dark;
 }
 
 body {
     margin: 0;
     font-family: 'Segoe UI', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
 }
 
 .topbar {
@@ -30,6 +57,28 @@ body {
     padding: 0 24px;
     height: 44px;
     border-bottom: 1px solid var(--border-primary);
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.theme-selector {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.theme-selector:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .brand {
@@ -226,7 +275,7 @@ main {
 }
 
 th {
-    background: #F5F6F8;
+    background: var(--bg-secondary);
     font-size: 12px;
     text-align: left;
 }
@@ -269,7 +318,7 @@ tbody td:hover {
 }
 
 .status-skipped {
-    color: var(--status-skipped);
+    color: var(--text-secondary);
 }
 
 .status-info {
