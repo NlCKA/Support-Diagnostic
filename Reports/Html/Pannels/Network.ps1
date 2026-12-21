@@ -5,17 +5,21 @@
         [PSCustomObject]$Connectivity
     )
 
-    if ($Connectivity.CollectionSucceeded) {
-        if ($Connectivity.Reachable) {
-            $ConnectivityStatusMsg = 'Accessible'
-            $ConnectivityStatusClass = 'status-success'
-        } else {
-            $ConnectivityStatusMsg = 'Sans réponse ICMP'
-            $ConnectivityStatusClass = 'status-warning'
-        }
-    } else {
+    if ($Connectivity.CollectionSucceeded -ne $true) {
         $ConnectivityStatusMsg = 'Indéterminé'
         $ConnectivityStatusClass = 'status-unknown'
+    } elseif ($Connectivity.Reachable -eq $false) {
+        $ConnectivityStatusMsg = 'Sans réponse ICMP'
+        $ConnectivityStatusClass = 'status-warning'
+    } elseif ($Connectivity.Reachable -ne $true) {
+        $ConnectivityStatusMsg = 'Indéterminé'
+        $ConnectivityStatusClass = 'status-unknown'
+    } elseif ($Connectivity.PacketLossPercentage -gt 0) {
+        $ConnectivityStatusMsg = 'Accessible avec perte de paquets'
+        $ConnectivityStatusClass = 'status-warning'
+    } else {
+        $ConnectivityStatusMsg = 'Accessible'
+        $ConnectivityStatusClass = 'status-success'
     }
 
     $Return = [PSCustomObject]@{

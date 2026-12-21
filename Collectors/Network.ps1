@@ -12,7 +12,10 @@ function Get-SDNetworkInfo {
         Write-Warning "Impossible de recuperer les informations de l'adaptateur réseau : $($_.Exception.Message)"
     }
     try {
-        $DefaultRoutes = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -ErrorAction Stop)
+        $DefaultRoutes = @(
+            Get-NetRoute -AddressFamily IPv4 -ErrorAction Stop |
+                Where-Object { $_.DestinationPrefix -eq "0.0.0.0/0" }
+        )
         $RouteCollectionSucceeded = $true
     }
     catch {

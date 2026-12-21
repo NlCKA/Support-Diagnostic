@@ -120,7 +120,7 @@ function Get-SDDNSConnectivity {
     )
 
     $ResolvedAddresses = @()
-    $ResolutionSucceeded = $false
+    $ResolutionSucceeded = $null
     $ResolutionTime = $null
     $ErrorMessage = $null
 
@@ -143,6 +143,10 @@ function Get-SDDNSConnectivity {
     }
     catch {
         $ErrorMessage = $_.Exception.Message
+
+        if ($_.FullyQualifiedErrorId -like "DNS_ERROR_*") {
+            $ResolutionSucceeded = $false
+        }
     }
     finally {
         $Stopwatch.Stop()
