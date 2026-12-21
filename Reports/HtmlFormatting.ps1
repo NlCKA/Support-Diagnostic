@@ -33,10 +33,7 @@
     $Replacements  = @{
         '{{COMPUTER_NAME}}' = $ComputerName
         '{{WINDOWS_NAME}}' = $WindowsName
-        '{{REPORT_DATE}}' = $ReportDate.ToString(
-            "dd/MM/yyyy HH:mm",
-            [System.Globalization.CultureInfo]::GetCultureInfo("fr-FR")
-        )
+        '{{REPORT_DATE}}' = Format-SDDateTime -Value $ReportDate
         '{{GLOBAL_STATUS_TEXT}}' = $GlobalStatus.Message
         '{{GLOBAL_STATUS_CLASS}}' = $GlobalStatus.CssClass
         '{{SUMMARY_OK}}' = $Summary.OK

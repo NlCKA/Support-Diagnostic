@@ -150,7 +150,9 @@ function Get-SDDNSConnectivity {
     }
     finally {
         $Stopwatch.Stop()
-        $ResolutionTime = $Stopwatch.ElapsedMilliseconds
+        if ($ResolutionSucceeded) {
+            $ResolutionTime = $Stopwatch.ElapsedMilliseconds
+        }
     }
 
     [PSCustomObject]@{

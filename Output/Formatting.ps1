@@ -86,3 +86,21 @@ function Format-SDAnalysisValue {
 
     $Return
 }
+
+function Format-SDDateTime {
+    param (
+        [Nullable[datetime]]$Value,
+        [switch]$IncludeSeconds
+    )
+    if ($null -ne $Value) {
+
+        if ($IncludeSeconds) {
+            $Result = $Value.ToString("dd/MM/yyyy HH:mm:ss", [cultureinfo]"fr-FR")
+        } else {
+            $Result = $Value.ToString("dd/MM/yyyy HH:mm", [cultureinfo]"fr-FR")
+        }
+    } else {
+        $Result = "—"
+    }
+    $Result
+}

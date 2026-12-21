@@ -10,6 +10,7 @@
         $ConnectivityStatusClass = 'status-unknown'
     } elseif ($Connectivity.Reachable -eq $false) {
         $ConnectivityStatusMsg = 'Sans réponse ICMP'
+        
         $ConnectivityStatusClass = 'status-warning'
     } elseif ($Connectivity.Reachable -ne $true) {
         $ConnectivityStatusMsg = 'Indéterminé'
