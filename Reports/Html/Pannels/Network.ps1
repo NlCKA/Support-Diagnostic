@@ -71,7 +71,7 @@ function Format-SDHtmlNetworkInterfaces  {
             $StatusClass = "status-$DotClass"
             
             $Name = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceName)
-            $InterfaceState = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceStatus)
+            $InterfaceState = [System.Net.WebUtility]::HtmlEncode((Format-SDInterfaceStatus -Value $Adapter.InterfaceStatus))
             $Description = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDescription)
             if ($null -eq $Adapter.InterfaceIPV4Address) {
                 $IPv4 = "—"
@@ -90,8 +90,8 @@ function Format-SDHtmlNetworkInterfaces  {
             } else {
                 $DnsServers = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDNSServers)
             }
-            $DHCP = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDHCPStatus)
-            $DefaultRoute = [System.Net.WebUtility]::HtmlEncode($Adapter.HasDefaultRoute)
+            $DHCP = [System.Net.WebUtility]::HtmlEncode((Format-SDDHCPStatus -Value $Adapter.InterfaceDHCPStatus))
+            $DefaultRoute = [System.Net.WebUtility]::HtmlEncode((Format-SDBoolean -Value $Adapter.HasDefaultRoute))
 
             @"
 <div class="network-interface">

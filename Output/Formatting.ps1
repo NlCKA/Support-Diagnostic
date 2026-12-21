@@ -121,3 +121,48 @@ function Format-SDLatency {
 
     $FormattedValue
 }
+
+function Format-SDInterfaceStatus {
+    param (
+        [string]$Value
+    )
+    $FormattedText = switch ($Value) {
+        "Up" { "Active" }
+        "Disconnected" { "Déconnectée" }
+        "Disabled" { "Désactivée" }
+        "Down" { "Inactive" }
+        "Not Present" { "Absente" }
+        "Lower Layer Down" { "Liaison inférieure inactive" }
+        { [string]::IsNullOrWhiteSpace($_) } { "—" }
+        Default { "Indéterminé" }
+    }
+    $FormattedText
+}
+
+function Format-SDDHCPStatus {
+    param (
+        [string]$Value
+    )
+    $FormattedText = switch ($Value) {
+        "Enabled" { "Activé" }
+        "Disabled" { "Désactivé" }
+        { [string]::IsNullOrWhiteSpace($_) } { "—" }
+        Default { "Indéterminé" }
+    }
+    $FormattedText
+}
+
+function Format-SDBoolean {
+    param (
+        [nullable[bool]]$Value
+    )
+
+    if ($null -eq $Value) {
+        $FormattedBool = "—"
+    } elseif ($Value -eq $true) {
+        $FormattedBool = "Oui"
+    } else {
+        $FormattedBool = "Non"
+    }
+    $FormattedBool
+}
