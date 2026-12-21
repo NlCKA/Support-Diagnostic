@@ -25,7 +25,7 @@ function Write-SDAnalysisResult {
     $FormattedValue = Format-SDAnalysisValue -Result $Results
     $Color = Format-SDStatusColor -Value $Status
 
-    Write-Host "[$Status] " -ForegroundColor $Color -NoNewline
+    Write-Host "[$(Format-SDStatusLabel -Value $Status)] " -ForegroundColor $Color -NoNewline
 
     if ($FormattedValue -ne "—") {
         Write-Host "$Target - $Message ($FormattedValue)"
@@ -72,7 +72,12 @@ function Write-SDDiagnosticSummary {
     )
     foreach ($Property in $Summary.PSObject.Properties) {
         $Color = Format-SDStatusColor -Value $Property.Name
-        Write-SDConsoleLine -Label $Property.Name -Value $Property.Value -Color $Color
+        $Label = if ($Property.Name -eq "Total") {
+            "Total"
+        } else {
+            Format-SDStatusLabel -Value $Property.Name
+        }
+        Write-SDConsoleLine -Label $Label -Value $Property.Value -Color $Color
     }
 }
 

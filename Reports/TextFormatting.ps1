@@ -71,7 +71,7 @@ POINTS D'ATTENTION
             $Text += @"
     
     
-[$($Result.Status)] $($Result.Target)
+[$(Format-SDStatusLabel -Value $Result.Status)] $($Result.Target)
 $($Result.Message) ($(Format-SDAnalysisValue $Result))`n`n
 "@
         }

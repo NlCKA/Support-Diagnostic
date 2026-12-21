@@ -83,6 +83,10 @@ function Format-SDAnalysisValue {
         $Return = Format-SDLatency -Value $Result.Value
     } elseif ($Result.Unit -eq 'GiB') {
         $Return = Format-SDSize -Value $Result.Value 
+    } elseif ($Result.Unit -eq "événements") {
+        $Return = Format-SDCount -Value $Result.Value -Singular "événement" -Plural "événements"
+    } elseif ($Result.Unit -eq "groupes") {
+        $Return = Format-SDCount -Value $Result.Value -Singular "groupe" -Plural "groupes" 
     } else {
         $Return = "$($Result.Value) $($Result.Unit)"
     }
@@ -165,4 +169,41 @@ function Format-SDBoolean {
         $FormattedBool = "Non"
     }
     $FormattedBool
+}
+
+function Format-SDStatusLabel {
+    param (
+        [string]$Value
+    )
+
+    $FormattedText = switch ($Value) {
+        "OK" { "Conforme" }
+        "Warning" { "Avertissement" }
+        "Error" { "Erreur" }
+        "Unknown" { "Indéterminé" }
+        "Skipped" { "Ignoré" }
+        "Info" { "Information" }
+        { [string]::IsNullOrWhiteSpace($_) } { "—" }
+        Default { "Indéterminé" }
+    }
+    $FormattedText
+}
+
+function Format-SDCount {
+    param (
+        [Nullable[int]]$Value,
+        [string]$Singular,
+        [string]$Plural
+    )
+
+    if ($null -ne $Value){
+        if ($Value -le 1) {
+            $FormattedText = "$Value $Singular"
+        } else {
+            $FormattedText = "$Value $Plural"
+        }
+    } else {
+        $FormattedText = "—"
+    }
+    $FormattedText
 }

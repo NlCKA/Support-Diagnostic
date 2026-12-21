@@ -64,7 +64,7 @@ function Format-SDHtmlNetworkInterfaces  {
             if ($null -eq $NetworkResult) {
                 $StatusText = "Unknown"
             } else {
-                $StatusText = $NetworkResult.Status
+                $StatusText = Format-SDStatusLabel -Value $NetworkResult.Status
             }
 
             $DotClass = Get-SDHtmlStatusClass -Status $StatusText
