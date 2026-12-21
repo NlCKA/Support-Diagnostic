@@ -114,9 +114,9 @@ function Get-SDHtmlHardwareOverview {
     $Replacements = @{
         '{{CPU_NAME}}' = $Hardware.ProcessorName
         '{{CPU_CORES_THREADS}}' = "$($Hardware.CoresCount) coeurs / $($Hardware.ThreadCount) threads"
-        '{{MEMORY_USAGE}}' = "$($Hardware.UsedMemory) / $(Format-SDSize -Value $Hardware.TotalMemory) ($(Format-SDPercentage -Value $Hardware.UsedMemoryPercentage))"
+        '{{MEMORY_USAGE}}' = "$(Format-SDSize -Value $Hardware.UsedMemory) / $(Format-SDSize -Value $Hardware.TotalMemory) ($(Format-SDPercentage -Value $Hardware.UsedMemoryPercentage))"
         '{{MEMORY_PERCENT}}' = $Hardware.UsedMemoryPercentage
-        '{{STORAGE_USAGE}}' = "$($Volume.VolumeUsedSpace) / $(Format-SDSize -Value $Volume.VolumeTotalSize) ($(Format-SDPercentage -Value $StorageUsedPercent))"
+        '{{STORAGE_USAGE}}' = "$(Format-SDSize -Value $Volume.VolumeUsedSpace) / $(Format-SDSize -Value $Volume.VolumeTotalSize) ($(Format-SDPercentage -Value $StorageUsedPercent))"
         '{{STORAGE_PERCENT}}' = $StorageUsedPercent
         '{{UPTIME}}' = (Format-SDDuration -Value $System.UpTime)
         '{{MEMORY_STATUS_CLASS}}' = $MemoryStatusClass
@@ -166,7 +166,7 @@ function Get-SDHtmlConnectivityOverview {
     }
 
     if ($Internet.CollectionSucceeded -and $null -ne $Internet.AverageResponseTime) {
-        $InternetLatency = "$($Internet.AverageResponseTime) ms"
+        $InternetLatency = Format-SDLatency -Value $Internet.AverageResponseTime
     } else {
         $InternetLatency = '—'
     }

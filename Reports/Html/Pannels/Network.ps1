@@ -10,7 +10,7 @@
         $ConnectivityStatusClass = 'status-unknown'
     } elseif ($Connectivity.Reachable -eq $false) {
         $ConnectivityStatusMsg = 'Sans réponse ICMP'
-        
+
         $ConnectivityStatusClass = 'status-warning'
     } elseif ($Connectivity.Reachable -ne $true) {
         $ConnectivityStatusMsg = 'Indéterminé'
@@ -164,7 +164,7 @@ function Format-SDHtmlConnectivityRows {
                     "Gateway" { 
                         $TestName = "Passerelle ($($Result.InterfaceName))"
                         $Destination =  $Result.Gateway
-                        $Latency = "$($Result.AverageResponseTime) ms"
+                        $Latency = Format-SDLatency -Value $Result.AverageResponseTime
                         $PacketLoss = Format-SDPercentage -Value $Result.PacketLossPercentage
                     }
                     "Internet" { 
@@ -176,7 +176,7 @@ function Format-SDHtmlConnectivityRows {
                     "DNS" { 
                         $TestName = "DNS" 
                         $Destination =  $Result.DomainName
-                        $Latency = "$($Result.ResolutionTime) ms"
+                        $Latency = Format-SDLatency -Value $Result.ResolutionTime
                         $PacketLoss = "—"
                     }
                     Default { $TestName = "Unknown" }

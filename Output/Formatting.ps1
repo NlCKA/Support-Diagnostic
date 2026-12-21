@@ -1,12 +1,12 @@
-function Format-SDSize {
+﻿function Format-SDSize {
     param (
         [Nullable[double]]$Value
     )
     
     if ($null -ne $Value) {
-        $FormattedValue = "$Value GiB"
+        $FormattedValue = "$($Value.ToString('0.##', [cultureinfo]'fr-FR')) GiB"
     } else {
-        $FormattedValue = "Indisponible"
+        $FormattedValue = "—"
     }
     $FormattedValue
 }
@@ -17,9 +17,9 @@ function Format-SDPercentage {
     )
 
     if ($null -ne $Value) {
-        $FormattedValue = "$Value %"
+        $FormattedValue = "$($Value.ToString('0.##', [cultureinfo]'fr-FR')) %"
     } else {
-        $FormattedValue = "Indisponible"
+        $FormattedValue = "—"
     }
     $FormattedValue
 }
@@ -44,7 +44,7 @@ function Format-SDDuration {
             $FormattedValue = "$($Value.Seconds) $SecondText"
         }
     } else {
-        $FormattedValue = "Indisponible"
+        $FormattedValue = "—"
     }
     $FormattedValue
 }
@@ -72,16 +72,19 @@ function Format-SDAnalysisValue {
         $Result
     )
 
-    if ($null -ne $Result.Value) {
-        if ($Result.Unit -eq '%') {
-            $Return = Format-SDPercentage -Value $Result.Value
-        } elseif ([string]::IsNullOrWhiteSpace($Result.Unit)) {
-            $Return = "$($Result.Value) $($Result.Unit)"
-        } else {
-            $Return = "$($Result.Value)"
-        }
+    if ($null -eq $Result.Value -or
+        [string]::IsNullOrWhiteSpace([string]$Result.Value)) {
+        $Return = "—"
+    } elseif ($Result.Unit -eq '%') {
+        $Return = Format-SDPercentage -Value $Result.Value
+    } elseif ([string]::IsNullOrWhiteSpace($Result.Unit)) {
+        $Return = "$($Result.Value)"
+    } elseif ($Result.Unit -eq 'ms') {
+        $Return = Format-SDLatency -Value $Result.Value
+    } elseif ($Result.Unit -eq 'GiB') {
+        $Return = Format-SDSize -Value $Result.Value 
     } else {
-        $Return = $null
+        $Return = "$($Result.Value) $($Result.Unit)"
     }
 
     $Return
@@ -103,4 +106,18 @@ function Format-SDDateTime {
         $Result = "—"
     }
     $Result
+}
+
+function Format-SDLatency {
+    param (
+        [Nullable[double]]$Value
+    )
+
+    if ($null -ne $Value) {
+        $FormattedValue = "$($Value.ToString('0.##', [cultureinfo]'fr-FR')) ms"
+    } else {
+        $FormattedValue = "—"
+    }
+
+    $FormattedValue
 }
