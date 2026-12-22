@@ -25,14 +25,39 @@
         if (-not $Configuration.ContainsKey($Section)) {
             throw "Section de configuration manquante : '$Section'."
         }
+        $ValidatedConfiguration[$Section] = @{}
+
         foreach ($Key in $Schema[$Section].Keys) {
             if (-not $Configuration[$Section].ContainsKey($Key)) {
                 throw "Paramètre de configuration manquant : '$Section.$Key'."
             }
+            $Definition = $Schema[$Section][$Key]
+            $Value = $Configuration[$Section][$Key]
+
+            $ConvertedValue = ConvertTo-SDConfigurationValue -Value $Value -Type $Definition.Type -ParameterName "$Section.$Key"
+
+            if ($Definition.ContainsKey("Min")) {
+                if ($ConvertedValue -lt $Definition.Min) {
+                    throw "Le paramètre '$Section.$Key' doit être supérieur ou égal à $($Definition.Min)."
+                }
+            }
+
+            if ($Definition.ContainsKey("Max")) {
+                if ($ConvertedValue -gt $Definition.Max) {
+                    throw "Le paramètre '$Section.$Key' doit être inférieur ou égal à $($Definition.Max)."
+                }
+            }
+
+            if ($Definition.ContainsKey("AllowedValues")) {
+                if ($ConvertedValue -notin $Definition.AllowedValues){
+                    throw "Le paramètre '$Section.$Key' doit prendre l'une des valeurs suivantes : $($Definition.AllowedValues -join ', ')."
+                }
+            }
+
+            $ValidatedConfiguration[$Section][$Key] = $ConvertedValue
         }
     }   
-
-    $ValidatedConfiguration
+    return $ValidatedConfiguration
 }
 
 
@@ -95,4 +120,18 @@ function ConvertTo-SDConfigurationValue {
         Default { throw "Type de configuration non pris en charge : '$Type'." }
     }
     return $ConvertedValue
+}
+
+function Assert-SDConfigurationConsistency {
+    param(
+        [Parameter(Mandatory)]
+        [hashtable]$Configuration
+    )
+    $WarningThreshold = $Configuration.Memory.WarningThreshold
+    $ErrorThreshold = $Configuration.Memory.ErrorThreshold
+
+    if ($WarningThreshold -ge $ErrorThreshold) {
+        throw "Le paramètre 'Memory.WarningThreshold' doit être strictement inférieur à 'Memory.ErrorThreshold'."
+    }
+
 }
