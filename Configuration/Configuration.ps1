@@ -23,3 +23,23 @@ function Merge-SDConfiguration {
 
     $Configuration
 }
+
+function Get-SDConfiguration {
+    param(
+        [string]$DefaultsPath = (Join-Path $PSScriptRoot "Defaults.conf"),
+        [string]$ConfigPath = (Join-Path $PSScriptRoot "..\support-diagnostic.conf")
+    )
+    $Defaults = Import-SDIniFile -Path $DefaultsPath
+    $Overrides = @{}
+
+    if (Test-Path -LiteralPath $ConfigPath -PathType Leaf) {
+        $Overrides = Import-SDIniFile -Path $ConfigPath
+
+    } elseif (Test-Path -LiteralPath $ConfigPath -PathType Container) {
+        Throw "Le chemin de configuration '$ConfigPath' désigne un dossier et non un fichier."
+    } elseif ($PSBoundParameters.ContainsKey("ConfigPath")) {    
+        throw "Le fichier de configuration '$ConfigPath' est introuvable."
+    }
+
+    return Merge-SDConfiguration -Defaults $Defaults -Overrides $Overrides
+}
