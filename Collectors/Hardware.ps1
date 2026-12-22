@@ -5,22 +5,28 @@ function Get-SDHardwareInfo {
     $AvailableMemory = $null
     $UsedMemoryPercentage = $null
     $UsedMemory = $null
+    $ProcessorCollectionSucceeded = $false
+    $MemoryCollectionSucceeded = $false
+    $VolumeCollectionSucceeded = $false
     $Volumes = @()
 
     try {
         $ProcessorInfo = Get-CimInstance Win32_Processor -ErrorAction Stop
+        $ProcessorCollectionSucceeded = $true
     }
     catch {
         Write-Warning "Impossible de recuperer les informations du processeur : $($_.Exception.Message)"
     }
     try {
         $OperatingSystem = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+        $MemoryCollectionSucceeded = $true
     }
     catch {
         Write-Warning "Impossible de recuperer les informations du systeme d'operation : $($_.Exception.Message)"
     }
     try {
         $Volumes = Get-Volume -ErrorAction Stop
+        $VolumeCollectionSucceeded = $true
     }
     catch {
         Write-Warning "Impossible de recuperer les informations de volume : $($_.Exception.Message)"
@@ -61,6 +67,10 @@ function Get-SDHardwareInfo {
     })
 
     $HardwareInfo = [PSCustomObject]@{
+        ProcessorCollectionSucceeded = $ProcessorCollectionSucceeded
+        MemoryCollectionSucceeded = $MemoryCollectionSucceeded
+        VolumeCollectionSucceeded = $VolumeCollectionSucceeded
+
         ProcessorName = $ProcessorInfo.Name
         CoresCount = $ProcessorInfo.NumberOfCores
         ThreadCount = $ProcessorInfo.NumberOfLogicalProcessors
