@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <title>Support Diagnostic — Rapport</title>
+    </head>
+    <body>
+        <header class="topbar">
+            <span class="brand">Support-Diagnostic</span>
+            <span class="version">Rapport local · v0.6.0</span>
+        </header>
+
+        <main>
+            <section class="report-header">
+                <div class="report-identity">
+                    <span class="report-label">DIAGNOSTIC DU POSTE</span>
+                    <h1 class="report-title">DEMO-PC-01</h1>
+                    <div class="report-meta">
+                        <span class="report-system">Windows 11 Pro</span>
+                        <span class="report-date">11/12/2026 14:00</span>
+                    </div>
+                </div>
+                <div class="report-status status-error">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Erreur d&#233;tect&#233;e</span>
+                </div>
+            </section>
+            <section class="report-nav">
+                <nav>
+                    <button class="nav-item active" data-tab="overview">Vue d'ensemble</button>
+                    <button class="nav-item" data-tab="system">Système</button>
+                    <button class="nav-item" data-tab="hardware">Matériel</button>
+                    <button class="nav-item" data-tab="network">Réseau</button>
+                    <button class="nav-item" data-tab="services">Services</button>
+                    <button class="nav-item" data-tab="events">Événements</button>
+                </nav>
+            </section>
+            <section class="report-content">
+                <div class="tab-panel active" id="overview">
+                    <div class="diagnostic-summary">
+                        <div class="summary-header">
+                            <span class="summary-title">Résultats du diagnostic</span>
+                            <span class="summary-meta">7 contrôles · 46 secondes</span>
+                        </div>
+                        <div class="summary-bar" role="group" aria-label="Répartition des résultats du diagnostic">
+                            <div    class="summary-segment success" style="flex-grow: 3;"></div>
+                            <div class="summary-segment warning" style="flex-grow: 2;"></div>
+                            <div class="summary-segment error" style="flex-grow: 1;"></div>
+                            <div class="summary-segment skipped" style="flex-grow: 0;"></div>
+                            <div class="summary-segment unknown" style="flex-grow: 1;"></div>
+                            <div class="summary-segment info" style="flex-grow: 0;"></div>
+                        </div>
+                        <div class="summary-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot success"></span>
+                                <span>3 conformes</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot warning"></span>
+                                <span>2 avertissements</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot error"></span>
+                                <span>1 erreur</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot skipped"></span>
+                                <span>0 ignorés</span>
+                            </div>
+                            <div class="legend-item ">
+                                <span class="legend-dot unknown"></span>
+                                <span>1 indéterminé</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot info"></span>
+                                <span>0 information</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="attention-section">
+                        <div class="attention-header">
+                            <span class="attention-title">Points d'attention</span>
+                            <span class="attention-count">4 résultats</span>
+                        </div>
+                        <table class="attention-table">
+                            <thead>
+                                <tr>
+                                    <th>Statut</th>
+                                    <th>Cible</th>
+                                    <th>Description</th>
+                                    <th>Valeur</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+    <td>
+        <div class="table-status status-error">
+            <span class="legend-dot error"></span>
+            <span>Erreur</span>
+        </div>
+    </td>
+    <td>C:</td>
+    <td>Espace disque insuffisant</td>
+    <td>3 %</td>
+</tr>
+<tr>
+    <td>
+        <div class="table-status status-warning">
+            <span class="legend-dot warning"></span>
+            <span>Avertissement</span>
+        </div>
+    </td>
+    <td>M&#233;moire</td>
+    <td>Utilisation &#233;lev&#233;e de la m&#233;moire</td>
+    <td>85 %</td>
+</tr>
+<tr>
+    <td>
+        <div class="table-status status-unknown">
+            <span class="legend-dot unknown"></span>
+            <span>Indéterminé</span>
+        </div>
+    </td>
+    <td>Service de d&#233;monstration</td>
+    <td>Impossible de d&#233;terminer l&#39;&#233;tat du service</td>
+    <td>—</td>
+</tr>
+<tr>
+    <td>
+        <div class="table-status status-warning">
+            <span class="legend-dot warning"></span>
+            <span>Avertissement</span>
+        </div>
+    </td>
+    <td>Applications</td>
+    <td>Des plantages applicatifs ont &#233;t&#233; d&#233;tect&#233;s</td>
+    <td>3</td>
+</tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <section class="technical-overview">
+                        <div class="overview-header">
+                            <span class="overview-title">Aperçu technique</span>
+                        </div>
+                        <div class="overview-grid">
+                            <div class="overview-group">
+                                <h3 class="group-title">MATÉRIEL</h3>
+
+                                <div class="overview-item">
+                                    <span class="item-label">Processeur</span>
+                                    <span class="item-value">Intel Core i5-12500</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Cœurs / Threads</span>
+                                    <span class="item-value">6 coeurs / 12 threads</span>
+                                </div>
+                                <div class="overview-item with-usage">
+                                    <div class="overview-item-header">
+                                        <span class="item-label">Mémoire utilisée</span>
+                                        <span class="item-value">13.6 / 16 GiB (85 %)</span>
+                                    </div>
+                                    <div class="usage-bar">
+                                        <div class="usage-fill warning" style="width: 85%;"></div>
+                                    </div>    
+                                </div>
+                                <div class="overview-item with-usage">
+                                    <div class="overview-item-header">
+                                        <span class="item-label">Stockage C:</span>
+                                        <span class="item-value">485 / 500 GiB (97 %)</span>
+                                    </div>
+                                    <div class="usage-bar">
+                                        <div class="usage-fill error" style="width: 97%;"></div>
+                                    </div>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Temps de fonctionnement</span>
+                                    <span class="item-value">2 jours, 4 heures, 0 minutes</span>
+                                </div>
+                            </div>
+                            <div class="overview-group">
+                                <h3 class="group-title">CONNECTIVITÉ</h3>
+
+                                <div class="overview-item">
+                                    <span class="item-label">Interface active</span>
+                                    <span class="item-value">Wi-Fi</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Passerelle</span>
+                                    <span class="item-value status-warning">Sans r&#233;ponse ICMP</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Accès Internet</span>
+                                    <span class="item-value status-success">Accessible</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Latence Internet</span>
+                                    <span class="item-value">24 ms</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Perte de paquets</span>
+                                    <span class="item-value">0 %</span>
+                                </div>
+                                <div class="overview-item">
+                                    <span class="item-label">Résolution DNS</span>
+                                    <span class="item-value status-success">Fonctionnelle</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="tab-panel" id="system">
+                    <h3>system</h3>
+                </div>
+                <div class="tab-panel" id="hardware">
+                    <h3>hardware</h3>
+                </div>
+                <div class="tab-panel" id="network">
+                    <h3>network</h3>
+                </div>
+                <div class="tab-panel" id="services">
+                    <h3>services</h3>
+                </div>
+                <div class="tab-panel" id="events">
+                    <h3>events</h3>
+                </div>
+            </section>
+        </main>
+        <script src="main.js"></script>
+    </body>
+</html>
