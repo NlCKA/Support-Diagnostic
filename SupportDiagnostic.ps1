@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet('Detailed', 'Summary')]
     [string]    $ViewMode = 'Detailed',
@@ -40,8 +40,7 @@ if ($OpenReport -and $OutputFormat -notcontains "Html") {
     throw "Le paramètre -OpenReport nécessite le format d'export Html."
 }
 
-$Diagnostic = Invoke-SDDiagnostic
-Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode $ViewMode
+
 
 
 if ($OutputFormat) {
@@ -57,9 +56,13 @@ if ($OutputFormat) {
             throw "Impossible de créer le répertoire de destination : $($_.Exception.Message)"
         }
     }
-
-    Export-SDReports -Diagnostic $Diagnostic -OutputFormat $OutputFormat -OutputPath $OutputPath -OpenReport:$OpenReport
 }
 
+$Diagnostic = Invoke-SDDiagnostic
+Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode $ViewMode
+
+if ($OutputFormat) {
+    Export-SDReports -Diagnostic $Diagnostic -OutputFormat $OutputFormat -OutputPath $OutputPath -OpenReport:$OpenReport
+}
 
 
