@@ -1,0 +1,21 @@
+{
+    "Common": {
+        "Yes": "Oui",
+        "No": "Non",
+        "Unknown": "Indéterminé",
+        "FallbackTest": "Traduction de secours"
+    },
+    "Status": {
+        "OK": "Conforme",
+        "Warning": "Avertissement",
+        "Error": "Erreur",
+        "Unknown": "Indéterminé",
+        "Skipped": "Ignoré",
+        "Info": "Information"
+    },
+    "Rules": {
+        "Memory": {
+            "HighUsage": "Utilisation élevée de la mémoire : {0} %."
+        }
+    }
+}

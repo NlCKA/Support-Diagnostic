@@ -2,6 +2,7 @@
 
 . "$PSScriptRoot\TestHelpers.ps1"
 . "$PSScriptRoot\..\Configuration\Validation.ps1"
+. "$PSScriptRoot\..\Localization\Localization.ps1"
 
 function Test-SDConversionError {
     param(
@@ -395,7 +396,7 @@ $Configuration.General.Language = "de-DE"
 $Actual = Test-SDValidationError `
     -Configuration $Configuration `
     -Schema $Schema `
-    -ExpectedError "Le paramètre 'General.Language' doit prendre l'une des valeurs suivantes : fr-FR, en-US."
+    -ExpectedError "Le paramètre 'General.Language' doit prendre l'une des valeurs suivantes : $((Get-SDAvailableLanguages) -join ', ')."
 
 $Results += Assert-SDTestResult -ExpectedResult $true -ActualResult $Actual
 

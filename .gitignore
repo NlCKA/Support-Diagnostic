@@ -3,6 +3,8 @@
 /diagnostic.json
 /.devtracker/
 /test-reports
-AGENTS.md
-CONTEXT.md
-ROADMAP.md
+/AGENTS.md
+/CONTEXT.md
+/ROADMAP.md
+/support-diagnostic.conf
+/.editorconfig

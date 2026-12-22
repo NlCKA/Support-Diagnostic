@@ -1,4 +1,4 @@
-function Merge-SDConfiguration {
+﻿function Merge-SDConfiguration {
     param(
         [Parameter(Mandatory)]
         [hashtable]$Defaults,
@@ -41,5 +41,11 @@ function Get-SDConfiguration {
         throw "Le fichier de configuration '$ConfigPath' est introuvable."
     }
 
-    return Merge-SDConfiguration -Defaults $Defaults -Overrides $Overrides
+    $MergedConfig = Merge-SDConfiguration -Defaults $Defaults -Overrides $Overrides
+
+    $Schema = Get-SDConfigurationSchema
+
+    $ValidatedConfig = ConvertTo-SDValidatedConfiguration -Configuration $MergedConfig -Schema $Schema
+    Assert-SDConfigurationConsistency -Configuration $ValidatedConfig
+    return $ValidatedConfig
 }

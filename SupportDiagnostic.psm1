@@ -20,6 +20,14 @@ foreach ($Rule in $Rules) {
 . "$PSScriptRoot\Output\ConsoleWriter.ps1" 
 . "$PSScriptRoot\Output\Console.ps1" 
 
+# Load translation components
+. "$PSScriptRoot\Localization\Localization.ps1"
+
+. "$PSScriptRoot\Configuration\Parser.ps1"
+. "$PSScriptRoot\Configuration\Schema.ps1"
+. "$PSScriptRoot\Configuration\Validation.ps1"
+. "$PSScriptRoot\Configuration\Configuration.ps1"
+
 #Load reports components
 $Reports = Get-ChildItem "$PSScriptRoot\Reports" -Filter "*.ps1" -File -Recurse
 foreach ($Report in $Reports) {
@@ -44,6 +52,10 @@ $PublicFunctions = @(
     "Export-SDTextReport"
     "Format-SDHtmlReport"
     "Export-SDHtmlReport"
+    "Get-SDConfiguration",
+    "Get-SDAvailableLanguages",
+    "Get-SDLocalization",
+    "Get-SDLocalizedString"
 )
 
 # Export public functions

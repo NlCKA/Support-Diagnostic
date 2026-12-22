@@ -1,0 +1,20 @@
+{
+    "Common": {
+        "Yes": "Yes",
+        "No": "No",
+        "Unknown": "Unknown"
+    },
+    "Status": {
+        "OK": "OK",
+        "Warning": "Warning",
+        "Error": "Error",
+        "Unknown": "Unknown",
+        "Skipped": "Skipped",
+        "Info": "Information"
+    },
+    "Rules": {
+        "Memory": {
+            "HighUsage": "High memory usage: {0}%."
+        }
+    }
+}

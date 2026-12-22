@@ -1,4 +1,4 @@
-function Import-SDIniFile {
+﻿function Import-SDIniFile {
     param(
         [Parameter(Mandatory)]
         [string]$Path
