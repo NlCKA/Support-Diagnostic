@@ -14,7 +14,7 @@ SUPPORT DIAGNOSTIC
 RAPPORT DE DIAGNOSTIC
 ========================================
 Poste                   : $Name
-Date                    : $($Diagnostic.StartedAt.ToString("dd/MM/yyyy HH:mm:ss"))
+Date                    : $(Format-SDDateTime -Value $Diagnostic.StartedAt -IncludeSeconds)
 Système                 : $($Diagnostic.System.WindowsName)
 Durée du diagnostic     : $(Format-SDDuration -Value $Diagnostic.Duration)
 
@@ -71,7 +71,7 @@ POINTS D'ATTENTION
             $Text += @"
     
     
-[$($Result.Status)] $($Result.Target)
+[$(Format-SDStatusLabel -Value $Result.Status)] $($Result.Target)
 $($Result.Message) ($(Format-SDAnalysisValue $Result))`n`n
 "@
         }

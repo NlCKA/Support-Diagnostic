@@ -24,7 +24,7 @@
         '{{EVENT_COLLECTION_CLASS}}' = $EventStatusClass
         '{{EVENT_COLLECTION_STATUS}}' = $EventStatusText
         '{{EVENT_HOURS}}' = "$($EventLogs.Hours) heures"
-        '{{EVENT_START_TIME}}' = $EventLogs.StartTime
+        '{{EVENT_START_TIME}}' = (Format-SDDateTime -Value $EventLogs.StartTime)
         '{{EVENT_COUNT}}' = @($EventLogs.Events).Count
     }
 
@@ -42,7 +42,9 @@ function Format-SDHtmlEventRows {
 
     } else {
         $Rows = foreach ($Event in $Events) {
-            $Date = [System.Net.WebUtility]::HtmlEncode($Event.EventTimeCreation)
+            $Date = [System.Net.WebUtility]::HtmlEncode(
+                (Format-SDDateTime -Value $Event.EventTimeCreation -IncludeSeconds)
+            )
             # $LevelText = [System.Net.WebUtility]::HtmlEncode($Event.EventLevelName)
             $LogName = [System.Net.WebUtility]::HtmlEncode($Event.EventLogName)
             $Provider = [System.Net.WebUtility]::HtmlEncode($Event.EventProvider)

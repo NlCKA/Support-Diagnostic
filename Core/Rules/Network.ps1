@@ -9,10 +9,10 @@
     $InterfaceMessage = "Adresse IP invalide ou absente"
     $parsedIp = $null
 
-    if ($InterfaceStatus -ne "Up") {
+    if ($InterfaceStatus -in @("Disconnected", "Disabled", "Down", "Not Present")) {
         $Status = "Skipped"
         $InterfaceMessage = "Contrôle ignoré : interface non active"
-    } else {
+    } elseif ($InterfaceStatus -eq "Up") {
         if (-not [string]::IsNullOrWhiteSpace($Value) -and [System.Net.IPAddress]::TryParse($Value, [ref]$parsedIp)) {
             if ($parsedIp.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork) {
                 $Bytes = $parsedIp.GetAddressBytes()
@@ -30,6 +30,9 @@
                 $InterfaceMessage = "Adresse fournie non IPv4"
             }
         }
+    } else {
+        $Status = "Unknown"
+        $InterfaceMessage = "Impossible de déterminer l'état de l'interface réseau"
     }
 
     $Results = [PSCustomObject]@{
@@ -52,10 +55,10 @@ function Test-SDGatewayRule {
     $Status = "Unknown"
     $InterfaceMessage = "État de l'interface indéterminé"
 
-    if ($InterfaceStatus -ne "Up") {
+    if ($InterfaceStatus -in @("Disconnected", "Disabled", "Down", "Not Present")) {
         $Status = "Skipped"
         $InterfaceMessage = "Contrôle ignoré : interface non active"
-    } else {
+    } elseif ($InterfaceStatus -eq "Up") {
         if (-not [string]::IsNullOrWhiteSpace($DefaultGateway)) {
             $Status = "OK"
             $InterfaceMessage = "Passerelle par défaut configurée"
@@ -72,6 +75,7 @@ function Test-SDGatewayRule {
             }
         }
     }
+
     $Results = [PSCustomObject]@{
         ID = "NETWORK_GATEWAY"
         Status = $Status
@@ -93,9 +97,12 @@ function Test-SDDefaultRouteRule {
     $Status = "Unknown"
     $InterfaceMessage = "Status de la passerelle et de l'interface inconnue"
 
-    if ($InterfaceStatus -ne "Up") {
+    if ($InterfaceStatus -in @("Disconnected", "Disabled", "Down", "Not Present")) {
         $Status = "Skipped"
         $InterfaceMessage = "Contrôle ignoré : interface non active"
+    } elseif ($InterfaceStatus -ne "Up") {
+        $Status = "Unknown"
+        $InterfaceMessage = "Impossible de déterminer l'état de l'interface réseau"
     } elseif ($null -eq $HasDefaultRoute) {
         $Status = "Unknown"
         $InterfaceMessage = "Impossible de déterminer la présence d'une route par défaut"

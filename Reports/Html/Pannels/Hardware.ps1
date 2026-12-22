@@ -39,7 +39,9 @@ function Format-SDHtmlStorageRows {
                 Select-Object -First 1
 
             $StatusClass = Get-SDHtmlStatusClass -Status $StorageResult.Status
-            $UsedPercent =  (100 - $Volume.VolumeFreeSpacePercent)
+            $UsedPercent =  [Math]::Round((100 - $Volume.VolumeFreeSpacePercent), 2)
+            $FormattedPercentage = Format-SDPercentage -Value $UsedPercent
+            $CssPercent = $UsedPercent.ToString([cultureinfo]::InvariantCulture)
             @"
 <tr>
     <td>$($Volume.VolumeLetter):</td>
@@ -48,10 +50,10 @@ function Format-SDHtmlStorageRows {
     <td>$(Format-SDSize -Value $Volume.VolumeRemainingSize)</td>
     <td>
     <div class="table-usage">
-        <span class="table-usage-value">$UsedPercent %</span>
+        <span class="table-usage-value">$FormattedPercentage</span>
         <div class="usage-bar">
             <div class="usage-fill $StatusClass"
-                 style="width: $UsedPercent%;">
+                 style="width: $CssPercent%;">
             </div>
         </div>
     </div>

@@ -13,7 +13,7 @@ function Get-SDHtmlSystemDetails  {
         '{{WINDOWS_VERSION}}' = $System.WindowsVersion
         '{{WINDOWS_BUILD}}' = $System.WindowsBuild
         '{{ARCHITECTURE}}' = $System.Architecture
-        '{{LAST_BOOT_TIME}}' = $System.LastBootTime
+        '{{LAST_BOOT_TIME}}' = (Format-SDDateTime -Value $System.LastBootTime)
     }
     $Replacements
 }

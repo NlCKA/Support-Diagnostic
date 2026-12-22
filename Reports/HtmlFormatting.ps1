@@ -33,10 +33,7 @@
     $Replacements  = @{
         '{{COMPUTER_NAME}}' = $ComputerName
         '{{WINDOWS_NAME}}' = $WindowsName
-        '{{REPORT_DATE}}' = $ReportDate.ToString(
-            "dd/MM/yyyy HH:mm",
-            [System.Globalization.CultureInfo]::GetCultureInfo("fr-FR")
-        )
+        '{{REPORT_DATE}}' = Format-SDDateTime -Value $ReportDate
         '{{GLOBAL_STATUS_TEXT}}' = $GlobalStatus.Message
         '{{GLOBAL_STATUS_CLASS}}' = $GlobalStatus.CssClass
         '{{SUMMARY_OK}}' = $Summary.OK
@@ -48,6 +45,14 @@
         '{{SUMMARY_TOTAL}}' = $Summary.Total
         '{{DIAGNOSTIC_SUMMARY}}' = (Format-SDDuration -Value $Diagnostic.Duration)
         '{{ATTENTION_COUNT}}' = $AttentionSection.Count
+        '{{SUMMARY_TOTAL_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Total -Singular "contrôle" -Plural "contrôles")
+        '{{SUMMARY_WARNING_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Warning -Singular "avertissement" -Plural "avertissements")
+        '{{SUMMARY_ERROR_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Error -Singular "erreur" -Plural "erreurs")
+        '{{ATTENTION_COUNT_TEXT}}' = (Format-SDCount -Value $AttentionSection.Count -Singular "résultat" -Plural "résultats")
+        '{{SUMMARY_OK_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.OK -Singular "conforme" -Plural "conformes")
+        '{{SUMMARY_SKIPPED_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Skipped -Singular "ignoré" -Plural "ignorés")
+        '{{SUMMARY_UNKNOWN_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Unknown -Singular "indéterminé" -Plural "indéterminés")
+        '{{SUMMARY_INFO_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Info -Singular "information" -Plural "informations")
     }
 
     $Replacements += (Get-SDHtmlHardwareOverview -Diagnostic $Diagnostic)

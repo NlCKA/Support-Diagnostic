@@ -13,7 +13,7 @@
             ID = "GROUPED_SKIPPED"
             Status = "Skipped"
             Target = $Group.Group[0].Target
-            Message = "$($Group.Group[0].Message) ($($Group.Count) contrôles ignorés)"
+            Message = "$($Group.Group[0].Message) ($(Format-SDCount -Value $Group.Count -Singular 'contrôle ignoré' -Plural 'contrôles ignorés'))"
             Count = $Group.Count
         }
     }

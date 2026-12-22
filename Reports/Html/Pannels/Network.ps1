@@ -5,17 +5,22 @@
         [PSCustomObject]$Connectivity
     )
 
-    if ($Connectivity.CollectionSucceeded) {
-        if ($Connectivity.Reachable) {
-            $ConnectivityStatusMsg = 'Accessible'
-            $ConnectivityStatusClass = 'status-success'
-        } else {
-            $ConnectivityStatusMsg = 'Sans réponse ICMP'
-            $ConnectivityStatusClass = 'status-warning'
-        }
-    } else {
+    if ($Connectivity.CollectionSucceeded -ne $true) {
         $ConnectivityStatusMsg = 'Indéterminé'
         $ConnectivityStatusClass = 'status-unknown'
+    } elseif ($Connectivity.Reachable -eq $false) {
+        $ConnectivityStatusMsg = 'Sans réponse ICMP'
+
+        $ConnectivityStatusClass = 'status-warning'
+    } elseif ($Connectivity.Reachable -ne $true) {
+        $ConnectivityStatusMsg = 'Indéterminé'
+        $ConnectivityStatusClass = 'status-unknown'
+    } elseif ($Connectivity.PacketLossPercentage -gt 0) {
+        $ConnectivityStatusMsg = 'Accessible avec perte de paquets'
+        $ConnectivityStatusClass = 'status-warning'
+    } else {
+        $ConnectivityStatusMsg = 'Accessible'
+        $ConnectivityStatusClass = 'status-success'
     }
 
     $Return = [PSCustomObject]@{
@@ -59,14 +64,14 @@ function Format-SDHtmlNetworkInterfaces  {
             if ($null -eq $NetworkResult) {
                 $StatusText = "Unknown"
             } else {
-                $StatusText = $NetworkResult.Status
+                $StatusText = Format-SDStatusLabel -Value $NetworkResult.Status
             }
 
             $DotClass = Get-SDHtmlStatusClass -Status $StatusText
             $StatusClass = "status-$DotClass"
             
             $Name = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceName)
-            $InterfaceState = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceStatus)
+            $InterfaceState = [System.Net.WebUtility]::HtmlEncode((Format-SDInterfaceStatus -Value $Adapter.InterfaceStatus))
             $Description = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDescription)
             if ($null -eq $Adapter.InterfaceIPV4Address) {
                 $IPv4 = "—"
@@ -85,8 +90,8 @@ function Format-SDHtmlNetworkInterfaces  {
             } else {
                 $DnsServers = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDNSServers)
             }
-            $DHCP = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDHCPStatus)
-            $DefaultRoute = [System.Net.WebUtility]::HtmlEncode($Adapter.HasDefaultRoute)
+            $DHCP = [System.Net.WebUtility]::HtmlEncode((Format-SDDHCPStatus -Value $Adapter.InterfaceDHCPStatus))
+            $DefaultRoute = [System.Net.WebUtility]::HtmlEncode((Format-SDBoolean -Value $Adapter.HasDefaultRoute))
 
             @"
 <div class="network-interface">
@@ -159,7 +164,7 @@ function Format-SDHtmlConnectivityRows {
                     "Gateway" { 
                         $TestName = "Passerelle ($($Result.InterfaceName))"
                         $Destination =  $Result.Gateway
-                        $Latency = "$($Result.AverageResponseTime) ms"
+                        $Latency = Format-SDLatency -Value $Result.AverageResponseTime
                         $PacketLoss = Format-SDPercentage -Value $Result.PacketLossPercentage
                     }
                     "Internet" { 
@@ -171,7 +176,7 @@ function Format-SDHtmlConnectivityRows {
                     "DNS" { 
                         $TestName = "DNS" 
                         $Destination =  $Result.DomainName
-                        $Latency = "$($Result.ResolutionTime) ms"
+                        $Latency = Format-SDLatency -Value $Result.ResolutionTime
                         $PacketLoss = "—"
                     }
                     Default { $TestName = "Unknown" }

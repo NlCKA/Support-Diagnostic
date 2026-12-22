@@ -1,12 +1,12 @@
-function Format-SDSize {
+﻿function Format-SDSize {
     param (
         [Nullable[double]]$Value
     )
     
     if ($null -ne $Value) {
-        $FormattedValue = "$Value GiB"
+        $FormattedValue = "$($Value.ToString('0.##', [cultureinfo]'fr-FR')) GiB"
     } else {
-        $FormattedValue = "Indisponible"
+        $FormattedValue = "—"
     }
     $FormattedValue
 }
@@ -17,9 +17,9 @@ function Format-SDPercentage {
     )
 
     if ($null -ne $Value) {
-        $FormattedValue = "$Value %"
+        $FormattedValue = "$($Value.ToString('0.##', [cultureinfo]'fr-FR')) %"
     } else {
-        $FormattedValue = "Indisponible"
+        $FormattedValue = "—"
     }
     $FormattedValue
 }
@@ -44,7 +44,7 @@ function Format-SDDuration {
             $FormattedValue = "$($Value.Seconds) $SecondText"
         }
     } else {
-        $FormattedValue = "Indisponible"
+        $FormattedValue = "—"
     }
     $FormattedValue
 }
@@ -72,17 +72,138 @@ function Format-SDAnalysisValue {
         $Result
     )
 
-    if ($null -ne $Result.Value) {
-        if ($Result.Unit -eq '%') {
-            $Return = Format-SDPercentage -Value $Result.Value
-        } elseif ([string]::IsNullOrWhiteSpace($Result.Unit)) {
-            $Return = "$($Result.Value) $($Result.Unit)"
-        } else {
-            $Return = "$($Result.Value)"
-        }
+    if ($null -eq $Result.Value -or
+        [string]::IsNullOrWhiteSpace([string]$Result.Value)) {
+        $Return = "—"
+    } elseif ($Result.Unit -eq '%') {
+        $Return = Format-SDPercentage -Value $Result.Value
+    } elseif ([string]::IsNullOrWhiteSpace($Result.Unit)) {
+        $Return = "$($Result.Value)"
+    } elseif ($Result.Unit -eq 'ms') {
+        $Return = Format-SDLatency -Value $Result.Value
+    } elseif ($Result.Unit -eq 'GiB') {
+        $Return = Format-SDSize -Value $Result.Value 
+    } elseif ($Result.Unit -eq "événements") {
+        $Return = Format-SDCount -Value $Result.Value -Singular "événement" -Plural "événements"
+    } elseif ($Result.Unit -eq "groupes") {
+        $Return = Format-SDCount -Value $Result.Value -Singular "groupe" -Plural "groupes" 
     } else {
-        $Return = $null
+        $Return = "$($Result.Value) $($Result.Unit)"
     }
 
     $Return
+}
+
+function Format-SDDateTime {
+    param (
+        [Nullable[datetime]]$Value,
+        [switch]$IncludeSeconds
+    )
+    if ($null -ne $Value) {
+
+        if ($IncludeSeconds) {
+            $Result = $Value.ToString("dd/MM/yyyy HH:mm:ss", [cultureinfo]"fr-FR")
+        } else {
+            $Result = $Value.ToString("dd/MM/yyyy HH:mm", [cultureinfo]"fr-FR")
+        }
+    } else {
+        $Result = "—"
+    }
+    $Result
+}
+
+function Format-SDLatency {
+    param (
+        [Nullable[double]]$Value
+    )
+
+    if ($null -ne $Value) {
+        $FormattedValue = "$($Value.ToString('0.##', [cultureinfo]'fr-FR')) ms"
+    } else {
+        $FormattedValue = "—"
+    }
+
+    $FormattedValue
+}
+
+function Format-SDInterfaceStatus {
+    param (
+        [string]$Value
+    )
+    $FormattedText = switch ($Value) {
+        "Up" { "Active" }
+        "Disconnected" { "Déconnectée" }
+        "Disabled" { "Désactivée" }
+        "Down" { "Inactive" }
+        "Not Present" { "Absente" }
+        "Lower Layer Down" { "Liaison inférieure inactive" }
+        { [string]::IsNullOrWhiteSpace($_) } { "—" }
+        Default { "Indéterminé" }
+    }
+    $FormattedText
+}
+
+function Format-SDDHCPStatus {
+    param (
+        [string]$Value
+    )
+    $FormattedText = switch ($Value) {
+        "Enabled" { "Activé" }
+        "Disabled" { "Désactivé" }
+        { [string]::IsNullOrWhiteSpace($_) } { "—" }
+        Default { "Indéterminé" }
+    }
+    $FormattedText
+}
+
+function Format-SDBoolean {
+    param (
+        [nullable[bool]]$Value
+    )
+
+    if ($null -eq $Value) {
+        $FormattedBool = "—"
+    } elseif ($Value -eq $true) {
+        $FormattedBool = "Oui"
+    } else {
+        $FormattedBool = "Non"
+    }
+    $FormattedBool
+}
+
+function Format-SDStatusLabel {
+    param (
+        [string]$Value
+    )
+
+    $FormattedText = switch ($Value) {
+        "OK" { "Conforme" }
+        "Warning" { "Avertissement" }
+        "Error" { "Erreur" }
+        "Unknown" { "Indéterminé" }
+        "Skipped" { "Ignoré" }
+        "Info" { "Information" }
+        { [string]::IsNullOrWhiteSpace($_) } { "—" }
+        Default { "Indéterminé" }
+    }
+    $FormattedText
+}
+
+function Format-SDCount {
+    param (
+        [Nullable[int]]$Value,
+        [string]$Singular,
+        [string]$Plural
+    )
+
+    if ($null -ne $Value){
+        if ($Value -le 1) {
+            $FormattedText = "$Value $Singular"
+        } else {
+            $FormattedText = "$Value $Plural"
+        }
+    } else {
+        $FormattedText = "—"
+    }
+    $FormattedText
 }

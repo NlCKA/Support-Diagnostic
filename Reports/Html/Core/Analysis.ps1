@@ -29,7 +29,7 @@
         <td>
             <div class="table-status $StatusClass">
                 <span class="legend-dot $DotClass"></span>
-                <span>$($Result.Status)</span>
+                <span>$(Format-SDStatusLabel -Value $Result.Status)</span>
             </div>   
         </td>
         <td>$Target</td>

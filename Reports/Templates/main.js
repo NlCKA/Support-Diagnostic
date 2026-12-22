@@ -1,13 +1,15 @@
 const navItems = document.querySelectorAll(".nav-item");
 const tabPanels = document.querySelectorAll(".tab-panel")
-const selector = document.getElementById("theme-selector");
+const themeButtons = document.querySelectorAll(".theme-button");
 const htmlElement = document.documentElement;
 const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
 const themeStorageKey = "sd-report-theme";
 const availableThemes = ["light", "dark", "auto"];
 
-selector.value = getSavedTheme();
-applyTheme(selector.value);
+let currentTheme = getSavedTheme();
+
+applyTheme(currentTheme);
+updateThemeButtons(currentTheme);
 
 navItems.forEach(navItem => {
     navItem.addEventListener('click', e => {
@@ -31,15 +33,18 @@ navItems.forEach(navItem => {
     });
 });
 
-selector.addEventListener("change", e => {
-    const changeValue = e.currentTarget.value;
+themeButtons.forEach(button => {
+    button.addEventListener("click", e => {
+        currentTheme = e.currentTarget.dataset.theme;
 
-    applyTheme(changeValue);
-    saveTheme(changeValue);
+        applyTheme(currentTheme);
+        saveTheme(currentTheme);
+        updateThemeButtons(currentTheme);
+    });
 });
 
 systemTheme.addEventListener("change", () => {
-    if (selector.value === "auto") {
+    if (button.dataset.theme === "auto") {
         applyTheme("auto");
     }
 });
@@ -80,4 +85,13 @@ function getSavedTheme() {
     }
 
     return "auto";
+}
+
+function updateThemeButtons(theme) {
+    themeButtons.forEach(button => {
+        const isActive = button.dataset.theme === theme;
+
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
 }
