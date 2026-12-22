@@ -1,173 +1,189 @@
-﻿. "$PSScriptRoot\..\Output\Grouping.ps1"
+﻿$ErrorActionPreference = "Stop"
+
+. "$PSScriptRoot\..\Output\Formatting.ps1"
+. "$PSScriptRoot\..\Output\Grouping.ps1"
 . "$PSScriptRoot\TestHelpers.ps1"
+
+function New-SDMockNetworkResults {
+    param (
+        [string]$Target,
+        [string]$Status
+    )
+
+    foreach ($ID in @(
+        "NETWORK_APIPA",
+        "NETWORK_GATEWAY",
+        "NETWORK_DEFAULT_ROUTE"
+    )) {
+        [PSCustomObject]@{
+            ID      = $ID
+            Status  = $Status
+            Target  = $Target
+            Message = if ($Status -eq "Skipped") {
+                "Interface non active"
+            } else {
+                "Contrôle effectué"
+            }
+        }
+    }
+}
 
 function Get-SDGroupingTestMetrics {
     param (
         [array]$OriginalResults,
         [array]$MergedResults
     )
-    $OkResult = @($MergedResults | Where-Object { $_.Status -eq "OK"}).Count
-    $SkippedResults = @($MergedResults | Where-Object { $_.Status -eq "Skipped" })
-    if ($SkippedResults.Count -gt 0) {
-        $GroupedResult = $SkippedResults[0]    
-    } else {
-        $GroupedResult = $null
-    }
 
-    $GroupCount = if ($null -ne $GroupedResult) {
-        $GroupedResult.Count
-    } else {
-        $null
-    }
+    $SkippedResults = @(
+        $MergedResults | Where-Object {
+            $_.Status -eq "Skipped"
+        }
+    )
 
-    $ActualResult = [PSCustomObject]@{
-        Total = $MergedResults.Count
-        Ok = $OkResult
-        Skipped = $SkippedResults.Count
-        GroupedCount = $GroupCount
-        GroupedTarget = $GroupedResult.Target
-        GroupedID = $GroupedResult.ID
-        OriginalCount = $OriginalResults.Count
-    }
+    $GroupedResult = $SkippedResults | Select-Object -First 1
 
-    return $ActualResult    
+    return [PSCustomObject]@{
+        Total          = $MergedResults.Count
+        OK             = @($MergedResults | Where-Object {
+            $_.Status -eq "OK"
+        }).Count
+        Skipped        = $SkippedResults.Count
+        GroupedCount   = $GroupedResult.Count
+        GroupedTarget  = $GroupedResult.Target
+        GroupedID      = $GroupedResult.ID
+        GroupedMessage = $GroupedResult.Message
+        OriginalCount  = $OriginalResults.Count
+    }
 }
+
+# Test 1: No skipped results
 
 $MockResults = @(
-    [PSCustomObject]@{
-        ID = "NETWORK_APIPA"
-        Status = "OK"
-        Target = "Wi-Fi"
-        Message = "Adresse IPv4 non APIPA"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_GATEWAY"
-        Status = "OK"
-        Target = "Wi-Fi"
-        Message = "Passerelle configurée"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_DEFAULT_ROUTE"
-        Status = "OK"
-        Target = "Wi-Fi"
-        Message = "Route présente"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_APIPA"
-        Status = "Skipped"
-        Target = "Ethernet 1"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_GATEWAY"
-        Status = "Skipped"
-        Target = "Ethernet 1"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_DEFAULT_ROUTE"
-        Status = "Skipped"
-        Target = "Ethernet 1"
-        Message = "Interface non active"
-    }
+    New-SDMockNetworkResults -Target "Demo Wi-Fi" -Status "OK"
 )
 
-$MockAllSkippedResults = @(
-    [PSCustomObject]@{
-        ID = "NETWORK_APIPA"
-        Status = "Skipped"
-        Target = "Ethernet 1"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_GATEWAY"
-        Status = "Skipped"
-        Target = "Ethernet 1"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_DEFAULT_ROUTE"
-        Status = "Skipped"
-        Target = "Ethernet 1"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_APIPA"
-        Status = "Skipped"
-        Target = "Ethernet 2"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_GATEWAY"
-        Status = "Skipped"
-        Target = "Ethernet 2"
-        Message = "Interface non active"
-    }
-    [PSCustomObject]@{
-        ID = "NETWORK_DEFAULT_ROUTE"
-        Status = "Skipped"
-        Target = "Ethernet 2"
-        Message = "Interface non active"
-    }
+$MergedResults = @(
+    Merge-SDSkippedResults -Results $MockResults
 )
 
-$MockNoSkippedResults = @(
-    $MockResults | Where-Object { $_.Status -eq "OK" }
-)
-
-$ExpectedNoSkippedResult = [PSCustomObject]@{
-    Total         = 3
-    OK            = 3
-    Skipped       = 0
-    GroupedCount  = $null
-    GroupedTarget = $null
-    GroupedID     = $null
-    OriginalCount = 3
+$ExpectedResult = [PSCustomObject]@{
+    Total          = 3
+    OK             = 3
+    Skipped        = 0
+    GroupedTarget  = $null
+    GroupedID      = $null
+    GroupedMessage = $null
+    OriginalCount  = 3
 }
 
-$ExpectedAllSkippedResult = [PSCustomObject]@{
+$ActualResult = Get-SDGroupingTestMetrics `
+    -OriginalResults $MockResults `
+    -MergedResults $MergedResults
+
+Compare-SDTestResults `
+    -TestName "No skipped results" `
+    -ExpectedResult $ExpectedResult `
+    -ActualResult $ActualResult
+
+
+# Test 2: All skipped results
+
+$MockResults = @(
+    New-SDMockNetworkResults -Target "Demo Ethernet 1" -Status "Skipped"
+    New-SDMockNetworkResults -Target "Demo Ethernet 2" -Status "Skipped"
+)
+
+$MergedResults = @(
+    Merge-SDSkippedResults -Results $MockResults
+)
+
+$ExpectedResult = [PSCustomObject]@{
     Total          = 2
     OK             = 0
     Skipped        = 2
     GroupedCount   = 3
-    GroupedTarget  = "Ethernet 1"
+    GroupedTarget  = "Demo Ethernet 1"
     GroupedID      = "GROUPED_SKIPPED"
+    GroupedMessage = "Interface non active (3 contrôles ignorés)"
     OriginalCount  = 6
 }
 
-$MergedNoSkippedResults = @(
-    Merge-SDSkippedResults -Results $MockNoSkippedResults
-)
-
-$MergedAllSkippedResults = @(
-    Merge-SDSkippedResults -Results $MockAllSkippedResults
-)
-
-$MergedResults = @(Merge-SDSkippedResults -Results $MockResults)
-# $OkResult = @($MergedResults | Where-Object { $_.Status -eq "OK"}).Count
-# $SkippedResults = @($MergedResults | Where-Object { $_.Status -eq "Skipped" })
-# $ActualResult = [PSCustomObject]@{
-#     Total = $MergedResults.Count
-#     Ok = $OkResult
-#     Skipped = $SkippedResults.Count
-#     GroupedCount = $SkippedResults[0].Count
-#     GroupedTarget = $SkippedResults[0].Target
-#     GroupedID = $SkippedResults[0].ID
-#     OriginalCount = $MockResults.Count
-# }
-
-# Test 1
 $ActualResult = Get-SDGroupingTestMetrics `
-    -OriginalResults $MockNoSkippedResults `
-    -MergedResults $MergedNoSkippedResults
+    -OriginalResults $MockResults `
+    -MergedResults $MergedResults
 
-# Test 2
-$ActualResult2 = Get-SDGroupingTestMetrics `
-    -OriginalResults $MockAllSkippedResults `
-    -MergedResults $MergedAllSkippedResults `
+Compare-SDTestResults `
+    -TestName "All skipped results" `
+    -ExpectedResult $ExpectedResult `
+    -ActualResult $ActualResult
 
-# Test 1
-# Compare-SDTestResults -TestName "No skipped results" -ExpectedResult $ExpectedNoSkippedResult -ActualResult $ActualResult
 
-#Test 2
-Compare-SDTestResults -TestName "All skipped results" -ExpectedResult $ExpectedAllSkippedResult -ActualResult $ActualResult2
+# Test 3: Mixed results
+
+$MockResults = @(
+    New-SDMockNetworkResults -Target "Demo Wi-Fi" -Status "OK"
+    New-SDMockNetworkResults -Target "Demo Ethernet 1" -Status "Skipped"
+)
+
+$MergedResults = @(
+    Merge-SDSkippedResults -Results $MockResults
+)
+
+$ExpectedResult = [PSCustomObject]@{
+    Total          = 4
+    OK             = 3
+    Skipped        = 1
+    GroupedCount   = 3
+    GroupedTarget  = "Demo Ethernet 1"
+    GroupedID      = "GROUPED_SKIPPED"
+    GroupedMessage = "Interface non active (3 contrôles ignorés)"
+    OriginalCount  = 6
+}
+
+$ActualResult = Get-SDGroupingTestMetrics `
+    -OriginalResults $MockResults `
+    -MergedResults $MergedResults
+
+Compare-SDTestResults `
+    -TestName "Mixed diagnostic results" `
+    -ExpectedResult $ExpectedResult `
+    -ActualResult $ActualResult
+
+
+# Test 4: Independent groups
+
+$MockResults = @(
+    New-SDMockNetworkResults -Target "Demo Ethernet 1" -Status "Skipped"
+    New-SDMockNetworkResults -Target "Demo Ethernet 2" -Status "Skipped"
+)
+
+$MergedResults = @(
+    Merge-SDSkippedResults -Results $MockResults
+)
+
+$Group1 = $MergedResults | Where-Object {
+    $_.Target -eq "Demo Ethernet 1"
+}
+
+$Group2 = $MergedResults | Where-Object {
+    $_.Target -eq "Demo Ethernet 2"
+}
+
+$ExpectedResult = [PSCustomObject]@{
+    Group1Count = 3
+    Group2Count = 3
+    TotalGroups = 2
+}
+
+$ActualResult = [PSCustomObject]@{
+    Group1Count = $Group1.Count
+    Group2Count = $Group2.Count
+    TotalGroups = $MergedResults.Count
+}
+
+Compare-SDTestResults `
+    -TestName "Independent interface groups" `
+    -ExpectedResult $ExpectedResult `
+    -ActualResult $ActualResult
+
+Write-Host "`nGrouping test suite passed." -ForegroundColor Green

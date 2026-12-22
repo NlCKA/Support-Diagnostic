@@ -1,49 +1,74 @@
-function Assert-SDTestResult {
+﻿function Assert-SDTestResult {
     param (
-        $TestName,
+        [string]$TestName,
         $ExpectedResult,
         $ActualResult
     )
 
-    if ($ExpectedResult -ne $ActualResult) {
-        $Failed = $true
-        Write-Host "[FAIL] " -ForegroundColor Red -NoNewline
-    } else {
-        $Failed = $false
-        Write-Host "[PASS] " -ForegroundColor Green -NoNewline
-    }
-    Write-Host "$TestName`t| Expected: $ExpectedResult | Actual: $ActualResult"
+    $Passed = [object]::Equals($ExpectedResult, $ActualResult)
 
-    return $Failed
+    if ($Passed) {
+        Write-Host "[PASS] " -ForegroundColor Green -NoNewline
+    } else {
+        Write-Host "[FAIL] " -ForegroundColor Red -NoNewline
+    }
+
+    $ExpectedText = if ($null -eq $ExpectedResult) {
+        "<null>"
+    } else {
+        [string]$ExpectedResult
+    }
+
+    $ActualText = if ($null -eq $ActualResult) {
+        "<null>"
+    } else {
+        [string]$ActualResult
+    }
+
+    Write-Host "$TestName | Expected: $ExpectedText | Actual: $ActualText"
+
+    return $Passed
 }
 
 function Compare-SDTestResults {
     param (
-        $TestName,
-        $ExpectedResult,
-        $ActualResult
+        [string]$TestName,
+        [PSCustomObject]$ExpectedResult,
+        [PSCustomObject]$ActualResult
     )
-    Write-Host "[TEST] $TestName"
+
+    Write-Host "`n[TEST] $TestName" -ForegroundColor Cyan
+
     $FailCount = 0
-    foreach ($Result in $ExpectedResult.PSObject.Properties) {
-        $Property = $Result.Name
-        $ExpectedValue = $Result.Value
-        $ActualSummary = $ActualResult."$Property"    
-        
-        $AssertionResult = Assert-SDTestResult -TestName $Property -ExpectedResult $ExpectedValue -ActualResult $ActualSummary
-        if ($AssertionResult) {
-            $FailCount += 1
+    $TotalCount = @($ExpectedResult.PSObject.Properties).Count
+
+    foreach ($Property in $ExpectedResult.PSObject.Properties) {
+        $ActualProperty = $ActualResult.PSObject.Properties[$Property.Name]
+
+        if ($null -eq $ActualProperty) {
+            Write-Host "[FAIL] Missing property: $($Property.Name)" `
+                -ForegroundColor Red
+
+            $FailCount++
+            continue
+        }
+
+        $Passed = Assert-SDTestResult `
+            -TestName $Property.Name `
+            -ExpectedResult $Property.Value `
+            -ActualResult $ActualProperty.Value
+
+        if (-not $Passed) {
+            $FailCount++
         }
     }
 
-    $TotalCount = @($ExpectedResult.PSObject.Properties).Count
-
-    if ($FailCount -eq 0) {
-        Write-Host "All tests passed ($TotalCount/$TotalCount)" -ForegroundColor Green
-        return $true
-    } else {
+    if ($FailCount -gt 0) {
         $PassedCount = $TotalCount - $FailCount
-        Write-Host "$PassedCount/$TotalCount assertions passed - $FailCount failed" -ForegroundColor Red
-        return $false
+
+        throw "$TestName failed: $PassedCount/$TotalCount assertions passed."
     }
+
+    Write-Host "All tests passed ($TotalCount/$TotalCount)" `
+        -ForegroundColor Green
 }
