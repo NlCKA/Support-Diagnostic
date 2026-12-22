@@ -4,7 +4,7 @@ A lightweight, modular PowerShell diagnostic tool designed for IT support techni
 
 ## Overview
 
-Support Diagnostic provides an initial assessment of a Windows workstation by collecting system, hardware, network, Windows service, and event log information, evaluating diagnostic rules, and presenting the results in a structured console interface.
+Support Diagnostic provides an initial assessment of a Windows workstation by collecting system, hardware, network, Windows service, and event log information, evaluating diagnostic rules, and presenting the results in a structured console interface or exporting them as HTML, JSON, and plain-text reports.
 
 The project aims to simplify troubleshooting, reduce repetitive manual checks, and help IT support technicians identify potential issues.
 
@@ -12,7 +12,7 @@ Support Diagnostic is strictly diagnostic. It does not modify system settings or
 
 ## Current Version
 
-**v0.5.0-alpha**
+**v0.6.0-alpha**
 
 The project is currently under active development. Features, diagnostic rules, and internal architecture may evolve between releases.
 
@@ -61,6 +61,8 @@ The project is currently under active development. Features, diagnostic rules, a
 - DNS name resolution checks
 - Resolved IPv4 addresses and DNS resolution duration
 - ICMP execution error handling
+- Packet loss and threshold-based latency evaluation
+- Distinction between unavailable measurements and failed connectivity checks
 
 ### Windows Service Diagnostics
 
@@ -89,6 +91,8 @@ The project is currently under active development. Features, diagnostic rules, a
 - Standardized diagnostic result objects
 - Global diagnostic summary
 - Diagnostic execution duration
+- Collection failure tracking for hardware and network data
+- Distinction between inactive and unknown network interface states
 
 ### Console Interface
 
@@ -98,16 +102,37 @@ The project is currently under active development. Features, diagnostic rules, a
 - Display of measured values and units
 - Grouping of redundant skipped results
 - Human-readable system information
+- French status labels, date and number formatting, and singular/plural labels
+
+### Reporting
+
+- Standalone HTML reports with embedded styles and scripts
+- Six tabs: Overview, System, Hardware, Network, Services, and Event Logs
+- Light, dark, and automatic themes with browser-local preference persistence where supported
+- Responsive layout and print styles
+- JSON export and import for diagnostic data
+- Plain-text reports suitable for support tickets, with clipboard copying through the module
+- Timestamped filenames and multiple export formats from a single diagnostic run
+
+### Command-Line Interface
+
+- Summary and Detailed display modes
+- Optional HTML, JSON, and TXT exports
+- Custom report destination with automatic directory creation
+- Optional automatic opening of the HTML report
+- Argument and destination validation before diagnostic execution
 
 ### Testing
 
 - Reusable test assertions
 - Diagnostic summary tests
-- Initial skipped result grouping tests
+- Skipped result grouping tests
+- Formatting and localization tests
+- Automatic test suite discovery and execution
 - Edge case validation for selected components
 - No external testing framework required
 
-Automated test coverage is currently partial. The new connectivity collectors and console integration have been manually checked under normal operating conditions.
+Automated coverage remains partial. The release has been manually checked for CLI validation, report generation, HTML navigation, themes, print preview, and consistency across export formats.
 
 ## Diagnostic Statuses
 
@@ -152,7 +177,31 @@ Support-Diagnostic/
 |   |-- Formatting.ps1
 |   `-- Grouping.ps1
 |
+|-- Reports/
+|   |-- Json.ps1
+|   |-- Text.ps1
+|   |-- TextFormatting.ps1
+|   |-- Html.ps1
+|   |-- HtmlFormatting.ps1
+|   |-- Html/
+|   |   |-- Core/
+|   |   |   |-- Assets.ps1
+|   |   |   |-- Status.ps1
+|   |   |   `-- Analysis.ps1
+|   |   `-- Pannels/
+|   |       |-- Overview.ps1
+|   |       |-- System.ps1
+|   |       |-- Hardware.ps1
+|   |       |-- Network.ps1
+|   |       |-- Services.ps1
+|   |       `-- EventLogs.ps1
+|   `-- Templates/
+|       |-- index.html
+|       |-- style.css
+|       `-- main.js
+|
 |-- Tests/
+|   |-- RunTests.ps1
 |   |-- TestHelpers.ps1
 |   |-- Summary.Tests.ps1
 |   |-- Grouping.Tests.ps1
@@ -160,6 +209,7 @@ Support-Diagnostic/
 |
 |-- SupportDiagnostic.psm1
 |-- SupportDiagnostic.ps1
+|-- CHANGELOG.md
 `-- README.md
 ```
 
@@ -182,7 +232,7 @@ Diagnostic Results
     +----> Global Summary
     |
     v
-Output Layer
+Output Layer / Report Export
 ```
 
 ### Collectors
@@ -196,6 +246,10 @@ Responsible for coordinating diagnostic execution, evaluating rules, managing th
 ### Output
 
 Responsible for formatting, grouping, and displaying diagnostic results without modifying the original diagnostic data.
+
+### Reports
+
+Responsible for serializing diagnostic data and generating standalone HTML and plain-text reports. JSON reports can also be imported for later inspection.
 
 ### Tests
 
@@ -215,7 +269,30 @@ Active network checks require access to the relevant destinations and should be 
 
 Clone the repository and open a PowerShell terminal in the project directory.
 
-### Run a Diagnostic
+### Run a Diagnostic from the CLI
+
+```powershell
+.\SupportDiagnostic.ps1
+.\SupportDiagnostic.ps1 -ViewMode Summary
+```
+
+### Export Reports
+
+```powershell
+.\SupportDiagnostic.ps1 -OutputFormat Html -OpenReport
+.\SupportDiagnostic.ps1 -ViewMode Summary -OutputFormat Html,Json,Txt -OutputPath ".\reports"
+```
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `-ViewMode` | `Detailed` or `Summary` | `Detailed` |
+| `-OutputFormat` | One or more of `Html`, `Json`, `Txt` | No export |
+| `-OutputPath` | Destination directory for exported reports | Current directory |
+| `-OpenReport` | Open the HTML report after export; requires `Html` | Disabled |
+
+All requested formats share the same diagnostic data and timestamp. Example filename: `diagnostic_2026-01-15_14-30-45.html`.
+
+### Run a Diagnostic through the Module
 
 ```powershell
 Import-Module .\SupportDiagnostic.psm1 -Force
@@ -239,6 +316,18 @@ Displays diagnostic results requiring attention, including warnings, errors, and
 
 ```powershell
 Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode Summary
+```
+
+### Export and Import through the Module
+
+```powershell
+Export-SDHtmlReport -Diagnostic $Diagnostic -Path ".\diagnostic.html"
+Export-SDJsonReport -Diagnostic $Diagnostic -Path ".\diagnostic.json"
+Export-SDTextReport -Diagnostic $Diagnostic -Path ".\diagnostic.txt"
+Copy-SDTextReport -Diagnostic $Diagnostic
+
+$ImportedDiagnostic = Import-SDJsonReport -Path ".\diagnostic.json"
+Show-SDDiagnostic -Diagnostic $ImportedDiagnostic -ViewMode Summary
 ```
 
 ### Run Individual Connectivity Checks
@@ -283,12 +372,12 @@ SUPPORT DIAGNOSTIC — V1
 
 [SYNTHESE]
 Total                : 24
-OK                   : 16
-Warning              : 2
-Error                : 0
-Unknown              : 0
-Skipped              : 3
-Info                 : 3
+Conforme             : 16
+Avertissement        : 2
+Erreur               : 0
+Indéterminé          : 0
+Ignoré               : 3
+Information          : 3
 
 [SYSTEME]
 Poste                : DEMO-PC-01
@@ -298,22 +387,22 @@ UpTime               : 2 jours, 4 heures, 15 minutes
 
 [MATERIEL]
     [ANALYSE MEMOIRE]
-        [Warning] RAM - Utilisation de la mémoire élevée (84.6 %)
+        [Avertissement] RAM - Utilisation de la mémoire élevée (84,6 %)
 
     [STOCKAGE]
-        [OK] C: - Espace disque disponible suffisant (62.5 %)
+        [Conforme] C: - Espace disque disponible suffisant (62,5 %)
 
 [RESEAU]
     [ANALYSE RESEAU]
-        [OK] Wi-Fi - Adresse IPv4 non APIPA (192.0.2.10)
-        [OK] Wi-Fi - Passerelle par défaut configurée (192.0.2.1)
-        [OK] Wi-Fi - Passerelle configurée et route par défaut présente (192.0.2.1)
-        [Skipped] Ethernet 1 - Interface non active (3 contrôles ignorés)
+        [Conforme] Wi-Fi - Adresse IPv4 non APIPA (192.0.2.10)
+        [Conforme] Wi-Fi - Passerelle par défaut configurée (192.0.2.1)
+        [Conforme] Wi-Fi - Passerelle configurée et route par défaut présente (192.0.2.1)
+        [Ignoré] Ethernet 1 - Contrôle ignoré : interface non active (3 contrôles ignorés)
 
     [CONNECTIVITÉ RÉSEAU]
-        [OK] Wi-Fi - La destination répond correctement (0 %)
-        [OK] Internet - La destination répond correctement (0 %)
-        [OK] DNS - La résolution DNS fonctionne correctement (25 ms)
+        [Conforme] Wi-Fi - La destination répond correctement (0 %)
+        [Conforme] Internet - La destination répond correctement (0 %)
+        [Conforme] DNS - La résolution DNS fonctionne correctement (25 ms)
 ```
 
 The global summary counts individual diagnostic rules, while the console interface groups redundant skipped results for better readability.
@@ -326,18 +415,20 @@ The global summary counts individual diagnostic rules, while the console interfa
 - Service diagnostics cover a selected set of Windows services rather than all installed services.
 - Event log analysis covers selected critical and error events. Multiple events may describe the same incident, and detected events do not establish its root cause.
 - Diagnostic reports and collected data may contain sensitive workstation information and should be reviewed before sharing.
+- HTML theme persistence depends on browser support for local storage, particularly for local files.
+- Timestamped filenames have second-level precision; repeated exports to the same directory within one second may collide.
+- JSON reports do not yet have a versioned schema.
 - Automated coverage and validation of failure scenarios remain incomplete.
 
 ## Running Tests
 
-The currently implemented test scenarios can be executed directly from PowerShell.
+Run all test suites from the project directory:
 
 ```powershell
-.\Tests\Summary.Tests.ps1
-.\Tests\Grouping.Tests.ps1
+.\Tests\RunTests.ps1
 ```
 
-Tests use fictional data and do not depend on the actual configuration of the workstation.
+The runner discovers test suites and reports failures, including execution errors. Individual `*.Tests.ps1` scripts can also be run directly. Tests use fictional data and do not depend on the actual configuration of the workstation. Save PowerShell source files containing non-ASCII characters as UTF-8 with BOM for Windows PowerShell 5.1.
 
 ## Development Principles
 
@@ -397,12 +488,15 @@ Tests use fictional data and do not depend on the actual configuration of the wo
 
 ### v0.6.0-alpha — Reporting
 
-- [ ] JSON report export
-- [ ] TXT report export
-- [ ] Support ticket report generation
-- [ ] HTML diagnostic report generation
-- [ ] Diagnostic report formatting
-- [ ] Command-line arguments for report export
+- [x] JSON report export and import
+- [x] TXT report export
+- [x] Support ticket text report generation
+- [x] Standalone HTML diagnostic report generation
+- [x] Diagnostic report formatting and localization
+- [x] Responsive layout, themes, and print styles
+- [x] Command-line arguments for report export
+- [x] Diagnostic reliability improvements
+- [x] Expanded unit tests and test runner
 
 ### v1.0.0 — Stable Release
 

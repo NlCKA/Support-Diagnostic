@@ -4,8 +4,8 @@
         $Value,
         [string]$Color = "White"
     )
-    if ($null -eq $Value) {
-        $Value = "Indisponible"
+    if ([string]::IsNullOrWhiteSpace([string]$Value)) {
+        $Value = "—"
     }
     if ($null -eq $Color) {
         $Color = 'White'
@@ -16,34 +16,22 @@
 
 function Write-SDAnalysisResult {
     param (
-        $Results,
-        [ValidateSet("Summary", "Detailed")][string]$Mode
+        $Results
     )
+
     $Status = $Results.Status
     $Target = $Results.Target
     $Message = $Results.Message
-    if (-not [string]::IsNullOrWhiteSpace($Results.Value)) {
-        $Value = $Results.Value
-        if ($Results.Unit -eq '%') {
-            $FormattedTarget = Format-SDPercentage -Value $Results.Value
-        } elseif (-not [string]::IsNullOrWhiteSpace($Results.Unit)) {
-            $FormattedTarget = "$Value $($Results.Unit)"
-        } 
-        else {
-            $FormattedTarget = "$Value"
-        }
-    } else {
-        $FormattedTarget = $null
-    }
+    $FormattedValue = Format-SDAnalysisValue -Result $Results
+    $Color = Format-SDStatusColor -Value $Status
 
-    
-    $Color = Format-SDStatusColor -Value $Results.Status
-        Write-Host "[$Status] " -ForegroundColor $Color -NoNewline
-        if ($null -ne $FormattedTarget) {
-            Write-Host "$Target - $Message ($FormattedTarget)"
-        } else {
-            Write-Host "$Target - $Message"
-        }
+    Write-Host "[$(Format-SDStatusLabel -Value $Status)] " -ForegroundColor $Color -NoNewline
+
+    if ($FormattedValue -ne "—") {
+        Write-Host "$Target - $Message ($FormattedValue)"
+    } else {
+        Write-Host "$Target - $Message"
+    }
 }
     
 function Write-SDAnalysisSection {
@@ -68,7 +56,7 @@ function Write-SDAnalysisSection {
     if ($DisplayResults.Count -gt 0) {
         foreach ($Object in $DisplayResults) {
             Write-Host "`t`t" -NoNewline
-            Write-SDAnalysisResult -Result $Object
+            Write-SDAnalysisResult -Results $Object
         }
     } elseif ($Results.Count -gt 0) {
         Write-Host "`t`tAucun résultat nécessitant une attention"
@@ -84,7 +72,12 @@ function Write-SDDiagnosticSummary {
     )
     foreach ($Property in $Summary.PSObject.Properties) {
         $Color = Format-SDStatusColor -Value $Property.Name
-        Write-SDConsoleLine -Label $Property.Name -Value $Property.Value -Color $Color
+        $Label = if ($Property.Name -eq "Total") {
+            "Total"
+        } else {
+            Format-SDStatusLabel -Value $Property.Name
+        }
+        Write-SDConsoleLine -Label $Label -Value $Property.Value -Color $Color
     }
 }
 

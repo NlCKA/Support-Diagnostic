@@ -53,12 +53,23 @@ function Invoke-SDStorageAnalysis {
         $Hardware
     )
 
-    $Volumes = $Hardware.Volumes | Sort-Object -Property VolumeLetter
+    if ($Hardware.VolumeCollectionSucceeded) {
 
-    $Result = foreach ($Volume in $Volumes) {
-        Test-SDStorageRule `
-            -Value $Volume.VolumeFreeSpacePercent `
-            -VolumeLetter $Volume.VolumeLetter
+        $Volumes = $Hardware.Volumes | Sort-Object -Property VolumeLetter
+    
+        $Result = foreach ($Volume in $Volumes) {
+            Test-SDStorageRule `
+                -Value $Volume.VolumeFreeSpacePercent `
+                -VolumeLetter $Volume.VolumeLetter
+        }
+    } else {
+        $Result = [PSCustomObject]@{
+            ID = "STORAGE_COLLECTION"
+            Status = "Unknown"
+            Target = "Stockage"
+            Value = $null
+            Message = "Impossible de récupérer les informations des volumes"
+        }
     }
 
     $Result
@@ -83,23 +94,34 @@ function Invoke-SDNetworkAnalysis {
     param (
         $Network
     )
-    $Result = foreach ($Adapter in $Network.Adapters) {
-        Test-SDAPIPARule `
-            -Value $Adapter.InterfaceIPV4Address `
-            -InterfaceName $Adapter.InterfaceName `
-            -InterfaceStatus $Adapter.InterfaceStatus
+    if ($Network.AdapterCollectionSucceeded) {
 
-        Test-SDGatewayRule `
-            -InterfaceName $Adapter.InterfaceName `
-            -InterfaceStatus $Adapter.InterfaceStatus `
-            -DefaultGateway $Adapter.InterfaceDefaultGateway `
-            -GatewayExpected $null
-
-        Test-SDDefaultRouteRule `
-            -InterfaceName $Adapter.InterfaceName `
-            -InterfaceStatus $Adapter.InterfaceStatus `
-            -DefaultGateway $Adapter.InterfaceDefaultGateway `
-            -HasDefaultRoute $Adapter.HasDefaultRoute
+        $Result = foreach ($Adapter in $Network.Adapters) {
+            Test-SDAPIPARule `
+                -Value $Adapter.InterfaceIPV4Address `
+                -InterfaceName $Adapter.InterfaceName `
+                -InterfaceStatus $Adapter.InterfaceStatus
+    
+            Test-SDGatewayRule `
+                -InterfaceName $Adapter.InterfaceName `
+                -InterfaceStatus $Adapter.InterfaceStatus `
+                -DefaultGateway $Adapter.InterfaceDefaultGateway `
+                -GatewayExpected $null
+    
+            Test-SDDefaultRouteRule `
+                -InterfaceName $Adapter.InterfaceName `
+                -InterfaceStatus $Adapter.InterfaceStatus `
+                -DefaultGateway $Adapter.InterfaceDefaultGateway `
+                -HasDefaultRoute $Adapter.HasDefaultRoute
+        }
+    } else {
+        $Result = [PSCustomObject]@{
+            ID = "NETWORK_COLLECTION"
+            Status = "Unknown"
+            Target = "Interfaces réseau"
+            Value = $null
+            Message = "Impossible de récupérer les informations des interfaces réseau"
+        }
     }
     $Result
 }

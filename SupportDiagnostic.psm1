@@ -7,7 +7,7 @@ foreach ($Collector in $Collectors) {
 . "$PSScriptRoot\Core\Thresholds.ps1"
 . "$PSScriptRoot\Core\Summary.ps1"
 # Load diagnostic rules
-$Rules = Get-ChildItem "$PSScriptRoot\Core\Rules" -Filter "*.ps1" -File
+$Rules = Get-ChildItem "$PSScriptRoot\Core\Rules" -Filter "*.ps1" -File 
 foreach ($Rule in $Rules) {
     . $Rule.FullName
 }
@@ -19,6 +19,12 @@ foreach ($Rule in $Rules) {
 . "$PSScriptRoot\Output\Grouping.ps1" 
 . "$PSScriptRoot\Output\ConsoleWriter.ps1" 
 . "$PSScriptRoot\Output\Console.ps1" 
+
+#Load reports components
+$Reports = Get-ChildItem "$PSScriptRoot\Reports" -Filter "*.ps1" -File -Recurse
+foreach ($Report in $Reports) {
+    . $Report.FullName
+}
 
 # Define public functions
 $PublicFunctions = @(
@@ -32,6 +38,12 @@ $PublicFunctions = @(
     "Get-SDGatewayConnectivity"
     "Get-SDInternetConnectivity"
     "Get-SDDNSConnectivity"
+    "Export-SDJsonReport"
+    "Import-SDJsonReport"
+    "Copy-SDTextReport"
+    "Export-SDTextReport"
+    "Format-SDHtmlReport"
+    "Export-SDHtmlReport"
 )
 
 # Export public functions

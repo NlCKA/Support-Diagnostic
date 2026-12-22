@@ -1,14 +1,22 @@
 function Get-SDNetworkInfo {
     $NetAdapterInfo = $null
     $DefaultRoutes = $null  
+    $AdapterCollectionSucceeded = $false
+    $RouteCollectionSucceeded = $false
+
     try {
         $NetAdapterInfo = Get-NetAdapter -ErrorAction Stop
+        $AdapterCollectionSucceeded = $true
     }
     catch {
         Write-Warning "Impossible de recuperer les informations de l'adaptateur réseau : $($_.Exception.Message)"
     }
     try {
-        $DefaultRoutes = @(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix "0.0.0.0/0" -ErrorAction Stop)
+        $DefaultRoutes = @(
+            Get-NetRoute -AddressFamily IPv4 -ErrorAction Stop |
+                Where-Object { $_.DestinationPrefix -eq "0.0.0.0/0" }
+        )
+        $RouteCollectionSucceeded = $true
     }
     catch {
         Write-Warning "Impossible de recuperer les information des routes par defaut : $($_.Exception.Message)"
@@ -44,7 +52,7 @@ function Get-SDNetworkInfo {
                     $_.InterfaceIndex -eq $Adapter.ifIndex 
                 }
             )
-            if ($null -ne $DefaultRoutes) {
+            if ($RouteCollectionSucceeded) {
                 $HasDefaultRoute = ($interfaceRoutes.Count -gt 0)
             }
             else {
@@ -76,6 +84,8 @@ function Get-SDNetworkInfo {
     
 
     $NetworkInfo = [PSCustomObject]@{
+        AdapterCollectionSucceeded = $AdapterCollectionSucceeded
+        RouteCollectionSucceeded = $RouteCollectionSucceeded
         Adapters = $AdapterInfo
     }
     

@@ -1,0 +1,8 @@
+# Generated diagnostic reports
+/GeneratedReports/
+/diagnostic.json
+/.devtracker/
+/test-reports
+AGENTS.md
+CONTEXT.md
+ROADMAP.md
