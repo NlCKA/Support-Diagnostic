@@ -2,8 +2,7 @@
     "Common": {
         "Yes": "Oui",
         "No": "Non",
-        "Unknown": "Indéterminé",
-        "FallbackTest": "Traduction de secours"
+        "Unknown": "Indéterminé"
     },
     "Status": {
         "OK": "Conforme",
@@ -14,8 +13,127 @@
         "Info": "Information"
     },
     "Rules": {
-        "Memory": {
-            "HighUsage": "Utilisation élevée de la mémoire : {0} %."
+        "Hardware": {
+            "Memory": {
+                "NormalUsage": "Utilisation de la mémoire normale",
+                "HighUsage": "Utilisation de la mémoire élevée",
+                "CriticalUsage": "Utilisation de la mémoire critique",
+                "UnknownUsage": "Impossible de déterminer l'utilisation de la mémoire",
+                "UnknownStatus": "Impossible de déterminer le statut de la mémoire"
+            },
+            "Storage": {
+                "SufficientSpace": "Espace disque disponible suffisant",
+                "LowSpace": "Espace disque disponible faible",
+                "CriticalSpace": "Espace disque disponible critique",
+                "UnknownStatus": "Impossible de déterminer le statut du disque"
+            }
+        },
+        "Network": {
+            "Common": {
+                "InactiveInterface": "Contrôle ignoré : interface non active",
+                "UnknownInterfaceStatus": "Impossible de déterminer l'état de l'interface réseau"
+            },
+            "APIPA": {
+                "InvalidAddress": "Adresse IP invalide ou absente",
+                "Detected": "Adresse APIPA détectée",
+                "NotDetected": "Adresse IPv4 non APIPA",
+                "NotIPv4": "Adresse fournie non IPv4"
+            },
+            "Gateway": {
+                "UnknownInterfaceStatus": "État de l'interface indéterminé",
+                "Configured": "Passerelle par défaut configurée",
+                "UnknownRequirement": "Nécessité d'une passerelle indéterminée",
+                "Missing": "Passerelle absente alors qu'elle est attendue",
+                "NotRequired": "Aucune passerelle nécessaire sur cette interface"
+            },
+            "DefaultRoute": {
+                "UnknownStatus": "Statut de la passerelle et de l'interface indéterminé",
+                "UnknownPresence": "Impossible de déterminer la présence d'une route par défaut",
+                "Configured": "Passerelle configurée et route par défaut présente",
+                "Missing": "Passerelle configurée, mais aucune route par défaut détectée",
+                "WithoutGateway": "Route par défaut présente sans passerelle classique",
+                "NotConfigured": "Aucune route par défaut ni passerelle configurée"
+            }
+        },
+        "Services": {
+            "UnknownState": "État du service indéterminé ou non pris en charge",
+            "NotFound": "Service absent du système",
+            "StartPending": "Service en cours de démarrage",
+            "StopPending": "Service en cours d'arrêt",
+            "AutoRunning": "Service automatique en cours d'exécution",
+            "AutoStopped": "Service configuré en démarrage automatique mais arrêté",
+            "ManualRunning": "Service manuel en cours d'exécution",
+            "ManualStopped": "Arrêt normal pour un service manuel",
+            "Disabled": "Service désactivé"
+        },
+        "EventLogs": {
+            "UnexpectedShutdown": {
+                "Target": "Arrêts système",
+                "Detected": "Événements associés à des arrêts inattendus détectés",
+                "NotDetected": "Aucun événement associé à un arrêt inattendu détecté"
+            },
+            "HardwareError": {
+                "Target": "Matériel",
+                "Detected": "Événements associés à des erreurs matérielles détectés",
+                "NotDetected": "Aucun événement associé à des erreurs matérielles détecté"
+            },
+            "StorageError": {
+                "Target": "Stockage",
+                "Detected": "Événements associés à des erreurs de stockage détectés",
+                "NotDetected": "Aucun événement associé à des erreurs de stockage détecté"
+            },
+            "ApplicationCrash": {
+                "Target": "Applications",
+                "Detected": "Événements associés à des plantages ou blocages applicatifs détectés",
+                "NotDetected": "Aucun événement associé à un incident applicatif détecté"
+            },
+            "RecurringError": {
+                "Target": "Erreurs récurrentes",
+                "Detected": "Des erreurs récurrentes ont été détectées",
+                "NotDetected": "Aucune erreur récurrente détectée"
+            }
+        },
+        "Connectivity": {
+            "ICMP": {
+                "TestFailed": "Impossible d'effectuer le test ICMP",
+                "Unreachable": "La destination ne répond pas aux requêtes ICMP",
+                "PacketLoss": "Une perte de paquets a été détectée",
+                "Reachable": "La destination répond correctement"
+            },
+            "DNS": {
+                "Resolved": "La résolution DNS fonctionne correctement",
+                "ResolutionFailed": "Impossible de résoudre le nom de domaine",
+                "UnknownResult": "Impossible de déterminer le résultat du test DNS"
+            },
+            "Latency": {
+                "Unknown": "Impossible de mesurer le temps de réponse ICMP",
+                "Skipped": "Contrôle ignoré : la destination ne répond pas",
+                "Normal": "Temps de réponse ICMP normal",
+                "High": "Temps de réponse ICMP élevé",
+                "Critical": "Temps de réponse ICMP critique"
+            },
+            "Gateway": {
+                "Target": "Passerelle",
+                "NotAvailable": "Aucune passerelle éligible au test"
+            }
+        },
+        "Collection": {
+            "Storage": {
+                "Target": "Stockage",
+                "Failed": "Impossible de récupérer les informations des volumes"
+            },
+            "Network": {
+                "Target": "Interfaces réseau",
+                "Failed": "Impossible de récupérer les informations des interfaces réseau"
+            },
+            "Services": {
+                "Target": "Services Windows",
+                "Failed": "Impossible de récupérer les informations des services Windows"
+            },
+            "EventLogs": {
+                "Target": "Journaux d'événements",
+                "Failed": "Impossible de récupérer les journaux d'événements Windows"
+            }
         }
     }
 }

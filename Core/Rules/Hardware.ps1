@@ -13,25 +13,37 @@
         -Direction "LowerIsWorse"
 
     switch ($SpacePercentStatus) {
-        "OK" { $SpaceStatusMessage = "Espace disque disponible suffisant" }
-        "Warning" { $SpaceStatusMessage = "Espace disque disponible faible" }
-        "Error" { $SpaceStatusMessage = "Espace disque disponible critique" }
-        Default { $SpaceStatusMessage = "Impossible de déterminer le statut du disque" }
+        "OK" { 
+            $SpaceStatusMessage = "Espace disque disponible suffisant"
+            $MessageKey = "Rules.Hardware.Storage.SufficientSpace"
+        }
+        "Warning" { 
+            $SpaceStatusMessage = "Espace disque disponible faible"
+            $MessageKey = "Rules.Hardware.Storage.LowSpace"
+        }
+        "Error" { 
+            $SpaceStatusMessage = "Espace disque disponible critique" 
+            $MessageKey = "Rules.Hardware.Storage.CriticalSpace"
+        }
+        Default { 
+            $SpaceStatusMessage = "Impossible de déterminer le statut du disque" 
+            $MessageKey = "Rules.Hardware.Storage.UnknownStatus"
+        }
     }
 
-    $StorageReturn = [PSCustomObject]@{
-        ID = "STORAGE_FREE_SPACE"
-        Status = $SpacePercentStatus
-        Volume = $VolumeLetter
-        Value = $Value
-        Target = "${VolumeLetter}:"
-        Unit = "%"
-        WarningThreshold = $WarningThreshold
-        ErrorThreshold = $ErrorThreshold
-        Message = $SpaceStatusMessage
-    }
-
-    $StorageReturn
+    return New-SDAnalysisResult `
+        -ID "STORAGE_FREE_SPACE" `
+        -Status $SpacePercentStatus `
+        -Target "${VolumeLetter}:" `
+        -Message $SpaceStatusMessage `
+        -MessageKey $MessageKey `
+        -Value $Value `
+        -Unit "%" `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold `
+        -AdditionalProperties @{
+            Volume = $VolumeLetter
+        }
 }
 
 function Test-SDMemoryRule {
@@ -47,22 +59,38 @@ function Test-SDMemoryRule {
         -Direction "HigherIsWorse"
 
     switch ($UsedPercentStatus) {
-        "OK" { $MemoryStatusMessage = "Utilisation de la mémoire normale" }
-        "Warning" { $MemoryStatusMessage = "Utilisation de la mémoire élevée" }
-        "Error" { $MemoryStatusMessage = "Utilisation de la mémoire critique" }
-        "Unknown" { $MemoryStatusMessage = "Impossible de déterminer l'utilisation de la mémoire" }
-        Default { $MemoryStatusMessage = "Impossible de déterminer le statut de la mémoire" }
+        "OK" { 
+            $MemoryStatusMessage = "Utilisation de la mémoire normale"
+            $MessageKey = "Rules.Hardware.Memory.NormalUsage"
+        }
+        "Warning" { 
+            $MemoryStatusMessage = "Utilisation de la mémoire élevée"
+            $MessageKey = "Rules.Hardware.Memory.HighUsage"
+        }
+        "Error" { 
+            $MemoryStatusMessage = "Utilisation de la mémoire critique"
+            $MessageKey = "Rules.Hardware.Memory.CriticalUsage"
+        }
+        "Unknown" { 
+            $MemoryStatusMessage = "Impossible de déterminer l'utilisation de la mémoire"
+            $MessageKey = "Rules.Hardware.Memory.UnknownUsage"
+        }
+        Default { 
+            $MemoryStatusMessage = "Impossible de déterminer le statut de la mémoire" 
+            $MessageKey = "Rules.Hardware.Memory.UnknownStatus"
+        }
     }
 
-    $MemoryReturn = [PSCustomObject]@{
-        ID = "MEMORY_USED"
-        Status = $UsedPercentStatus
-        Value = $Value
-        Target = "RAM"
-        Unit = "%"
-        WarningThreshold = $WarningThreshold
-        ErrorThreshold = $ErrorThreshold
-        Message = $MemoryStatusMessage
-    }
-    $MemoryReturn
+    $MemoryReturn = New-SDAnalysisResult `
+        -ID "MEMORY_USED" `
+        -Status $UsedPercentStatus `
+        -Target "RAM" `
+        -Message $MemoryStatusMessage `
+        -MessageKey $MessageKey `
+        -Value $Value `
+        -Unit "%" `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold
+
+    return $MemoryReturn
 }

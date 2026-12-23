@@ -63,13 +63,14 @@ function Invoke-SDStorageAnalysis {
                 -VolumeLetter $Volume.VolumeLetter
         }
     } else {
-        $Result = [PSCustomObject]@{
-            ID = "STORAGE_COLLECTION"
-            Status = "Unknown"
-            Target = "Stockage"
-            Value = $null
-            Message = "Impossible de récupérer les informations des volumes"
-        }
+        $Result = New-SDAnalysisResult `
+            -ID "STORAGE_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Stockage" `
+            -TargetKey "Rules.Collection.Storage.Target" `
+            -Message "Impossible de récupérer les informations des volumes" `
+            -MessageKey "Rules.Collection.Storage.Failed" `
+            -Value $null
     }
 
     $Result
@@ -115,13 +116,14 @@ function Invoke-SDNetworkAnalysis {
                 -HasDefaultRoute $Adapter.HasDefaultRoute
         }
     } else {
-        $Result = [PSCustomObject]@{
-            ID = "NETWORK_COLLECTION"
-            Status = "Unknown"
-            Target = "Interfaces réseau"
-            Value = $null
-            Message = "Impossible de récupérer les informations des interfaces réseau"
-        }
+        $Result = New-SDAnalysisResult `
+            -ID "NETWORK_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Interfaces réseau" `
+            -TargetKey "Rules.Collection.Network.Target" `
+            -Message "Impossible de récupérer les informations des interfaces réseau" `
+            -MessageKey "Rules.Collection.Network.Failed" `
+            -Value $null
     }
     $Result
 }
@@ -135,13 +137,14 @@ function Invoke-SDServiceAnalysis {
             Test-SDServiceRule -Service $Service
         })
     } else {
-        $Return = [PSCustomObject]@{
-            ID = "SERVICE_COLLECTION"
-            Status = "Unknown"
-            Target = "Services Window"
-            Value = $null
-            Message = "Impossible de récupérer les informations des services Windows"
-        }
+        $Return = New-SDAnalysisResult `
+            -ID "SERVICE_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Services Windows" `
+            -TargetKey "Rules.Collection.Services.Target" `
+            -Message "Impossible de récupérer les informations des services Windows" `
+            -MessageKey "Rules.Collection.Services.Failed" `
+            -Value $null
     }
     $Return
 }
@@ -158,12 +161,13 @@ function Invoke-SDEventLogAnalysis {
         Test-SDApplicationCrashRule -Events $Events
         Test-SDRecurringEventRule -Events $Events
     } else {
-        [PSCustomObject]@{
-            ID = "EVENT_LOG_COLLECTION"
-            Status = "Unknown"
-            Target = "Journaux d'événements"
-            Value = $null
-            Message = "Impossible de récupérer les journaux d'événements Windows"
-        }
+        New-SDAnalysisResult `
+            -ID "EVENT_LOG_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Journaux d'événements" `
+            -TargetKey "Rules.Collection.EventLogs.Target" `
+            -Message "Impossible de récupérer les journaux d'événements Windows" `
+            -MessageKey "Rules.Collection.EventLogs.Failed" `
+            -Value $null
     }
 }

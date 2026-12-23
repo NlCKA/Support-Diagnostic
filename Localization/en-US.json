@@ -13,8 +13,127 @@
         "Info": "Information"
     },
     "Rules": {
-        "Memory": {
-            "HighUsage": "High memory usage: {0}%."
+        "Hardware": {
+            "Memory": {
+                "NormalUsage": "Normal memory usage",
+                "HighUsage": "High memory usage",
+                "CriticalUsage": "Critical memory usage",
+                "UnknownUsage": "Unable to determine memory usage",
+                "UnknownStatus": "Unable to determine memory status"
+            },
+            "Storage": {
+                "SufficientSpace": "Sufficient free disk space",
+                "LowSpace": "Low free disk space",
+                "CriticalSpace": "Critically low free disk space",
+                "UnknownStatus": "Unable to determine disk status"
+            }
+        },
+        "Network": {
+            "Common": {
+                "InactiveInterface": "Check skipped: inactive interface",
+                "UnknownInterfaceStatus": "Unable to determine network interface status"
+            },
+            "APIPA": {
+                "InvalidAddress": "Invalid or missing IP address",
+                "Detected": "APIPA address detected",
+                "NotDetected": "Non-APIPA IPv4 address",
+                "NotIPv4": "Provided address is not an IPv4 address"
+            },
+            "Gateway": {
+                "UnknownInterfaceStatus": "Unknown interface status",
+                "Configured": "Default gateway configured",
+                "UnknownRequirement": "Unable to determine whether a gateway is required",
+                "Missing": "Expected default gateway is missing",
+                "NotRequired": "No gateway required on this interface"
+            },
+            "DefaultRoute": {
+                "UnknownStatus": "Unknown gateway and interface status",
+                "UnknownPresence": "Unable to determine whether a default route exists",
+                "Configured": "Gateway configured and default route present",
+                "Missing": "Gateway configured, but no default route detected",
+                "WithoutGateway": "Default route present without a conventional gateway",
+                "NotConfigured": "No default route or gateway configured"
+            }
+        },
+        "Services": {
+            "UnknownState": "Unknown or unsupported service state",
+            "NotFound": "Service not found on the system",
+            "StartPending": "Service is starting",
+            "StopPending": "Service is stopping",
+            "AutoRunning": "Automatic service is running",
+            "AutoStopped": "Service configured for automatic startup is stopped",
+            "ManualRunning": "Manual service is running",
+            "ManualStopped": "Normal stopped state for a manual service",
+            "Disabled": "Service is disabled"
+        },
+        "EventLogs": {
+            "UnexpectedShutdown": {
+                "Target": "System shutdowns",
+                "Detected": "Events associated with unexpected shutdowns detected",
+                "NotDetected": "No events associated with unexpected shutdowns detected"
+            },
+            "HardwareError": {
+                "Target": "Hardware",
+                "Detected": "Events associated with hardware errors detected",
+                "NotDetected": "No events associated with hardware errors detected"
+            },
+            "StorageError": {
+                "Target": "Storage",
+                "Detected": "Events associated with storage errors detected",
+                "NotDetected": "No events associated with storage errors detected"
+            },
+            "ApplicationCrash": {
+                "Target": "Applications",
+                "Detected": "Events associated with application crashes or hangs detected",
+                "NotDetected": "No events associated with application incidents detected"
+            },
+            "RecurringError": {
+                "Target": "Recurring errors",
+                "Detected": "Recurring errors detected",
+                "NotDetected": "No recurring errors detected"
+            }
+        },
+        "Connectivity": {
+            "ICMP": {
+                "TestFailed": "Unable to perform the ICMP test",
+                "Unreachable": "The destination does not respond to ICMP requests",
+                "PacketLoss": "Packet loss detected",
+                "Reachable": "The destination responds correctly"
+            },
+            "DNS": {
+                "Resolved": "DNS resolution is working correctly",
+                "ResolutionFailed": "Unable to resolve the domain name",
+                "UnknownResult": "Unable to determine the DNS test result"
+            },
+            "Latency": {
+                "Unknown": "Unable to measure ICMP response time",
+                "Skipped": "Check skipped: the destination does not respond",
+                "Normal": "Normal ICMP response time",
+                "High": "High ICMP response time",
+                "Critical": "Critical ICMP response time"
+            },
+            "Gateway": {
+                "Target": "Gateway",
+                "NotAvailable": "No gateway eligible for testing"
+            }
+        },
+        "Collection": {
+            "Storage": {
+                "Target": "Storage",
+                "Failed": "Unable to retrieve volume information"
+            },
+            "Network": {
+                "Target": "Network interfaces",
+                "Failed": "Unable to retrieve network interface information"
+            },
+            "Services": {
+                "Target": "Windows services",
+                "Failed": "Unable to retrieve Windows service information"
+            },
+            "EventLogs": {
+                "Target": "Event logs",
+                "Failed": "Unable to retrieve Windows event logs"
+            }
         }
     }
 }
