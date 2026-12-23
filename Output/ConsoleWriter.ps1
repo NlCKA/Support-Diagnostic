@@ -16,16 +16,18 @@
 
 function Write-SDAnalysisResult {
     param (
-        $Results
+        $Results,
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
 
     $Status = $Results.Status
-    $Target = $Results.Target
-    $Message = $Results.Message
-    $FormattedValue = Format-SDAnalysisValue -Result $Results
+    $StatusLabel = Format-SDStatusLabel -Value $Status -Localization $Localization
+    $Target = Get-SDAnalysisTarget -Result $Results -Localization $Localization
+    $Message = Get-SDAnalysisMessage -Result $Results -Localization $Localization
+    $FormattedValue = Format-SDAnalysisValue -Result $Results -Localization $Localization
     $Color = Format-SDStatusColor -Value $Status
 
-    Write-Host "[$(Format-SDStatusLabel -Value $Status)] " -ForegroundColor $Color -NoNewline
+    Write-Host "[$StatusLabel] " -ForegroundColor $Color -NoNewline
 
     if ($FormattedValue -ne "—") {
         Write-Host "$Target - $Message ($FormattedValue)"
@@ -39,7 +41,8 @@ function Write-SDAnalysisSection {
         [string]$Title,
         [array]$Results,
         [ValidateSet("Summary", "Detailed")]
-        [string]$ViewMode = "Detailed"
+        [string]$ViewMode = "Detailed",
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
 
     Write-Host "`t[$Title]"
@@ -51,41 +54,35 @@ function Write-SDAnalysisSection {
         }
     )
 
-    $DisplayResults = @(Merge-SDSkippedResults -Results $FilteredResults)
+    $DisplayResults = @(Merge-SDSkippedResults -Results $FilteredResults -Localization $Localization)
 
     if ($DisplayResults.Count -gt 0) {
         foreach ($Object in $DisplayResults) {
             Write-Host "`t`t" -NoNewline
-            Write-SDAnalysisResult -Results $Object
+            Write-SDAnalysisResult -Results $Object -Localization $Localization
         }
     } elseif ($Results.Count -gt 0) {
-        Write-Host "`t`tAucun résultat nécessitant une attention"
+        $Message = Get-SDLocalizedString -Key "Console.Analysis.NoAttentionRequired" -Localization $Localization
+        Write-Host "`t`t$Message"
     } else {
-        Write-Host "`t`tAucun contrôle disponible"
+        $Message = Get-SDLocalizedString -Key "Console.Analysis.NoChecksAvailable" -Localization $Localization
+        Write-Host "`t`t$Message"
     }
      
 }
 
 function Write-SDDiagnosticSummary {
     param (
-        $Summary
+        $Summary,
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
     foreach ($Property in $Summary.PSObject.Properties) {
         $Color = Format-SDStatusColor -Value $Property.Name
         $Label = if ($Property.Name -eq "Total") {
-            "Total"
+            Get-SDLocalizedString -Key "Console.Labels.Total" -Localization $Localization
         } else {
-            Format-SDStatusLabel -Value $Property.Name
+            Format-SDStatusLabel -Value $Property.Name -Localization $Localization
         }
         Write-SDConsoleLine -Label $Label -Value $Property.Value -Color $Color
     }
 }
-
-# $Diagnostic = 
-# $Summary = Get-SDDiagnosticSummary -Analysis $Diagnostic.Analysis
-
-# Write-SDAnalysisResult -Results $Diagnostic.Hardware.UsedMemory
-
-# # Write-Host($Summary)
-
-# Write-SDDiagnosticSummary -Summary $Summary

@@ -150,6 +150,33 @@
             }
         }
     },
+    "Console": {
+        "Sections": {
+            "Summary": "SUMMARY",
+            "System": "SYSTEM",
+            "Hardware": "HARDWARE",
+            "Services": "WINDOWS SERVICES",
+            "Network": "NETWORK",
+            "EventLogs": "EVENT LOGS"
+        },
+        "Analysis": {
+            "Memory": "MEMORY ANALYSIS",
+            "Storage": "STORAGE",
+            "Services": "SERVICE ANALYSIS",
+            "Network": "NETWORK ANALYSIS",
+            "Connectivity": "NETWORK CONNECTIVITY",
+            "EventLogs": "EVENT ANALYSIS",
+            "NoAttentionRequired": "No results requiring attention",
+            "NoChecksAvailable": "No checks available"
+        },
+        "Labels": {
+            "Total": "Total",
+            "ComputerName": "Computer",
+            "Windows": "Windows",
+            "Manufacturer": "Manufacturer",
+            "UpTime": "Uptime"
+        }
+    },
     "Units": {
         "Day": {
             "Singular": "day",

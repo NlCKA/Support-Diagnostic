@@ -151,6 +151,33 @@
             }
         }
     },
+    "Console": {
+        "Sections": {
+            "Summary": "SYNTHÈSE",
+            "System": "SYSTÈME",
+            "Hardware": "MATÉRIEL",
+            "Services": "SERVICES WINDOWS",
+            "Network": "RÉSEAU",
+            "EventLogs": "JOURNAUX D'ÉVÉNEMENTS"
+        },
+        "Analysis": {
+            "Memory": "ANALYSE MÉMOIRE",
+            "Storage": "STOCKAGE",
+            "Services": "ANALYSE SERVICES",
+            "Network": "ANALYSE RÉSEAU",
+            "Connectivity": "CONNECTIVITÉ RÉSEAU",
+            "EventLogs": "ANALYSE ÉVÉNEMENTS",
+            "NoAttentionRequired": "Aucun résultat nécessitant une attention",
+            "NoChecksAvailable": "Aucun contrôle disponible"
+        },
+        "Labels": {
+            "Total": "Total",
+            "ComputerName": "Poste",
+            "Windows": "Windows",
+            "Manufacturer": "Constructeur",
+            "UpTime": "Temps d'activité"
+        }
+    },
     "Units": {
         "Day": {
             "Singular": "jour",
