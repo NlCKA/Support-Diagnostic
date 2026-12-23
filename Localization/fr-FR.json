@@ -178,6 +178,63 @@
             "UpTime": "Temps d'activité"
         }
     },
+    "TextReport": {
+        "Sections": {
+            "Report": "RAPPORT DE DIAGNOSTIC",
+            "Summary": "Synthèse",
+            "Attention": "POINTS D'ATTENTION",
+            "Technical": "INFORMATIONS TECHNIQUES",
+            "System": "Système",
+            "Hardware": "Matériel",
+            "Storage": "Stockage",
+            "Network": "Réseau"
+        },
+        "Labels": {
+            "ComputerName": "Poste",
+            "Date": "Date",
+            "OperatingSystem": "Système",
+            "Duration": "Durée du diagnostic",
+            "Model": "Modèle",
+            "Architecture": "Architecture",
+            "WindowsBuild": "Build Windows",
+            "UpTime": "Temps de fonctionnement",
+            "Processor": "Processeur",
+            "TotalMemory": "Mémoire totale",
+            "UsedMemory": "Mémoire utilisée",
+            "ActiveInterface": "Interface active",
+            "IPv4Address": "Adresse IPv4",
+            "Gateway": "Passerelle",
+            "InternetConnectivity": "Connectivité Internet",
+            "DNSResolution": "Résolution DNS"
+        },
+        "Summary": {
+            "Total": "Total des contrôles",
+            "OK": "Résultats conformes",
+            "Warning": "Avertissements",
+            "Error": "Erreurs critiques",
+            "Unknown": "Résultats indéterminés",
+            "Skipped": "Contrôles ignorés",
+            "Info": "Informations"
+        },
+        "Messages": {
+            "NoAttentionPoints": "Aucun point d'attention détecté.",
+            "NoStorageVolumes": "Aucun volume de stockage disponible.",
+            "NoActiveInterfaces": "Aucune interface réseau active détectée.",
+            "StorageAvailability": "{0} disponibles / {1} ({2})",
+            "InternetReachable": "Destination externe accessible",
+            "InternetUnreachable": "Aucune réponse ICMP",
+            "DNSResolved": "Résolution réussie",
+            "DNSFailed": "Échec de résolution",
+            "TestUnavailable": "Test indisponible"
+        },
+        "Export": {
+            "GenerationFailed": "Impossible de générer le rapport texte",
+            "SaveFailed": "Impossible d'enregistrer le rapport TXT",
+            "SaveSucceeded": "Rapport TXT enregistré avec succès",
+            "CopyFailed": "Impossible de copier le rapport dans le presse-papiers",
+            "CopySucceeded": "Rapport copié dans le presse-papiers"
+        }
+    },
     "Units": {
         "Day": {
             "Singular": "jour",

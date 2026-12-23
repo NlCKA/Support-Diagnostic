@@ -177,6 +177,63 @@
             "UpTime": "Uptime"
         }
     },
+    "TextReport": {
+        "Sections": {
+            "Report": "DIAGNOSTIC REPORT",
+            "Summary": "Summary",
+            "Attention": "ATTENTION POINTS",
+            "Technical": "TECHNICAL INFORMATION",
+            "System": "System",
+            "Hardware": "Hardware",
+            "Storage": "Storage",
+            "Network": "Network"
+        },
+        "Labels": {
+            "ComputerName": "Computer",
+            "Date": "Date",
+            "OperatingSystem": "Operating system",
+            "Duration": "Diagnostic duration",
+            "Model": "Model",
+            "Architecture": "Architecture",
+            "WindowsBuild": "Windows build",
+            "UpTime": "Uptime",
+            "Processor": "Processor",
+            "TotalMemory": "Total memory",
+            "UsedMemory": "Used memory",
+            "ActiveInterface": "Active interface",
+            "IPv4Address": "IPv4 address",
+            "Gateway": "Gateway",
+            "InternetConnectivity": "Internet connectivity",
+            "DNSResolution": "DNS resolution"
+        },
+        "Summary": {
+            "Total": "Total checks",
+            "OK": "Successful checks",
+            "Warning": "Warnings",
+            "Error": "Critical errors",
+            "Unknown": "Unknown results",
+            "Skipped": "Skipped checks",
+            "Info": "Information"
+        },
+        "Messages": {
+            "NoAttentionPoints": "No issues requiring attention detected.",
+            "NoStorageVolumes": "No storage volumes available.",
+            "NoActiveInterfaces": "No active network interfaces detected.",
+            "StorageAvailability": "{0} available / {1} ({2})",
+            "InternetReachable": "External destination reachable",
+            "InternetUnreachable": "No ICMP response",
+            "DNSResolved": "Resolution successful",
+            "DNSFailed": "Resolution failed",
+            "TestUnavailable": "Test unavailable"
+        },
+        "Export": {
+            "GenerationFailed": "Unable to generate the text report",
+            "SaveFailed": "Unable to save the TXT report",
+            "SaveSucceeded": "TXT report saved successfully",
+            "CopyFailed": "Unable to copy the report to the clipboard",
+            "CopySucceeded": "Report copied to the clipboard"
+        }
+    },
     "Units": {
         "Day": {
             "Singular": "day",
