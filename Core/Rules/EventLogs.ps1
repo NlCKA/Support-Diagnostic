@@ -27,7 +27,7 @@
         -Message $Message `
         -MessageKey $MessageKey `
         -Value $WarnEvent `
-        -Unit "événements"
+        -Unit "events"
 }
 
 function Test-SDHardwareEventRule {
@@ -59,7 +59,7 @@ function Test-SDHardwareEventRule {
         -Message $Message `
         -MessageKey $MessageKey `
         -Value $WarnEvent `
-        -Unit "événements"
+        -Unit "events"
 }
 
 function Test-SDStorageEventRule {
@@ -89,7 +89,7 @@ function Test-SDStorageEventRule {
         -Message $Message `
         -MessageKey $MessageKey `
         -Value $WarnEvent `
-        -Unit "événements"
+        -Unit "events"
 }
 
 function Test-SDApplicationCrashRule {
@@ -120,7 +120,7 @@ function Test-SDApplicationCrashRule {
         -Message $Message `
         -MessageKey $MessageKey `
         -Value $WarnEvent `
-        -Unit "événements"
+        -Unit "events"
     
 }
 
@@ -152,7 +152,7 @@ function Test-SDRecurringEventRule {
         -Message $Message `
         -MessageKey $MessageKey `
         -Value $RecurringEvents `
-        -Unit "groupes" `
+        -Unit "groups" `
         -AdditionalProperties @{
             Threshold = $Threshold
         }

@@ -370,7 +370,7 @@ $EventCases = @(
         Target = "Arrêts système"
         Key = "UnexpectedShutdown"
         Count = 2
-        Unit = "événements"
+        Unit = "events"
     }
     @{
         Rule = "Test-SDHardwareEventRule"
@@ -378,7 +378,7 @@ $EventCases = @(
         Target = "Matériel"
         Key = "HardwareError"
         Count = 3
-        Unit = "événements"
+        Unit = "events"
     }
     @{
         Rule = "Test-SDStorageEventRule"
@@ -386,7 +386,7 @@ $EventCases = @(
         Target = "Stockage"
         Key = "StorageError"
         Count = 5
-        Unit = "événements"
+        Unit = "events"
     }
     @{
         Rule = "Test-SDApplicationCrashRule"
@@ -394,7 +394,7 @@ $EventCases = @(
         Target = "Applications"
         Key = "ApplicationCrash"
         Count = 6
-        Unit = "événements"
+        Unit = "events"
     }
     @{
         Rule = "Test-SDRecurringEventRule"
@@ -402,7 +402,7 @@ $EventCases = @(
         Target = "Erreurs récurrentes"
         Key = "RecurringError"
         Count = 2
-        Unit = "groupes"
+        Unit = "groups"
     }
 )
 

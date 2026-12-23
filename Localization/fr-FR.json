@@ -11,6 +11,21 @@
         "Unknown": "Indéterminé",
         "Skipped": "Ignoré",
         "Info": "Information"
+        
+    },
+    "Network": {
+        "InterfaceStatus": {
+            "Up": "Active",
+            "Disconnected": "Déconnectée",
+            "Disabled": "Désactivée",
+            "Down": "Inactive",
+            "NotPresent": "Absente",
+            "LowerLayerDown": "Liaison inférieure inactive"
+        },
+        "DHCPStatus": {
+            "Enabled": "Activé",
+            "Disabled": "Désactivé"
+        }
     },
     "Rules": {
         "Hardware": {
@@ -134,6 +149,36 @@
                 "Target": "Journaux d'événements",
                 "Failed": "Impossible de récupérer les journaux d'événements Windows"
             }
+        }
+    },
+    "Units": {
+        "Day": {
+            "Singular": "jour",
+            "Plural": "jours"
+        },
+        "Hour": {
+            "Singular": "heure",
+            "Plural": "heures"
+        },
+        "Minute": {
+            "Singular": "minute",
+            "Plural": "minutes"
+        },
+        "Second": {
+            "Singular": "seconde",
+            "Plural": "secondes"
+        },
+        "Event": {
+            "Singular": "événement",
+            "Plural": "événements"
+        },
+        "Group": {
+            "Singular": "groupe",
+            "Plural": "groupes"
+        },
+        "SkippedCheck": {
+            "Singular": "contrôle ignoré",
+            "Plural": "contrôles ignorés"
         }
     }
 }

@@ -12,6 +12,20 @@
         "Skipped": "Skipped",
         "Info": "Information"
     },
+    "Network": {
+        "InterfaceStatus": {
+            "Up": "Active",
+            "Disconnected": "Disconnected",
+            "Disabled": "Disabled",
+            "Down": "Inactive",
+            "NotPresent": "Not present",
+            "LowerLayerDown": "Lower layer down"
+        },
+        "DHCPStatus": {
+            "Enabled": "Enabled",
+            "Disabled": "Disabled"
+        }
+    },
     "Rules": {
         "Hardware": {
             "Memory": {
@@ -134,6 +148,36 @@
                 "Target": "Event logs",
                 "Failed": "Unable to retrieve Windows event logs"
             }
+        }
+    },
+    "Units": {
+        "Day": {
+            "Singular": "day",
+            "Plural": "days"
+        },
+        "Hour": {
+            "Singular": "hour",
+            "Plural": "hours"
+        },
+        "Minute": {
+            "Singular": "minute",
+            "Plural": "minutes"
+        },
+        "Second": {
+            "Singular": "second",
+            "Plural": "seconds"
+        },
+        "Event": {
+            "Singular": "event",
+            "Plural": "events"
+        },
+        "Group": {
+            "Singular": "group",
+            "Plural": "groups"
+        },
+        "SkippedCheck": {
+            "Singular": "skipped check",
+            "Plural": "skipped checks"
         }
     }
 }
