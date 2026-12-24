@@ -8,18 +8,18 @@
         $RawFile = Get-Content -Raw -LiteralPath $Path -Encoding UTF8 -ErrorAction Stop
     }
     catch {
-        throw "Impossible de lire le fichier de traduction '$Path' : $($_.Exception.Message)"
+        throw "Unable to read translation file '$Path': $($_.Exception.Message)"
     }
     try {
         $JsonObject = ConvertFrom-Json -InputObject $RawFile -ErrorAction Stop
     }
     catch {
-        throw "Le fichier de traduction '$Path' contient un JSON invalide : $($_.Exception.Message)"
+        throw "Translation file '$Path' contains invalid JSON: $($_.Exception.Message)"
     }
 
     if ($JsonObject -isnot [pscustomobject] -or
         -not $RawFile.TrimStart().StartsWith("{")) {
-        throw "Le fichier de traduction '$Path' doit contenir un objet JSON."
+        throw "Translation file '$Path' must contain a JSON object."
     }
 
     return $JsonObject
@@ -36,10 +36,10 @@ function Get-SDLocalization {
     $AvailableLanguages = @(Get-SDAvailableLanguages -LocalizationPath $LocalizationPath)
     
     if ($Language -notin $AvailableLanguages) {
-        throw "La langue '$Language' n'est pas disponible."
+        throw "Language '$Language' is not available."
     }
     if ($FallbackLanguage -notin $AvailableLanguages) {
-        throw "La langue de secours '$FallbackLanguage' n'est pas disponible."
+        throw "Fallback language '$FallbackLanguage' is not available."
     }
 
     $FileLocation = Join-Path -Path $LocalizationPath "$Language.json"
@@ -124,7 +124,7 @@ function Get-SDAvailableLanguages {
         $JsonFile = Get-ChildItem -LiteralPath $LocalizationPath -Filter '*.json' -File -ErrorAction Stop
     }
     catch {
-        Throw "Error loading file in $LocalizationPath"
+        throw "Unable to load translation files from '$LocalizationPath'."
     }
 
     $Languages = foreach ($File in $JsonFile) {
@@ -196,6 +196,6 @@ function Write-SDLocalizedWarning {
         [object[]]$Arguments
     )
     $Message = Get-SDLocalizedString -Key $Key -Localization $Localization -Arguments $Arguments
-    
+
     Write-Warning $Message
 }

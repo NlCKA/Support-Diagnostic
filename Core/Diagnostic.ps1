@@ -2,7 +2,8 @@
     param(
         [pscustomobject]$Localization = (Get-SDLocalization)
     )
-
+    
+    $StartedAt = Get-Date
     $SystemInfo = Get-SDSystemInfo -Localization $Localization
     $HardwareInfo = Get-SDHardwareInfo -Localization $Localization
     $NetworkInfo = Get-SDNetworkInfo -Localization $Localization

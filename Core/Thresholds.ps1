@@ -14,7 +14,7 @@
     }
 
     if (-not $Condition) { 
-        throw "Configuration des seuils invalide pour la direction '$Direction'."
+        throw "Invalid threshold configuration for direction '$Direction'."
     }
 
     
@@ -48,7 +48,7 @@ function Get-SDThresholdEvent {
         [string]$EventLogName
     )
     if ($EventsID.Count -ne $EventsProvidersName.Count) {
-        throw "Le nombre d'identifiants d'événements doit correspondre au nombre de fournisseurs."
+        throw "The number of event IDs must match the number of providers."
     }
 
     $WarnEvent = 0

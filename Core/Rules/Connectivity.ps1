@@ -131,7 +131,7 @@ function Test-SDICMPLatencyRule {
     [double]::IsInfinity($WarningThreshold) -or
     [double]::IsInfinity($ErrorThreshold)
     ) {
-        throw "Configuration des seuils de latence ICMP invalide."
+        throw "Invalid ICMP latency threshold configuration."
     }
     
     $Status = "Unknown"

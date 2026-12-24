@@ -38,7 +38,7 @@
 
     foreach ($Key in $AdditionalProperties.Keys) {
         if ($null -ne $Result.PSObject.Properties[$Key]) {
-            throw "La propriété supplémentaire '$Key' existe déjà dans le résultat d'analyse."
+            throw "Additional property '$Key' already exists in the analysis result."
         }
 
         $Result | Add-Member `

@@ -74,7 +74,7 @@ if ($OutputFormat) {
     }
 }
 
-$Diagnostic = Invoke-SDDiagnostic
+$Diagnostic = Invoke-SDDiagnostic -Localization $Localization
 Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode $ViewMode -Localization $Localization
 
 if ($OutputFormat) {
