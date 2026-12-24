@@ -57,6 +57,7 @@ $PublicFunctions = @(
     "Get-SDAvailableLanguages",
     "Get-SDLocalization",
     "Get-SDLocalizedString"
+    "Resolve-SDLanguage"
 )
 
 # Export public functions

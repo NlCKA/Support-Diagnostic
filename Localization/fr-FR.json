@@ -522,5 +522,12 @@
             "InvalidStructure": "La structure du rapport JSON est invalide",
             "RestorationFailed": "Impossible de restaurer les types des données de diagnostic"
         }
+    },
+    "CLI": {
+        "InvalidLanguage": "Langue non prise en charge : {0}. Langues disponibles : {1}.",
+        "ExportFailed": "Impossible d'exporter le rapport {0} : {1}",
+        "OpenReportRequiresHtml": "Le paramètre -OpenReport nécessite le format d'export Html.",
+        "OutputPathNotDirectory": "Le chemin de destination ne correspond pas à un répertoire.",
+        "OutputDirectoryCreationFailed": "Impossible de créer le répertoire de destination : {0}"
     }
 }

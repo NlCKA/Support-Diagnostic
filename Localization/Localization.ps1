@@ -141,3 +141,46 @@ function Get-SDAvailableLanguages {
     }
     return $Languages
 }
+
+function Resolve-SDLanguage {
+    param (
+        [string]$Language
+    )
+    $AvailableLanguages = Get-SDAvailableLanguages -LocalizationPath $PSScriptRoot
+    
+    if ($PSBoundParameters.ContainsKey('Language')) {
+        if ($AvailableLanguages -contains $Language) {
+            return $Language
+        } else {
+            $Localization = Get-SDLocalization -Language 'en-US'
+
+            $Message = Get-SDLocalizedString `
+                -Key 'CLI.InvalidLanguage' `
+                -Arguments @($Language, ($AvailableLanguages -join ', ')) `
+                -Localization $Localization
+
+            throw $Message
+        }
+    }
+    
+    $UICulture = Get-UICulture
+    if ($null -ne $UICulture) {
+        $UserLanguage = $UICulture.Name
+        $UserGenericLanguage = $UICulture.TwoLetterISOLanguageName
+        
+    
+        if ($AvailableLanguages -contains $UserLanguage) {
+            return $UserLanguage
+        } else {
+            $ReturnLanguage = $AvailableLanguages | Where-Object {
+                $_ -like "$UserGenericLanguage-*"
+            } | Select-Object -First 1
+
+            if (-not [string]::IsNullOrWhiteSpace($ReturnLanguage)) {
+                return $ReturnLanguage
+            }
+        }
+    }
+
+    return 'en-US'
+}

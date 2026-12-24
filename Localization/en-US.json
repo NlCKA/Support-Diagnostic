@@ -521,5 +521,12 @@
             "InvalidStructure": "The JSON report structure is invalid",
             "RestorationFailed": "Unable to restore diagnostic data types"
         }
+    },
+    "CLI": {
+        "InvalidLanguage": "Unsupported language: {0}. Available languages: {1}.",
+        "ExportFailed": "Unable to export the {0} report: {1}",
+        "OpenReportRequiresHtml": "The -OpenReport parameter requires the Html export format.",
+        "OutputPathNotDirectory": "The output path is not a directory.",
+        "OutputDirectoryCreationFailed": "Unable to create the output directory: {0}"
     }
 }
