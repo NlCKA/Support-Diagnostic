@@ -508,5 +508,19 @@
             "SaveSucceeded": "Rapport HTML enregistré avec succès",
             "OpenFailed": "Impossible d'ouvrir le rapport HTML"
         }
+    },
+    "JsonReport": {
+        "Export": {
+            "ConversionFailed": "Impossible de convertir les données de diagnostic au format JSON",
+            "SaveFailed": "Impossible d'enregistrer le rapport JSON",
+            "EmptyContent": "Les données JSON générées sont vides",
+            "SaveSucceeded": "Rapport JSON enregistré avec succès"
+        },
+        "Import": {
+            "ReadFailed": "Impossible de lire le fichier de diagnostic",
+            "DeserializationFailed": "Impossible de restaurer les données de diagnostic depuis le fichier JSON",
+            "InvalidStructure": "La structure du rapport JSON est invalide",
+            "RestorationFailed": "Impossible de restaurer les types des données de diagnostic"
+        }
     }
 }

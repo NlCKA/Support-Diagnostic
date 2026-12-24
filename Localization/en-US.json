@@ -507,5 +507,19 @@
             "SaveSucceeded": "HTML report saved successfully",
             "OpenFailed": "Unable to open the HTML report"
         }
+    },
+    "JsonReport": {
+        "Export": {
+            "ConversionFailed": "Unable to convert diagnostic data to JSON",
+            "SaveFailed": "Unable to save the JSON report",
+            "EmptyContent": "The generated JSON data is empty",
+            "SaveSucceeded": "JSON report saved successfully"
+        },
+        "Import": {
+            "ReadFailed": "Unable to read the diagnostic file",
+            "DeserializationFailed": "Unable to deserialize diagnostic data from the JSON file",
+            "InvalidStructure": "The JSON report structure is invalid",
+            "RestorationFailed": "Unable to restore diagnostic data types"
+        }
     }
 }
