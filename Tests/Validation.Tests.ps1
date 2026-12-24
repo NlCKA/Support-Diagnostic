@@ -396,7 +396,7 @@ $Configuration.General.Language = "de-DE"
 $Actual = Test-SDValidationError `
     -Configuration $Configuration `
     -Schema $Schema `
-    -ExpectedError "Le paramètre 'General.Language' doit prendre l'une des valeurs suivantes : $((Get-SDAvailableLanguages) -join ', ')."
+    -ExpectedError "Le paramètre 'General.Language' doit prendre l'une des valeurs suivantes : $((@('Auto') + @(Get-SDAvailableLanguages)) -join ', ')."
 
 $Results += Assert-SDTestResult -ExpectedResult $true -ActualResult $Actual
 

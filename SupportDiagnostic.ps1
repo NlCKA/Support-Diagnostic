@@ -15,11 +15,26 @@ param(
 
 Import-Module -Name "$PSScriptRoot\SupportDiagnostic.psm1" -Force
 
-if ($PSBoundParameters.ContainsKey('Language')) {
-    $ResolvedLanguage = Resolve-SDLanguage -Language $Language
-} else {
-    $ResolvedLanguage = Resolve-SDLanguage
+$Configuration = Get-SDConfiguration
+
+if (-not $PSBoundParameters.ContainsKey('ViewMode')) {
+    $ViewMode = $Configuration.Reporting.ViewMode
 }
+if (-not $PSBoundParameters.ContainsKey('OpenReport') -and
+    $OutputFormat -contains 'Html') {
+    $OpenReport = $Configuration.Reporting.OpenReport
+}
+
+if (-not $PSBoundParameters.ContainsKey('Language')) {
+    $Language = $Configuration.General.Language
+}
+
+if ($Language -eq 'Auto') {
+    $ResolvedLanguage = Resolve-SDLanguage
+} else {
+    $ResolvedLanguage = Resolve-SDLanguage -Language $Language
+}
+
 
 $Localization = Get-SDLocalization `
     -Language $ResolvedLanguage `
@@ -74,7 +89,7 @@ if ($OutputFormat) {
     }
 }
 
-$Diagnostic = Invoke-SDDiagnostic -Localization $Localization
+$Diagnostic = Invoke-SDDiagnostic -Localization $Localization -Configuration $Configuration
 Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode $ViewMode -Localization $Localization
 
 if ($OutputFormat) {

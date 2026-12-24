@@ -3,7 +3,7 @@ function Get-SDConfigurationSchema {
         General = @{
             Language = @{
                 Type = "String"
-                AllowedValues = @(Get-SDAvailableLanguages)
+                AllowedValues = @('Auto') + @(Get-SDAvailableLanguages)
             }
         }
 

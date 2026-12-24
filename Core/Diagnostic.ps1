@@ -1,8 +1,9 @@
 ﻿function Invoke-SDDiagnostic {
     param(
-        [pscustomobject]$Localization = (Get-SDLocalization)
+        [pscustomobject]$Localization = (Get-SDLocalization),
+        [hashtable]$Configuration = (Get-SDConfiguration)
     )
-    
+
     $StartedAt = Get-Date
     $SystemInfo = Get-SDSystemInfo -Localization $Localization
     $HardwareInfo = Get-SDHardwareInfo -Localization $Localization
@@ -10,13 +11,16 @@
     $ServicesInfo = Get-SDServiceInfo -Localization $Localization
     $EventLogInfo = Get-SDEventLogInfo -Localization $Localization
 
-    $InternetConnectivity = Get-SDInternetConnectivity -Destination "1.1.1.1"
-    $DNSConnectivity = Get-SDDNSConnectivity
-    $GatewayConnectivity = @(Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo)
+    $InternetConnectivity = Get-SDInternetConnectivity -Destination "1.1.1.1" -PacketsSent $Configuration.Network.PingCount
+    $DNSConnectivity = Get-SDDNSConnectivity -DomainName $Configuration.Network.DNSDomain
+    $GatewayConnectivity = @(Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo -PacketsSent $Configuration.Network.PingCount)
     $ConnectivityAnalysis = @(Invoke-SDConnectivityAnalysis -GatewayConnectivity $GatewayConnectivity -InternetConnectivity $InternetConnectivity -DNSConnectivity $DNSConnectivity)
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
-    $MemoryAnalysis = @(Invoke-SDMemoryAnalysis -Hardware $HardwareInfo)
+    $MemoryAnalysis = @(Invoke-SDMemoryAnalysis `
+        -Hardware $HardwareInfo `
+        -WarningThreshold $Configuration.Memory.WarningThreshold `
+        -ErrorThreshold $Configuration.Memory.ErrorThreshold)
     $ServicesAnalysis = @(Invoke-SDServiceAnalysis -Services $ServicesInfo)
     $EventsAnalysis = @(Invoke-SDEventLogAnalysis -EventLogInfo $EventLogInfo)
 
@@ -84,15 +88,21 @@ function Invoke-SDStorageAnalysis {
 
 function Invoke-SDMemoryAnalysis {
     param (
-        $Hardware
+        $Hardware,
+
+        [Parameter(Mandatory)]
+        [double]$WarningThreshold,
+
+        [Parameter(Mandatory)]
+        [double]$ErrorThreshold
     )
 
     $UsedPercentage = $Hardware.UsedMemoryPercentage
 
     $Result = Test-SDMemoryRule `
         -Value $UsedPercentage `
-        -WarningThreshold 80 `
-        -ErrorThreshold 90
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold
     
     $Result
 }
