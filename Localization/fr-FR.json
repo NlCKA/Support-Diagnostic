@@ -263,6 +263,250 @@
         "SkippedCheck": {
             "Singular": "contrôle ignoré",
             "Plural": "contrôles ignorés"
+        },
+        "Check": {
+            "Singular": "contrôle",
+            "Plural": "contrôles"
+        },
+        "Result": {
+            "Singular": "résultat",
+            "Plural": "résultats"
+        },
+        "Warning": {
+            "Singular": "avertissement",
+            "Plural": "avertissements"
+        },
+        "Error": {
+            "Singular": "erreur",
+            "Plural": "erreurs"
+        },
+        "SuccessfulCheck": {
+            "Singular": "conforme",
+            "Plural": "conformes"
+        },
+        "UnknownCheck": {
+            "Singular": "indéterminé",
+            "Plural": "indéterminés"
+        },
+        "Information": {
+            "Singular": "information",
+            "Plural": "informations"
+        },
+        "Core": {
+            "Singular": "cœur",
+            "Plural": "cœurs"
+        },
+        "Thread": {
+            "Singular": "thread",
+            "Plural": "threads"
+        }
+    },
+    "HtmlReport": {
+        "Common": {
+            "Status": "Statut",
+            "Target": "Cible",
+            "Description": "Description",
+            "Value": "Valeur",
+            "Model": "Modèle",
+            "Date": "Date",
+            "Name": "Nom",
+            "AnalysisResults": "RÉSULTATS D'ANALYSE",
+            "Uptime": "Temps de fonctionnement",
+            "Processor": "Processeur",
+            "UsedMemory": "Mémoire utilisée",
+            "Gateway": "Passerelle",
+            "DNSResolution": "Résolution DNS"
+        },
+        "Header": {
+            "Title": "Support Diagnostic — Rapport",
+            "LocalReport": "Rapport local",
+            "ReportLabel": "DIAGNOSTIC DU POSTE"
+        },
+        "Theme": {
+            "GroupLabel": "Thème du rapport",
+            "Light": "Clair",
+            "Dark": "Sombre",
+            "Auto": "Automatique",
+            "LightLabel": "Thème clair",
+            "DarkLabel": "Thème sombre",
+            "AutoLabel": "Thème automatique"
+        },
+        "Navigation": {
+            "Overview": "Vue d'ensemble",
+            "System": "Système",
+            "Hardware": "Matériel",
+            "Network": "Réseau",
+            "Services": "Services",
+            "EventLogs": "Événements"
+        },
+        "Overview": {
+            "SummaryTitle": "Résultats du diagnostic",
+            "SummaryDistribution": "Répartition des résultats du diagnostic",
+            "AttentionTitle": "Points d'attention",
+            "TechnicalTitle": "Aperçu technique",
+            "HardwareTitle": "MATÉRIEL",
+            "ConnectivityTitle": "CONNECTIVITÉ",
+            "CoresThreads": "Cœurs / Threads",
+            "SystemStorage": "Stockage C:",
+            "ActiveInterface": "Interface active",
+            "InternetAccess": "Accès Internet",
+            "InternetLatency": "Latence Internet",
+            "PacketLoss": "Perte de paquets"
+        },
+        "System": {
+            "Title": "Informations système",
+            "Description": "Identification du poste, environnement Windows et informations de démarrage.",
+            "Sections": {
+                "Identification": "IDENTIFICATION DU POSTE",
+                "OperatingSystem": "SYSTÈME D'EXPLOITATION",
+                "Startup": "DÉMARRAGE ET DISPONIBILITÉ"
+            },
+            "Labels": {
+                "ComputerName": "Nom du poste",
+                "Manufacturer": "Fabricant",
+                "SerialNumber": "Numéro de série",
+                "BiosVersion": "Version du BIOS",
+                "OperatingSystem": "Système",
+                "Version": "Version",
+                "Build": "Build",
+                "Architecture": "Architecture",
+                "LastBootTime": "Dernier démarrage"
+            }
+        },
+        "Hardware": {
+            "Title": "Informations matérielles",
+            "Description": "Configuration matérielle, utilisation des ressources et état du stockage.",
+            "Sections": {
+                "Processor": "PROCESSEUR",
+                "Memory": "MÉMOIRE VIVE",
+                "Storage": "VOLUMES DE STOCKAGE"
+            },
+            "Labels": {
+                "CoreCount": "Nombre de cœurs",
+                "ThreadCount": "Nombre de threads",
+                "TotalMemory": "Mémoire totale",
+                "AvailableMemory": "Mémoire disponible",
+                "MemoryUsage": "Utilisation de la mémoire",
+                "Volume": "Volume",
+                "Capacity": "Capacité",
+                "Used": "Utilisé",
+                "Available": "Disponible",
+                "Usage": "Utilisation"
+            }
+        },
+        "Network": {
+            "Title": "Informations réseau",
+            "Description": "Configuration des interfaces réseau et résultats des tests de connectivité.",
+            "Sections": {
+                "Interfaces": "INTERFACES RÉSEAU",
+                "Connectivity": "TESTS DE CONNECTIVITÉ"
+            },
+            "Labels": {
+                "IPv4Address": "Adresse IPv4",
+                "InterfaceState": "État de l'interface",
+                "DefaultGateway": "Passerelle par défaut",
+                "DNSServers": "Serveurs DNS",
+                "DHCP": "DHCP",
+                "DefaultRoute": "Route par défaut",
+                "Test": "Test",
+                "Destination": "Destination",
+                "Latency": "Latence",
+                "Loss": "Perte"
+            },
+            "Tests": {
+                "Gateway": "Passerelle ({0})",
+                "Internet": "Internet",
+                "DNS": "DNS"
+            }
+        },
+        "Services": {
+            "Title": "Services Windows",
+            "Description": "État opérationnel et configuration des services Windows surveillés.",
+            "Sections": {
+                "MonitoredServices": "SERVICES SURVEILLÉS"
+            },
+            "Labels": {
+                "Service": "Service",
+                "SystemName": "Nom système",
+                "State": "État",
+                "Startup": "Démarrage",
+                "PID": "PID"
+            },
+            "States": {
+                "Running": "En cours",
+                "Stopped": "Arrêté",
+                "Paused": "En pause"
+            },
+            "StartModes": {
+                "Auto": "Automatique",
+                "Manual": "Manuel",
+                "Disabled": "Désactivé"
+            }
+        },
+        "EventLogs": {
+            "Title": "Événements Windows",
+            "Description": "Événements critiques et erreurs enregistrés dans les journaux Windows.",
+            "Sections": {
+                "Collection": "INFORMATIONS DE COLLECTE",
+                "Events": "ÉVÉNEMENTS COLLECTÉS"
+            },
+            "Labels": {
+                "CollectionStatus": "État de la collecte",
+                "Period": "Période analysée",
+                "StartTime": "Début de la période",
+                "EventCount": "Événements collectés",
+                "Level": "Niveau",
+                "Log": "Journal",
+                "Source": "Source",
+                "ID": "ID",
+                "ShowMessage": "Afficher le message de l'événement"
+            },
+            "Levels": {
+                "Critical": "Critique",
+                "Error": "Erreur"
+            },
+            "Collection": {
+                "Succeeded": "Réussie",
+                "Failed": "Échec de la collecte"
+            }
+        },
+        "Status": {
+            "Global": {
+                "Error": "Erreur détectée",
+                "Warning": "Attention requise",
+                "Unknown": "Diagnostic incomplet",
+                "OK": "Aucun problème détecté"
+            },
+            "Connectivity": {
+                "Reachable": "Accessible",
+                "Unreachable": "Sans réponse ICMP",
+                "PacketLoss": "Accessible avec perte de paquets"
+            },
+            "DNS": {
+                "Succeeded": "Fonctionnelle",
+                "Failed": "Échec de résolution"
+            }
+        },
+        "Messages": {
+            "NoAnalysisResults": "Aucun résultat d'analyse disponible.",
+            "NoAttentionPoints": "Aucun point d'attention détecté.",
+            "NoStorageVolumes": "Aucun volume de stockage disponible.",
+            "NoNetworkInterfaces": "Aucune interface réseau disponible.",
+            "NoActiveInterface": "Aucune interface active détectée",
+            "NoConnectivityResults": "Aucun résultat de connectivité disponible.",
+            "NoServices": "Aucune information sur les services disponible.",
+            "NoEvents": "Aucun événement disponible."
+        },
+        "JavaScript": {
+            "PanelNotFound": "Panneau introuvable : {0}",
+            "ThemeSaveFailed": "Impossible de mémoriser le thème.",
+            "ThemeLoadFailed": "Impossible de récupérer le thème enregistré."
+        },
+        "Export": {
+            "GenerationFailed": "Impossible de générer le rapport HTML",
+            "SaveFailed": "Impossible d'enregistrer le rapport HTML",
+            "SaveSucceeded": "Rapport HTML enregistré avec succès",
+            "OpenFailed": "Impossible d'ouvrir le rapport HTML"
         }
     }
 }

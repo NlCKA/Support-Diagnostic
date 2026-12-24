@@ -1,21 +1,22 @@
 ﻿function Get-SDHtmlEventDetails {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
 
     $EventLogs = $Diagnostic.EventLogs
 
     switch ($EventLogs.CollectionSucceeded) {
         $true { 
-            $EventStatusText = "Réussie"
+            $EventStatusText = Get-SDLocalizedString -Key 'HtmlReport.EventLogs.Collection.Succeeded' -Localization $Localization
             $EventStatusClass = "status-success"
         }
         $false {
-            $EventStatusText = "Échec de la collecte"
+            $EventStatusText = Get-SDLocalizedString -Key 'HtmlReport.EventLogs.Collection.Failed' -Localization $Localization
             $EventStatusClass = "status-error"
         }
         Default {
-            $EventStatusText = "Indéterminé"
+            $EventStatusText = Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization
             $EventStatusClass = "status-unknown"
         }
     }
@@ -23,9 +24,11 @@
     $Replacements = @{
         '{{EVENT_COLLECTION_CLASS}}' = $EventStatusClass
         '{{EVENT_COLLECTION_STATUS}}' = $EventStatusText
-        '{{EVENT_HOURS}}' = "$($EventLogs.Hours) heures"
-        '{{EVENT_START_TIME}}' = (Format-SDDateTime -Value $EventLogs.StartTime)
-        '{{EVENT_COUNT}}' = @($EventLogs.Events).Count
+        '{{EVENT_HOURS}}' = (Format-SDCount -Value $EventLogs.Hours -UnitKey 'Units.Hour' -Localization $Localization)
+        '{{EVENT_START_TIME}}' = (Format-SDDateTime -Value $EventLogs.StartTime -Localization $Localization)
+        '{{EVENT_COUNT}}' = @(
+                $EventLogs.Events | Where-Object { $null -ne $_ }
+            ).Count
     }
 
     $Replacements
@@ -33,40 +36,59 @@
 
 function Format-SDHtmlEventRows {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
 
-    $Events = $Diagnostic.EventLogs.Events
+    $Events = @(
+        $Diagnostic.EventLogs.Events |
+            Where-Object { $null -ne $_ }
+    )
 
     if (@($Events).Count -eq 0) {
-
+        $EmptyMessage = Get-SDLocalizedString -Key 'HtmlReport.Messages.NoEvents' -Localization $Localization
+        $EmptyMessage = [System.Net.WebUtility]::HtmlEncode($EmptyMessage)
+        $Rows = @"
+<tr>
+    <td colspan="5" class="empty-state">
+        $EmptyMessage
+    </td>
+</tr>
+"@
     } else {
-        $Rows = foreach ($Event in $Events) {
-            $Date = [System.Net.WebUtility]::HtmlEncode(
-                (Format-SDDateTime -Value $Event.EventTimeCreation -IncludeSeconds)
-            )
-            # $LevelText = [System.Net.WebUtility]::HtmlEncode($Event.EventLevelName)
-            $LogName = [System.Net.WebUtility]::HtmlEncode($Event.EventLogName)
-            $Provider = [System.Net.WebUtility]::HtmlEncode($Event.EventProvider)
-            $EventID = [System.Net.WebUtility]::HtmlEncode($Event.EventID)
-            $Message = [System.Net.WebUtility]::HtmlEncode($Event.EventMessage)
+        $ShowMessageLabel = Get-SDLocalizedString -Key 'HtmlReport.EventLogs.Labels.ShowMessage' -Localization $Localization
+        $ShowMessageLabel = [System.Net.WebUtility]::HtmlEncode($ShowMessageLabel)
 
-            switch ($Event.EventLevel) {
+        $Rows = foreach ($EventRecord  in $Events) {
+            $Date = Format-SDDateTime -Value $EventRecord.EventTimeCreation -IncludeSeconds -Localization $Localization
+            $LogName = $EventRecord.EventLogName
+            $Provider = $EventRecord.EventProvider
+            $EventID = $EventRecord.EventID
+            $Message = $EventRecord.EventMessage
+
+            switch ($EventRecord.EventLevel) {
                 1 { 
-                    $LevelText = "Critique"
+                    $LevelText = Get-SDLocalizedString -Key 'HtmlReport.EventLogs.Levels.Critical' -Localization $Localization
                     $DotClass = "error"
                 }
                 2 {
-                    $LevelText = "Erreur"
+                    $LevelText = Get-SDLocalizedString -Key 'HtmlReport.EventLogs.Levels.Error' -Localization $Localization
                     $DotClass = "error"
                 }
                 Default {
-                    $LevelText = "Indéterminé"
+                    $LevelText = Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization
                     $DotClass = "unknown"
                 }
             }
 
             $StatusClass = "status-$DotClass"
+
+            $Date = [System.Net.WebUtility]::HtmlEncode($Date)
+            $LevelText = [System.Net.WebUtility]::HtmlEncode($LevelText)
+            $LogName = [System.Net.WebUtility]::HtmlEncode($LogName)
+            $Provider = [System.Net.WebUtility]::HtmlEncode($Provider)
+            $EventID = [System.Net.WebUtility]::HtmlEncode($EventID)
+            $Message = [System.Net.WebUtility]::HtmlEncode($Message)
 
             @"
 <tr>
@@ -85,7 +107,7 @@ function Format-SDHtmlEventRows {
 <tr class="event-message-row">
     <td colspan="5">
         <details class="event-details">
-            <summary>Afficher le message de l'événement</summary>
+            <summary>$ShowMessageLabel</summary>
             <div class="event-message">$Message</div>
         </details>
     </td>
@@ -93,5 +115,5 @@ function Format-SDHtmlEventRows {
 "@
         }
     }
-    $Rows
+    $Rows -join "`n"
 }

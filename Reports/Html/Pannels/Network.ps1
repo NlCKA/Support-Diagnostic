@@ -2,24 +2,26 @@
     param (
         [parameter(Mandatory=$true)]
         [AllowNull()]
-        [PSCustomObject]$Connectivity
+        [PSCustomObject]$Connectivity,
+
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
 
     if ($Connectivity.CollectionSucceeded -ne $true) {
-        $ConnectivityStatusMsg = 'Indéterminé'
+        $ConnectivityStatusMsg = Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization
         $ConnectivityStatusClass = 'status-unknown'
     } elseif ($Connectivity.Reachable -eq $false) {
-        $ConnectivityStatusMsg = 'Sans réponse ICMP'
+        $ConnectivityStatusMsg = Get-SDLocalizedString -Key 'HtmlReport.Status.Connectivity.Unreachable' -Localization $Localization
 
         $ConnectivityStatusClass = 'status-warning'
     } elseif ($Connectivity.Reachable -ne $true) {
-        $ConnectivityStatusMsg = 'Indéterminé'
+        $ConnectivityStatusMsg = Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization
         $ConnectivityStatusClass = 'status-unknown'
     } elseif ($Connectivity.PacketLossPercentage -gt 0) {
-        $ConnectivityStatusMsg = 'Accessible avec perte de paquets'
+        $ConnectivityStatusMsg = Get-SDLocalizedString -Key 'HtmlReport.Status.Connectivity.PacketLoss' -Localization $Localization
         $ConnectivityStatusClass = 'status-warning'
     } else {
-        $ConnectivityStatusMsg = 'Accessible'
+        $ConnectivityStatusMsg = Get-SDLocalizedString -Key 'HtmlReport.Status.Connectivity.Reachable' -Localization $Localization
         $ConnectivityStatusClass = 'status-success'
     }
 
@@ -32,7 +34,8 @@
 
 function Format-SDHtmlNetworkInterfaces  {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
 
     $Adapters = @(
@@ -41,9 +44,11 @@ function Format-SDHtmlNetworkInterfaces  {
     )
 
     if (@($Adapters).Count -eq 0) {
+        $EmptyMessage = Get-SDLocalizedString -Key 'HtmlReport.Messages.NoNetworkInterfaces' -Localization $Localization
+        $EmptyMessage = [System.Net.WebUtility]::HtmlEncode($EmptyMessage)
         $Rows = @"
 <p class="empty-state">
-    Aucune interface réseau disponible.
+    $EmptyMessage
 </p>
 "@
     } else {
@@ -55,6 +60,20 @@ function Format-SDHtmlNetworkInterfaces  {
             OK      = 2
             Skipped = 1
         }
+        $IPv4Label = Get-SDLocalizedString -Key 'HtmlReport.Network.Labels.IPv4Address' -Localization $Localization
+        $InterfaceStateLabel = Get-SDLocalizedString -Key 'HtmlReport.Network.Labels.InterfaceState' -Localization $Localization
+        $DefaultGatewayLabel = Get-SDLocalizedString -Key 'HtmlReport.Network.Labels.DefaultGateway' -Localization $Localization
+        $DNSServerLabel = Get-SDLocalizedString -Key 'HtmlReport.Network.Labels.DNSServers' -Localization $Localization
+        $DHCPLabel = Get-SDLocalizedString -Key 'HtmlReport.Network.Labels.DHCP' -Localization $Localization
+        $DefaultRouteLabel = Get-SDLocalizedString -Key 'HtmlReport.Network.Labels.DefaultRoute' -Localization $Localization
+
+        $IPv4Label = [System.Net.WebUtility]::HtmlEncode($IPv4Label)
+        $InterfaceStateLabel = [System.Net.WebUtility]::HtmlEncode($InterfaceStateLabel)
+        $DefaultGatewayLabel = [System.Net.WebUtility]::HtmlEncode($DefaultGatewayLabel)
+        $DNSServerLabel = [System.Net.WebUtility]::HtmlEncode($DNSServerLabel)
+        $DHCPLabel = [System.Net.WebUtility]::HtmlEncode($DHCPLabel)
+        $DefaultRouteLabel = [System.Net.WebUtility]::HtmlEncode($DefaultRouteLabel)
+
         $Rows = foreach ($Adapter in $Adapters) {
             $NetworkResult = $Diagnostic.Analysis.Network |
                 Where-Object { $_.Target -eq $Adapter.InterfaceName } |
@@ -62,22 +81,26 @@ function Format-SDHtmlNetworkInterfaces  {
                 Select-Object -First 1
 
             if ($null -eq $NetworkResult) {
-                $StatusText = "Unknown"
+                $Status = "Unknown"
             } else {
-                $StatusText = Format-SDStatusLabel -Value $NetworkResult.Status
+                $Status = $NetworkResult.Status
             }
 
-            $DotClass = Get-SDHtmlStatusClass -Status $StatusText
+            $StatusText = Format-SDStatusLabel -Value $Status -Localization $Localization
+            $DotClass = Get-SDHtmlStatusClass -Status $Status
             $StatusClass = "status-$DotClass"
+
+            $InterfaceState = Format-SDInterfaceStatus -Value $Adapter.InterfaceStatus -Localization $Localization
             
             $Name = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceName)
-            $InterfaceState = [System.Net.WebUtility]::HtmlEncode((Format-SDInterfaceStatus -Value $Adapter.InterfaceStatus))
+            $InterfaceState = [System.Net.WebUtility]::HtmlEncode($InterfaceState)
             $Description = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDescription)
             if ($null -eq $Adapter.InterfaceIPV4Address) {
                 $IPv4 = "—"
             } else {
                 $IPv4 = "$($Adapter.InterfaceIPV4Address)/$($Adapter.InterfaceIPPrefixLength)"
             }
+            $IPv4 = [System.Net.WebUtility]::HtmlEncode($IPv4)
 
             $StatusText = [System.Net.WebUtility]::HtmlEncode($StatusText)
             if ($null -eq $Adapter.InterfaceDefaultGateway) {
@@ -85,13 +108,21 @@ function Format-SDHtmlNetworkInterfaces  {
             } else {
                 $Gateway = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDefaultGateway)
             }
-            if ([string]::IsNullOrWhiteSpace($Adapter.InterfaceDNSServers)) {
-                $DnsServers = "—"
+
+            $DnsServers = $Adapter.InterfaceDNSServers -join ', '
+            if ([string]::IsNullOrWhiteSpace($DnsServers)) {
+                $DnsServers = '—'
             } else {
-                $DnsServers = [System.Net.WebUtility]::HtmlEncode($Adapter.InterfaceDNSServers)
+                $DnsServers = [System.Net.WebUtility]::HtmlEncode($DnsServers)
             }
-            $DHCP = [System.Net.WebUtility]::HtmlEncode((Format-SDDHCPStatus -Value $Adapter.InterfaceDHCPStatus))
-            $DefaultRoute = [System.Net.WebUtility]::HtmlEncode((Format-SDBoolean -Value $Adapter.HasDefaultRoute))
+            
+            $DHCP = Format-SDDHCPStatus -Value $Adapter.InterfaceDHCPStatus -Localization $Localization
+            $DefaultRoute = Format-SDBoolean -Value $Adapter.HasDefaultRoute -Localization $Localization
+            
+            
+            $DHCP = [System.Net.WebUtility]::HtmlEncode($DHCP)
+            $DefaultRoute = [System.Net.WebUtility]::HtmlEncode($DefaultRoute)
+
 
             @"
 <div class="network-interface">
@@ -107,32 +138,32 @@ function Format-SDHtmlNetworkInterfaces  {
     <p class="interface-description">$Description</p>
 
     <div class="detail-row">
-        <span class="detail-label">Adresse IPv4</span>
+        <span class="detail-label">$IPv4Label</span>
         <span class="detail-value">$IPv4</span>
     </div>
 
     <div class="detail-row">
-        <span class="detail-label">État de l'interface</span>
+        <span class="detail-label">$InterfaceStateLabel</span>
         <span class="detail-value">$InterfaceState</span>
     </div>
 
     <div class="detail-row">
-        <span class="detail-label">Passerelle par défaut</span>
+        <span class="detail-label">$DefaultGatewayLabel</span>
         <span class="detail-value">$Gateway</span>
     </div>
 
     <div class="detail-row">
-        <span class="detail-label">Serveurs DNS</span>
+        <span class="detail-label">$DNSServerLabel</span>
         <span class="detail-value">$DnsServers</span>
     </div>
 
     <div class="detail-row">
-        <span class="detail-label">DHCP</span>
+        <span class="detail-label">$DHCPLabel</span>
         <span class="detail-value">$DHCP</span>
     </div>
 
     <div class="detail-row">
-        <span class="detail-label">Route par défaut</span>
+        <span class="detail-label">$DefaultRouteLabel</span>
         <span class="detail-value">$DefaultRoute</span>
     </div>
 </div>
@@ -145,59 +176,66 @@ function Format-SDHtmlNetworkInterfaces  {
 
 function Format-SDHtmlConnectivityRows {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
     $Connectivity = $Diagnostic.Connectivity
     
-    if ($null -eq $Connectivity) {
-        $Rows = @"
-<tr>
-    <td colspan="5" class="empty-state">
-        Aucun résultat de connectivité disponible.
-    </td>
-</tr>
-"@
-    } else { 
-        $Rows = foreach ($Connection in $Diagnostic.Connectivity.PSObject.Properties) {
+    $Rows = @()
+
+    if ($null -ne $Connectivity) { 
+        $Rows = foreach ($Connection in $Connectivity.PSObject.Properties) {
+            if ($Connection.Name -notin @('Gateway', 'Internet', 'DNS')) {
+                continue
+            }
             foreach ($Result in $Connection.Value) {
+                if ($null -eq $Result) {
+                    continue
+                }
                 switch ($Connection.Name) {
                     "Gateway" { 
-                        $TestName = "Passerelle ($($Result.InterfaceName))"
+                        $TestName = Get-SDLocalizedString `
+                            -Key 'HtmlReport.Network.Tests.Gateway' `
+                            -Arguments @($Result.InterfaceName) `
+                            -Localization $Localization
                         $Destination =  $Result.Gateway
-                        $Latency = Format-SDLatency -Value $Result.AverageResponseTime
-                        $PacketLoss = Format-SDPercentage -Value $Result.PacketLossPercentage
+                        $Latency = Format-SDLatency -Value $Result.AverageResponseTime -Localization $Localization
+                        $PacketLoss = Format-SDPercentage -Value $Result.PacketLossPercentage -Localization $Localization
                     }
                     "Internet" { 
-                        $TestName = "Internet" 
+                        $TestName = Get-SDLocalizedString -Key 'HtmlReport.Network.Tests.Internet' -Localization $Localization
                         $Destination =  $Result.Destination
-                        $Latency = "$($Result.AverageResponseTime) ms"
-                        $PacketLoss = Format-SDPercentage -Value $Result.PacketLossPercentage
+                        $Latency = Format-SDLatency -Value $Result.AverageResponseTime -Localization $Localization
+                        $PacketLoss = Format-SDPercentage -Value $Result.PacketLossPercentage -Localization $Localization
                     }
                     "DNS" { 
-                        $TestName = "DNS" 
+                        $TestName = Get-SDLocalizedString -Key 'HtmlReport.Network.Tests.DNS' -Localization $Localization 
                         $Destination =  $Result.DomainName
-                        $Latency = Format-SDLatency -Value $Result.ResolutionTime
+                        $Latency = Format-SDLatency -Value $Result.ResolutionTime -Localization $Localization
                         $PacketLoss = "—"
                     }
-                    Default { $TestName = "Unknown" }
                 }
-                $Status = Get-SDConnectivityStatus -Connectivity $Result
                 if ($Connection.Name -ne "DNS") {
-                    $Status = Get-SDConnectivityStatus -Connectivity $Result
+                    $Status = Get-SDConnectivityStatus -Connectivity $Result -Localization $Localization
                     $StatusText = $Status.Message
                     $StatusClass = $Status.Class
                 } else {
                     if ($null -eq $Result.ResolutionSucceeded) {
-                        $StatusText = "Indéterminé"
+                        $StatusText = Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization
                         $StatusClass = "status-unknown"
                     } elseif ($Result.ResolutionSucceeded -eq $true) {
-                        $StatusText = "Fonctionnelle"
+                        $StatusText = Get-SDLocalizedString -Key 'HtmlReport.Status.DNS.Succeeded' -Localization $Localization
                         $StatusClass = "status-success"
                     } else {
-                        $StatusText = "Échec de résolution"
+                        $StatusText = Get-SDLocalizedString -Key 'HtmlReport.Status.DNS.Failed' -Localization $Localization
                         $StatusClass = "status-error"
                     }
                 }
+                $TestName = [System.Net.WebUtility]::HtmlEncode($TestName)
+                $Destination = [System.Net.WebUtility]::HtmlEncode($Destination)
+                $StatusText = [System.Net.WebUtility]::HtmlEncode($StatusText)
+                $Latency = [System.Net.WebUtility]::HtmlEncode($Latency)
+                $PacketLoss = [System.Net.WebUtility]::HtmlEncode($PacketLoss)
 
                 $DotClass = $StatusClass -replace '^status-', ''      
                 @"
@@ -218,7 +256,18 @@ function Format-SDHtmlConnectivityRows {
         }
         
     }
-    $DotClass = $StatusClass -replace '^status-', ''
+    if (@($Rows).Count -eq 0) {
+        $EmptyMessage = Get-SDLocalizedString -Key 'HtmlReport.Messages.NoConnectivityResults' -Localization $Localization
+        $EmptyMessage = [System.Net.WebUtility]::HtmlEncode($EmptyMessage)
+
+        $Rows = @"
+<tr>
+    <td colspan="5" class="empty-state">
+        $EmptyMessage
+    </td>
+</tr>
+"@
+    }
 
     $Rows -join "`n"
 }

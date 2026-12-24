@@ -1,4 +1,5 @@
 # Generated diagnostic reports
+/.vscode/
 /GeneratedReports/
 /diagnostic.json
 /.devtracker/

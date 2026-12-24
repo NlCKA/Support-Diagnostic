@@ -1,4 +1,4 @@
-function Import-SDLocalization {
+﻿function Import-SDLocalization {
     param(
         [Parameter(Mandatory)]
         [string]$Path
@@ -141,5 +141,3 @@ function Get-SDAvailableLanguages {
     }
     return $Languages
 }
-
-

@@ -1,56 +1,69 @@
 ﻿function Format-SDHtmlServicesRows {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomObject]$Localization = (Get-SDLocalization)
     )
 
-    $Services = $Diagnostic.Services.Services
+    $Services = @(
+        $Diagnostic.Services.Services |
+            Where-Object { $null -ne $_ }
+    )
 
     if (@($Services).Count -eq 0) {
+        $EmptyMessage = Get-SDLocalizedString -Key 'HtmlReport.Messages.NoServices' -Localization $Localization
+        $EmptyMessage = [System.Net.WebUtility]::HtmlEncode($EmptyMessage)
         $Rows = @"
 <tr>
     <td colspan="5" class="empty-state">
-        Aucune information sur les services disponible.
+        $EmptyMessage
     </td>
 </tr>
 "@
     } else {
         $Rows = foreach ($Service in $Services) {
-            $ServiceDisplayName = [System.Net.WebUtility]::HtmlEncode($Service.ServiceDisplayName)
-            $ServiceName = [System.Net.WebUtility]::HtmlEncode($Service.ServiceName)
+            $ServiceDisplayName = $Service.ServiceDisplayName
+            $ServiceName = $Service.ServiceName
+
             $ServiceStartMode = switch ($Service.ServiceStartMode) {
-                "Auto" { "Automatique" }
-                "Manual" { "Manuel" }
-                "Disabled" { "Désactivé" }
-                Default    { "Indéterminé" }
+                "Auto" { Get-SDLocalizedString -Key 'HtmlReport.Services.StartModes.Auto' -Localization $Localization }
+                "Manual" { Get-SDLocalizedString -Key 'HtmlReport.Services.StartModes.Manual' -Localization $Localization }
+                "Disabled" { Get-SDLocalizedString -Key 'HtmlReport.Services.StartModes.Disabled' -Localization $Localization }
+                Default    { Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization }
             }
-            if ($Service.ServiceProcessId -eq 0) {
+            if ($null -eq $Service.ServiceProcessId -or $Service.ServiceProcessId -eq 0) {
                 $ServiceProcessID = "—"
             } else {
-                $ServiceProcessID = [System.Net.WebUtility]::HtmlEncode($Service.ServiceProcessId)
+                $ServiceProcessID = $Service.ServiceProcessId
             }
             
-            $ServiceStatus = [System.Net.WebUtility]::HtmlEncode($Service.ServiceState)
+            $ServiceStatus = $Service.ServiceState
 
             switch ($ServiceStatus) {
                 "Running" {
                     $DotClass = "success"
-                    $ServiceStatusText = "En cours"
+                    $ServiceStatusText = Get-SDLocalizedString -Key 'HtmlReport.Services.States.Running' -Localization $Localization
                 }
                 "Stopped" {
                     $DotClass = "unknown"
-                    $ServiceStatusText = "Arrêté"
+                    $ServiceStatusText = Get-SDLocalizedString -Key 'HtmlReport.Services.States.Stopped' -Localization $Localization
                 }
                 "Paused" {
                     $DotClass = "info"
-                    $ServiceStatusText = "En pause"
+                    $ServiceStatusText = Get-SDLocalizedString -Key 'HtmlReport.Services.States.Paused' -Localization $Localization
                 }
                 Default {
                     $DotClass = "unknown"
-                    $ServiceStatusText = "Indéterminé"
+                    $ServiceStatusText = Get-SDLocalizedString -Key 'Common.Unknown' -Localization $Localization
                 }
 
             }
             $StatusClass = "status-$DotClass"
+
+            $ServiceDisplayName = [System.Net.WebUtility]::HtmlEncode($ServiceDisplayName)
+            $ServiceName = [System.Net.WebUtility]::HtmlEncode($ServiceName)
+            $ServiceStatusText = [System.Net.WebUtility]::HtmlEncode($ServiceStatusText)
+            $ServiceStartMode = [System.Net.WebUtility]::HtmlEncode($ServiceStartMode)
+            $ServiceProcessID = [System.Net.WebUtility]::HtmlEncode($ServiceProcessID)
 
             @"
 <tr>
@@ -69,6 +82,6 @@
 
         }
     }
-    $Rows
+    $Rows -join "`n"
 }
 

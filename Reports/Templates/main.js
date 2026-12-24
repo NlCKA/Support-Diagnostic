@@ -1,10 +1,16 @@
 const navItems = document.querySelectorAll(".nav-item");
-const tabPanels = document.querySelectorAll(".tab-panel")
+const tabPanels = document.querySelectorAll(".tab-panel");
 const themeButtons = document.querySelectorAll(".theme-button");
 const htmlElement = document.documentElement;
 const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
 const themeStorageKey = "sd-report-theme";
 const availableThemes = ["light", "dark", "auto"];
+
+const translations = {
+    panelNotFound: htmlElement.dataset.panelNotFound,
+    themeSaveFailed: htmlElement.dataset.themeSaveFailed,
+    themeLoadFailed: htmlElement.dataset.themeLoadFailed
+};
 
 let currentTheme = getSavedTheme();
 
@@ -12,11 +18,14 @@ applyTheme(currentTheme);
 updateThemeButtons(currentTheme);
 
 navItems.forEach(navItem => {
-    navItem.addEventListener('click', e => {
+    navItem.addEventListener("click", e => {
         const tabId = e.currentTarget.dataset.tab;
         const selectedPanel = document.getElementById(tabId);
+
         if (!selectedPanel) {
-            console.error(`Panneau introuvable : ${tabId}`);
+            console.error(
+                translations.panelNotFound.replace("{0}", () => tabId)
+            );
             return;
         }
 
@@ -44,7 +53,7 @@ themeButtons.forEach(button => {
 });
 
 systemTheme.addEventListener("change", () => {
-    if (button.dataset.theme === "auto") {
+    if (currentTheme === "auto") {
         applyTheme("auto");
     }
 });
@@ -69,7 +78,7 @@ function saveTheme(theme) {
     try {
         localStorage.setItem(themeStorageKey, theme);
     } catch (error) {
-        console.warn("Impossible de mémoriser le thème.", error);
+        console.warn(translations.themeSaveFailed, error);
     }
 }
 
@@ -81,7 +90,7 @@ function getSavedTheme() {
             return savedTheme;
         }
     } catch (error) {
-        console.warn("Impossible de récupérer le thème enregistré.", error);
+        console.warn(translations.themeLoadFailed, error);
     }
 
     return "auto";

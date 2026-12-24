@@ -262,6 +262,250 @@
         "SkippedCheck": {
             "Singular": "skipped check",
             "Plural": "skipped checks"
+        },
+        "Check": {
+            "Singular": "check",
+            "Plural": "checks"
+        },
+        "Result": {
+            "Singular": "result",
+            "Plural": "results"
+        },
+        "Warning": {
+            "Singular": "warning",
+            "Plural": "warnings"
+        },
+        "Error": {
+            "Singular": "error",
+            "Plural": "errors"
+        },
+        "SuccessfulCheck": {
+            "Singular": "successful check",
+            "Plural": "successful checks"
+        },
+        "UnknownCheck": {
+            "Singular": "unknown result",
+            "Plural": "unknown results"
+        },
+        "Information": {
+            "Singular": "information item",
+            "Plural": "information items"
+        },
+        "Core": {
+            "Singular": "core",
+            "Plural": "cores"
+        },
+        "Thread": {
+            "Singular": "thread",
+            "Plural": "threads"
+        }
+    },
+    "HtmlReport": {
+        "Common": {
+            "Status": "Status",
+            "Target": "Target",
+            "Description": "Description",
+            "Value": "Value",
+            "Model": "Model",
+            "Date": "Date",
+            "Name": "Name",
+            "AnalysisResults": "ANALYSIS RESULTS",
+            "Uptime": "Uptime",
+            "Processor": "Processor",
+            "UsedMemory": "Used memory",
+            "Gateway": "Gateway",
+            "DNSResolution": "DNS resolution"
+        },
+        "Header": {
+            "Title": "Support Diagnostic — Report",
+            "LocalReport": "Local report",
+            "ReportLabel": "COMPUTER DIAGNOSTIC"
+        },
+        "Theme": {
+            "GroupLabel": "Report theme",
+            "Light": "Light",
+            "Dark": "Dark",
+            "Auto": "Automatic",
+            "LightLabel": "Light theme",
+            "DarkLabel": "Dark theme",
+            "AutoLabel": "Automatic theme"
+        },
+        "Navigation": {
+            "Overview": "Overview",
+            "System": "System",
+            "Hardware": "Hardware",
+            "Network": "Network",
+            "Services": "Services",
+            "EventLogs": "Events"
+        },
+        "Overview": {
+            "SummaryTitle": "Diagnostic results",
+            "SummaryDistribution": "Diagnostic result distribution",
+            "AttentionTitle": "Attention points",
+            "TechnicalTitle": "Technical overview",
+            "HardwareTitle": "HARDWARE",
+            "ConnectivityTitle": "CONNECTIVITY",
+            "CoresThreads": "Cores / Threads",
+            "SystemStorage": "Storage C:",
+            "ActiveInterface": "Active interface",
+            "InternetAccess": "Internet access",
+            "InternetLatency": "Internet latency",
+            "PacketLoss": "Packet loss"
+        },
+        "System": {
+            "Title": "System information",
+            "Description": "Computer identification, Windows environment and startup information.",
+            "Sections": {
+                "Identification": "COMPUTER IDENTIFICATION",
+                "OperatingSystem": "OPERATING SYSTEM",
+                "Startup": "STARTUP AND AVAILABILITY"
+            },
+            "Labels": {
+                "ComputerName": "Computer name",
+                "Manufacturer": "Manufacturer",
+                "SerialNumber": "Serial number",
+                "BiosVersion": "BIOS version",
+                "OperatingSystem": "Operating system",
+                "Version": "Version",
+                "Build": "Build",
+                "Architecture": "Architecture",
+                "LastBootTime": "Last boot time"
+            }
+        },
+        "Hardware": {
+            "Title": "Hardware information",
+            "Description": "Hardware configuration, resource usage and storage status.",
+            "Sections": {
+                "Processor": "PROCESSOR",
+                "Memory": "MEMORY",
+                "Storage": "STORAGE VOLUMES"
+            },
+            "Labels": {
+                "CoreCount": "Core count",
+                "ThreadCount": "Thread count",
+                "TotalMemory": "Total memory",
+                "AvailableMemory": "Available memory",
+                "MemoryUsage": "Memory usage",
+                "Volume": "Volume",
+                "Capacity": "Capacity",
+                "Used": "Used",
+                "Available": "Available",
+                "Usage": "Usage"
+            }
+        },
+        "Network": {
+            "Title": "Network information",
+            "Description": "Network interface configuration and connectivity test results.",
+            "Sections": {
+                "Interfaces": "NETWORK INTERFACES",
+                "Connectivity": "CONNECTIVITY TESTS"
+            },
+            "Labels": {
+                "IPv4Address": "IPv4 address",
+                "InterfaceState": "Interface state",
+                "DefaultGateway": "Default gateway",
+                "DNSServers": "DNS servers",
+                "DHCP": "DHCP",
+                "DefaultRoute": "Default route",
+                "Test": "Test",
+                "Destination": "Destination",
+                "Latency": "Latency",
+                "Loss": "Loss"
+            },
+            "Tests": {
+                "Gateway": "Gateway ({0})",
+                "Internet": "Internet",
+                "DNS": "DNS"
+            }
+        },
+        "Services": {
+            "Title": "Windows services",
+            "Description": "Operational status and configuration of monitored Windows services.",
+            "Sections": {
+                "MonitoredServices": "MONITORED SERVICES"
+            },
+            "Labels": {
+                "Service": "Service",
+                "SystemName": "System name",
+                "State": "State",
+                "Startup": "Startup",
+                "PID": "PID"
+            },
+            "States": {
+                "Running": "Running",
+                "Stopped": "Stopped",
+                "Paused": "Paused"
+            },
+            "StartModes": {
+                "Auto": "Automatic",
+                "Manual": "Manual",
+                "Disabled": "Disabled"
+            }
+        },
+        "EventLogs": {
+            "Title": "Windows events",
+            "Description": "Critical events and errors recorded in Windows event logs.",
+            "Sections": {
+                "Collection": "COLLECTION INFORMATION",
+                "Events": "COLLECTED EVENTS"
+            },
+            "Labels": {
+                "CollectionStatus": "Collection status",
+                "Period": "Analyzed period",
+                "StartTime": "Period start time",
+                "EventCount": "Collected events",
+                "Level": "Level",
+                "Log": "Log",
+                "Source": "Source",
+                "ID": "ID",
+                "ShowMessage": "Show event message"
+            },
+            "Levels": {
+                "Critical": "Critical",
+                "Error": "Error"
+            },
+            "Collection": {
+                "Succeeded": "Successful",
+                "Failed": "Collection failed"
+            }
+        },
+        "Status": {
+            "Global": {
+                "Error": "Error detected",
+                "Warning": "Attention required",
+                "Unknown": "Incomplete diagnostic",
+                "OK": "No issues detected"
+            },
+            "Connectivity": {
+                "Reachable": "Reachable",
+                "Unreachable": "No ICMP response",
+                "PacketLoss": "Reachable with packet loss"
+            },
+            "DNS": {
+                "Succeeded": "Operational",
+                "Failed": "Resolution failed"
+            }
+        },
+        "Messages": {
+            "NoAnalysisResults": "No analysis results available.",
+            "NoAttentionPoints": "No issues requiring attention detected.",
+            "NoStorageVolumes": "No storage volumes available.",
+            "NoNetworkInterfaces": "No network interfaces available.",
+            "NoActiveInterface": "No active interface detected",
+            "NoConnectivityResults": "No connectivity results available.",
+            "NoServices": "No service information available.",
+            "NoEvents": "No events available."
+        },
+        "JavaScript": {
+            "PanelNotFound": "Panel not found: {0}",
+            "ThemeSaveFailed": "Unable to save the theme.",
+            "ThemeLoadFailed": "Unable to retrieve the saved theme."
+        },
+        "Export": {
+            "GenerationFailed": "Unable to generate the HTML report",
+            "SaveFailed": "Unable to save the HTML report",
+            "SaveSucceeded": "HTML report saved successfully",
+            "OpenFailed": "Unable to open the HTML report"
         }
     }
 }

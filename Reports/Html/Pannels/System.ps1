@@ -1,6 +1,7 @@
 function Get-SDHtmlSystemDetails  {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
 
     $System = $Diagnostic.System
@@ -13,7 +14,7 @@ function Get-SDHtmlSystemDetails  {
         '{{WINDOWS_VERSION}}' = $System.WindowsVersion
         '{{WINDOWS_BUILD}}' = $System.WindowsBuild
         '{{ARCHITECTURE}}' = $System.Architecture
-        '{{LAST_BOOT_TIME}}' = (Format-SDDateTime -Value $System.LastBootTime)
+        '{{LAST_BOOT_TIME}}' = (Format-SDDateTime -Value $System.LastBootTime -Localization $Localization)
     }
     $Replacements
 }
