@@ -1,19 +1,24 @@
 ﻿function Invoke-SDDiagnostic {
-    $StartedAt = Get-Date
-    $SystemInfo = Get-SDSystemInfo
-    $HardwareInfo = Get-SDHardwareInfo
-    $NetworkInfo = Get-SDNetworkInfo
-    $ServicesInfo = Get-SDServiceInfo
-    $EventLogInfo = Get-SDEventLogInfo
-    $GatewayConnectivity = @(Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo)
+    param(
+        [pscustomobject]$Localization = (Get-SDLocalization)
+    )
+
+    $SystemInfo = Get-SDSystemInfo -Localization $Localization
+    $HardwareInfo = Get-SDHardwareInfo -Localization $Localization
+    $NetworkInfo = Get-SDNetworkInfo -Localization $Localization
+    $ServicesInfo = Get-SDServiceInfo -Localization $Localization
+    $EventLogInfo = Get-SDEventLogInfo -Localization $Localization
+
     $InternetConnectivity = Get-SDInternetConnectivity -Destination "1.1.1.1"
     $DNSConnectivity = Get-SDDNSConnectivity
+    $GatewayConnectivity = @(Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo)
     $ConnectivityAnalysis = @(Invoke-SDConnectivityAnalysis -GatewayConnectivity $GatewayConnectivity -InternetConnectivity $InternetConnectivity -DNSConnectivity $DNSConnectivity)
     $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
     $MemoryAnalysis = @(Invoke-SDMemoryAnalysis -Hardware $HardwareInfo)
     $ServicesAnalysis = @(Invoke-SDServiceAnalysis -Services $ServicesInfo)
     $EventsAnalysis = @(Invoke-SDEventLogAnalysis -EventLogInfo $EventLogInfo)
+
     $Analysis = [PSCustomObject]@{
         Storage = $StorageAnalysis
         Memory = $MemoryAnalysis

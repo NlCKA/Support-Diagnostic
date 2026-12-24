@@ -528,5 +528,19 @@
         "OpenReportRequiresHtml": "The -OpenReport parameter requires the Html export format.",
         "OutputPathNotDirectory": "The output path is not a directory.",
         "OutputDirectoryCreationFailed": "Unable to create the output directory: {0}"
+    },
+    "Collectors": {
+        "OperatingSystemFailed": "Unable to retrieve operating system information: {0}",
+        "ComputerSystemFailed": "Unable to retrieve computer system information: {0}",
+        "BiosFailed": "Unable to retrieve BIOS information: {0}",
+        "ProcessorFailed": "Unable to retrieve processor information: {0}",
+        "VolumesFailed": "Unable to retrieve storage volume information: {0}",
+        "NetworkAdaptersFailed": "Unable to retrieve network adapter information: {0}",
+        "DefaultRoutesFailed": "Unable to retrieve default route information: {0}",
+        "DNSFailed": "Unable to retrieve DNS information: {0}",
+        "NetworkInterfaceFailed": "Unable to retrieve network interface information: {0}",
+        "DHCPFailed": "Unable to retrieve DHCP information: {0}",
+        "ServicesFailed": "Unable to retrieve service information: {0}",
+        "EventLogsFailed": "Unable to retrieve Windows event logs: {0}"
     }
 }

@@ -529,5 +529,19 @@
         "OpenReportRequiresHtml": "Le paramètre -OpenReport nécessite le format d'export Html.",
         "OutputPathNotDirectory": "Le chemin de destination ne correspond pas à un répertoire.",
         "OutputDirectoryCreationFailed": "Impossible de créer le répertoire de destination : {0}"
+    },
+    "Collectors": {
+        "OperatingSystemFailed": "Impossible de récupérer les informations du système d'exploitation : {0}",
+        "ComputerSystemFailed": "Impossible de récupérer les informations système du poste : {0}",
+        "BiosFailed": "Impossible de récupérer les informations BIOS : {0}",
+        "ProcessorFailed": "Impossible de récupérer les informations du processeur : {0}",
+        "VolumesFailed": "Impossible de récupérer les informations des volumes : {0}",
+        "NetworkAdaptersFailed": "Impossible de récupérer les informations des adaptateurs réseau : {0}",
+        "DefaultRoutesFailed": "Impossible de récupérer les informations des routes par défaut : {0}",
+        "DNSFailed": "Impossible de récupérer les informations DNS : {0}",
+        "NetworkInterfaceFailed": "Impossible de récupérer les informations de l'interface réseau : {0}",
+        "DHCPFailed": "Impossible de récupérer les informations DHCP : {0}",
+        "ServicesFailed": "Impossible de récupérer les informations des services : {0}",
+        "EventLogsFailed": "Impossible de récupérer les journaux d'événements Windows : {0}"
     }
 }

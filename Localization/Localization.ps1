@@ -184,3 +184,18 @@ function Resolve-SDLanguage {
 
     return 'en-US'
 }
+
+function Write-SDLocalizedWarning {
+    param (
+        [parameter(Mandatory=$true)]
+        [string]$Key,
+        
+        [parameter(Mandatory=$true)]
+        [pscustomobject]$Localization,
+
+        [object[]]$Arguments
+    )
+    $Message = Get-SDLocalizedString -Key $Key -Localization $Localization -Arguments $Arguments
+    
+    Write-Warning $Message
+}

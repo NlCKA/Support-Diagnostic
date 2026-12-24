@@ -1,11 +1,17 @@
 function Get-SDServiceInfo {
+    param (
+        [PSCustomObject]$Localization = (Get-SDLocalization)
+    )
     $Services = $null
     try {
         $Services = Get-CimInstance -ClassName Win32_Service -ErrorAction Stop
         $CollectionSucceed = $true
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations des services : $($_.Exception.Message)"    
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.ServicesFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
         $CollectionSucceed = $false
     }
     $MonitoredServices = @(
