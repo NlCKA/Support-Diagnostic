@@ -7,7 +7,7 @@
         $File = Get-Content -LiteralPath $Path -Encoding UTF8 -ErrorAction Stop
     }
     catch {
-        throw "Impossible de lire le fichier de configuration '$Path' : $($_.Exception.Message)"
+        throw "Unable to read configuration file '$Path': $($_.Exception.Message)"
     }
 
     $Configuration = @{}
@@ -22,28 +22,28 @@
         } elseif ($Line -match '^\[([^\[\]]*)\]$') {                            # Regex that check for string like : [exemple]
             $CurrentSection = $Matches[1].Trim()
             if ([string]::IsNullOrWhiteSpace($CurrentSection)){
-                throw "Ligne ${LineNumber} : le nom de la section ne peut pas être vide."
+                throw "Line ${LineNumber}: the section name cannot be empty."
             }
             if ($Configuration.ContainsKey($CurrentSection)) {
-                throw "Ligne ${LineNumber} : la section '$CurrentSection' est déjà déclarée."
+                throw "Line ${LineNumber}: section '$CurrentSection' is already defined."
             } 
             $Configuration[$CurrentSection] = @{}
         } elseif ($Line -match '^([^=]*)=(.*)$') {                              # Regex that check for string like : Key = Value
             $Key = $Matches[1].Trim()
             $Value = $Matches[2].Trim()
             if ([string]::IsNullOrWhiteSpace($CurrentSection)) {
-                throw "Ligne ${LineNumber} : un paramètre doit être déclaré dans une section."
+                throw "Line ${LineNumber}: a parameter must be defined within a section."
             }
             if ([string]::IsNullOrWhiteSpace($Key)) {
-                throw "Ligne ${LineNumber} : le nom de la clé ne peut pas être vide."
+                throw "Line ${LineNumber}: the key name cannot be empty."
             }
             if ($Configuration[$CurrentSection].ContainsKey($Key)) {
-                throw "Ligne ${LineNumber} : la clé '$Key' est déjà déclarée dans la section '$CurrentSection'."
+                throw "Line ${LineNumber}: key '$Key' is already defined in section '$CurrentSection'."
             }
 
             $Configuration[$CurrentSection][$Key] = $Value
         } else {
-            throw "Ligne ${LineNumber} : syntaxe de configuration invalide."
+            throw "Line ${LineNumber}: invalid configuration syntax."
         }
     }
     $Configuration

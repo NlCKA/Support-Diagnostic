@@ -12,47 +12,54 @@
     
     foreach ($Section in $Configuration.Keys) {
         if (-not $Schema.ContainsKey($Section)) {
-            throw "Section de configuration inconnue : '$Section'."
+            throw "Unknown configuration section: '$Section'."
         }
         foreach ($Key in $Configuration[$Section].Keys) {
             if (-not $Schema[$Section].ContainsKey($Key)) {
-                throw "Paramètre de configuration inconnu : '$Section.$Key'."
+                throw "Unknown configuration parameter: '$Section.$Key'."
             }
         }
     }
 
     foreach ($Section in $Schema.Keys) {
         if (-not $Configuration.ContainsKey($Section)) {
-            throw "Section de configuration manquante : '$Section'."
+            throw "Missing configuration section: '$Section'."
         }
         $ValidatedConfiguration[$Section] = @{}
 
         foreach ($Key in $Schema[$Section].Keys) {
             if (-not $Configuration[$Section].ContainsKey($Key)) {
-                throw "Paramètre de configuration manquant : '$Section.$Key'."
+                throw "Missing configuration parameter: '$Section.$Key'."
             }
             $Definition = $Schema[$Section][$Key]
             $Value = $Configuration[$Section][$Key]
 
-            $ConvertedValue = ConvertTo-SDConfigurationValue -Value $Value -Type $Definition.Type -ParameterName "$Section.$Key"
+            $ConvertedValue = ConvertTo-SDConfigurationValue `
+                -Value $Value `
+                -Type $Definition.Type `
+                -ParameterName "$Section.$Key" `
+                -AllowEmpty ([bool]$Definition.AllowEmpty)
 
-            if ($Definition.ContainsKey("Min")) {
-                if ($ConvertedValue -lt $Definition.Min) {
-                    throw "Le paramètre '$Section.$Key' doit être supérieur ou égal à $($Definition.Min)."
+            foreach ($Item in @($ConvertedValue)) {
+                if ($Definition.ContainsKey("Min")) {
+                    if ($Item -lt $Definition.Min) {
+                        throw "The parameter '$Section.$Key' must be greater than or equal to $($Definition.Min)."
+                    }
+                }
+    
+                if ($Definition.ContainsKey("Max")) {
+                    if ($Item -gt $Definition.Max) {
+                        throw "The parameter '$Section.$Key' must be less than or equal to $($Definition.Max)."
+                    }
+                }
+    
+                if ($Definition.ContainsKey("AllowedValues")) {
+                    if ($Item -notin $Definition.AllowedValues){
+                        throw "The parameter '$Section.$Key' must be one of the following values: $($Definition.AllowedValues -join ', ')."
+                    }
                 }
             }
 
-            if ($Definition.ContainsKey("Max")) {
-                if ($ConvertedValue -gt $Definition.Max) {
-                    throw "Le paramètre '$Section.$Key' doit être inférieur ou égal à $($Definition.Max)."
-                }
-            }
-
-            if ($Definition.ContainsKey("AllowedValues")) {
-                if ($ConvertedValue -notin $Definition.AllowedValues){
-                    throw "Le paramètre '$Section.$Key' doit prendre l'une des valeurs suivantes : $($Definition.AllowedValues -join ', ')."
-                }
-            }
 
             $ValidatedConfiguration[$Section][$Key] = $ConvertedValue
         }
@@ -71,21 +78,23 @@ function ConvertTo-SDConfigurationValue {
         [string]$Type,
 
         [Parameter(Mandatory)]
-        [string]$ParameterName
+        [string]$ParameterName,
+
+        [bool]$AllowEmpty = $false
     )
 
     
     switch ($Type) {
         'String' {
             if ([string]::IsNullOrWhiteSpace($Value)) {
-                throw "Le paramètre '$ParameterName' ne peut pas être vide."
+                throw "The parameter '$ParameterName' cannot be empty."
             }
             $ConvertedValue = $Value
         }
         'Integer' {
             $ConvertedValue = 0
             if (-not [int]::TryParse($Value, [ref] $ConvertedValue)) {
-                throw "Le paramètre '$ParameterName' doit être un nombre entier valide."
+                throw "The parameter '$ParameterName' must be a valid integer."
             } 
         }
         'Double' {
@@ -98,26 +107,52 @@ function ConvertTo-SDConfigurationValue {
             ) -or 
             [double]::IsNaN($ConvertedValue) -or
             [double]::IsInfinity($ConvertedValue)) {
-                throw "Le paramètre '$ParameterName' doit être un nombre décimal valide."
+                throw "The parameter '$ParameterName' must be a valid decimal number."
             }
         }
         'Boolean' {
             $ConvertedValue = $false
 
             if (-not [bool]::TryParse($Value, [ref]$ConvertedValue)) {
-                throw "Le paramètre '$ParameterName' doit être un booléen valide (true ou false)."
+                throw "The parameter '$ParameterName' must be a valid boolean (true or false)."
             }
         }
         'StringArray' {
+            if ($AllowEmpty -and [string]::IsNullOrWhiteSpace($Value)) {
+                return ,([string[]]@())
+            }
+
             [string[]]$ConvertedValue = $Value -split "," | ForEach-Object {
                 $_.Trim()
             }
+
             if ($ConvertedValue -contains "") {
-                throw "Le paramètre '$ParameterName' doit contenir une liste de valeurs non vides séparées par des virgules."
+                throw "The parameter '$ParameterName' must contain a comma-separated list of non-empty values."
             }
+
             return ,$ConvertedValue
         }
-        Default { throw "Type de configuration non pris en charge : '$Type'." }
+        'IntegerArray' {
+            if ($AllowEmpty -and [string]::IsNullOrWhiteSpace($Value)) {
+                return ,([int[]]@())
+            }
+
+            [string[]]$Elements = $Value -split ","
+            [int[]]$ConvertedValue = @()
+
+            foreach ($Element in $Elements) {
+                $ParsedValue = 0
+
+                if (-not [int]::TryParse($Element.Trim(), [ref]$ParsedValue)) {
+                    throw "The parameter '$ParameterName' must contain a comma-separated list of valid integers."
+                }
+
+                $ConvertedValue += $ParsedValue
+            }
+
+            return ,$ConvertedValue
+        }
+        Default { throw "Unsupported configuration type: '$Type'." }
     }
     return $ConvertedValue
 }
@@ -127,11 +162,27 @@ function Assert-SDConfigurationConsistency {
         [Parameter(Mandatory)]
         [hashtable]$Configuration
     )
-    $WarningThreshold = $Configuration.Memory.WarningThreshold
-    $ErrorThreshold = $Configuration.Memory.ErrorThreshold
+    $MemoryWarningThreshold = $Configuration.Memory.WarningThreshold
+    $MemoryErrorThreshold = $Configuration.Memory.ErrorThreshold
+    
+    $StorageWarningThreshold = $Configuration.Storage.WarningThreshold
+    $StorageErrorThreshold = $Configuration.Storage.ErrorThreshold
+    
+    $LatencyWarningThreshold = $Configuration.Network.LatencyWarningThreshold
+    $LatencyErrorThreshold = $Configuration.Network.LatencyErrorThreshold
 
-    if ($WarningThreshold -ge $ErrorThreshold) {
-        throw "Le paramètre 'Memory.WarningThreshold' doit être strictement inférieur à 'Memory.ErrorThreshold'."
+    
+
+    if ($MemoryWarningThreshold -ge $MemoryErrorThreshold) {
+        throw "The parameter 'Memory.WarningThreshold' must be strictly less than 'Memory.ErrorThreshold'."
+    }
+
+    if ($StorageErrorThreshold -ge $StorageWarningThreshold) {
+        throw "The parameter 'Storage.WarningThreshold' must be strictly greater than 'Storage.ErrorThreshold'."
+    }
+
+    if ($LatencyWarningThreshold -ge $LatencyErrorThreshold) {
+        throw "The parameter 'Network.LatencyWarningThreshold' must be strictly less than 'Network.LatencyErrorThreshold'."
     }
 
 }

@@ -36,9 +36,9 @@ function Get-SDConfiguration {
         $Overrides = Import-SDIniFile -Path $ConfigPath
 
     } elseif (Test-Path -LiteralPath $ConfigPath -PathType Container) {
-        Throw "Le chemin de configuration '$ConfigPath' désigne un dossier et non un fichier."
+        throw "The configuration path '$ConfigPath' points to a directory instead of a file."
     } elseif ($PSBoundParameters.ContainsKey("ConfigPath")) {    
-        throw "Le fichier de configuration '$ConfigPath' est introuvable."
+        throw "Configuration file '$ConfigPath' was not found."
     }
 
     $MergedConfig = Merge-SDConfiguration -Defaults $Defaults -Overrides $Overrides
