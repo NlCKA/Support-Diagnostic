@@ -1,15 +1,20 @@
 function Get-SDEventLogInfo {
     param (
-        [validaterange(1,168)][int]$Hours = 24
+        [validaterange(1,168)][int]$Hours = 24,
+        [PSCustomObject]$Localization = (Get-SDLocalization),
+        [string[]]$LogNames = @("System", "Application"),
+        [int[]]$Levels = @(1, 2)
     )
+    $ErrorMessage = $null
     $Events = $null
     $QualifiedError = $null
     $StartTime = (Get-Date) - (New-TimeSpan -Hours $Hours)
     try {
-        $Events = Get-WinEvent -FilterHashtable @{ LogName=@('System', 'Application'); Level=1, 2; StartTime=$StartTime } -ErrorAction Stop
+        $Events = Get-WinEvent -FilterHashtable @{ LogName=$LogNames; Level=$Levels; StartTime=$StartTime } -ErrorAction Stop
     }
     catch {
         $QualifiedError = $_.FullyQualifiedErrorId
+        $ErrorMessage = $_.Exception.Message
     }
     if ($null -eq $QualifiedError) {
         $CollectionSucceeded = $true
@@ -17,7 +22,10 @@ function Get-SDEventLogInfo {
         $CollectionSucceeded = $true
     } else {
         $CollectionSucceeded = $false
-        Write-Warning "Impossible de récupérer les journaux d'événements Windows"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.EventLogsFailed' `
+            -Localization $Localization `
+            -Arguments @($ErrorMessage)
     }
     
     $CollectedEvents = @(foreach ($Log in $Events) {
@@ -36,6 +44,8 @@ function Get-SDEventLogInfo {
         Hours = $Hours
         StartTime = $StartTime
         Events = $CollectedEvents 
+        LogNames = $LogNames
+        Levels = $Levels
     }
     $Return
 }

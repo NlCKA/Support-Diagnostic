@@ -3,6 +3,8 @@
 . "$PSScriptRoot\..\Output\Formatting.ps1"
 . "$PSScriptRoot\..\Output\Grouping.ps1"
 . "$PSScriptRoot\TestHelpers.ps1"
+. "$PSScriptRoot\..\Localization\Localization.ps1"
+. "$PSScriptRoot\..\Output\Formatting.ps1"
 
 function New-SDMockNetworkResults {
     param (

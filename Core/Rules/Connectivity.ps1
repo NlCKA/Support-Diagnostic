@@ -7,30 +7,34 @@
 
     $Status = "Unknown"
     $Message = "Impossible d'effectuer le test ICMP"
+    $MessageKey = "Rules.Connectivity.ICMP.TestFailed"
 
     if ($Result.CollectionSucceeded -eq $true) {
         if ($Result.Reachable -eq $false) {
             $Status = "Warning"
             $Message = "La destination ne répond pas aux requêtes ICMP"
+            $MessageKey = "Rules.Connectivity.ICMP.Unreachable"
         }
         elseif ($Result.PacketLossPercentage -gt 0) {
             $Status = "Warning"
             $Message = "Une perte de paquets a été détectée"
+            $MessageKey = "Rules.Connectivity.ICMP.PacketLoss"
         }
         elseif ($Result.Reachable -eq $true) {
             $Status = "OK"
             $Message = "La destination répond correctement"
+            $MessageKey = "Rules.Connectivity.ICMP.Reachable"
         }
     }
 
-    [PSCustomObject]@{
-        ID      = $ID
-        Status  = $Status
-        Target  = $Target
-        Message = $Message
-        Value   = $Result.PacketLossPercentage
-        Unit    = "%"
-    }
+    return New-SDAnalysisResult `
+        -ID $ID `
+        -Status $Status `
+        -Target $Target `
+        -Message $Message `
+        -MessageKey $MessageKey `
+        -Value $Result.PacketLossPercentage `
+        -Unit "%"
 }
 
 
@@ -42,27 +46,30 @@ function Test-SDDNSConnectivityRule {
     if ($Result.ResolutionSucceeded -eq $true) {
         $Status = "OK"
         $Message = "La résolution DNS fonctionne correctement"
+        $MessageKey = "Rules.Connectivity.DNS.Resolved"
         $Value = $Result.ResolutionTime
     }
     elseif ($Result.ResolutionSucceeded -eq $false) {
         $Status = "Warning"
         $Message = "Impossible de résoudre le nom de domaine"
+        $MessageKey = "Rules.Connectivity.DNS.ResolutionFailed"
         $Value = $null
     }
     else {
         $Status = "Unknown"
         $Message = "Impossible de déterminer le résultat du test DNS"
+        $MessageKey = "Rules.Connectivity.DNS.UnknownResult"
         $Value = $null
     }
 
-    [PSCustomObject]@{
-        ID      = "CONNECTIVITY_DNS"
-        Status  = $Status
-        Target  = "DNS"
-        Message = $Message
-        Value   = $Value
-        Unit    = "ms"
-    }
+    return New-SDAnalysisResult `
+        -ID "CONNECTIVITY_DNS" `
+        -Status $Status `
+        -Target "DNS" `
+        -Message $Message `
+        -MessageKey $MessageKey `
+        -Value $Value `
+        -Unit "ms"
 }
 
 
@@ -70,18 +77,24 @@ function Invoke-SDConnectivityAnalysis {
     param (
         [array]$GatewayConnectivity,
         [PSCustomObject]$InternetConnectivity,
-        [PSCustomObject]$DNSConnectivity
+        [PSCustomObject]$DNSConnectivity,
+
+        [Parameter(Mandatory)]
+        [double]$LatencyWarningThreshold,
+
+        [Parameter(Mandatory)]
+        [double]$LatencyErrorThreshold
     )
 
     if ($GatewayConnectivity.Count -eq 0) {
-        [PSCustomObject]@{
-            ID      = "CONNECTIVITY_GATEWAY"
-            Status  = "Unknown"
-            Target  = "Passerelle"
-            Message = "Aucune passerelle éligible au test"
-            Value   = $null
-            Unit    = $null
-        }
+         New-SDAnalysisResult `
+            -ID "CONNECTIVITY_GATEWAY" `
+            -Status "Unknown" `
+            -Target "Passerelle" `
+            -TargetKey "Rules.Connectivity.Gateway.Target" `
+            -Message "Aucune passerelle éligible au test" `
+            -MessageKey "Rules.Connectivity.Gateway.NotAvailable" `
+            -Value $null
     }
     else {
         foreach ($Gateway in $GatewayConnectivity) {
@@ -89,10 +102,13 @@ function Invoke-SDConnectivityAnalysis {
                 -Result $Gateway `
                 -ID "CONNECTIVITY_GATEWAY" `
                 -Target $Gateway.InterfaceName
+
             Test-SDICMPLatencyRule `
                 -Result $Gateway `
                 -ID "CONNECTIVITY_GATEWAY_LATENCY" `
-                -Target $Gateway.InterfaceName
+                -Target $Gateway.InterfaceName `
+                -WarningThreshold $LatencyWarningThreshold `
+                -ErrorThreshold $LatencyErrorThreshold
         }
     }
 
@@ -103,7 +119,9 @@ function Invoke-SDConnectivityAnalysis {
     Test-SDICMPLatencyRule `
         -Result $InternetConnectivity `
         -ID "CONNECTIVITY_INTERNET_LATENCY" `
-        -Target "Internet"
+        -Target "Internet" `
+        -WarningThreshold $LatencyWarningThreshold `
+        -ErrorThreshold $LatencyErrorThreshold
 
     Test-SDDNSConnectivityRule -Result $DNSConnectivity
 }
@@ -113,7 +131,11 @@ function Test-SDICMPLatencyRule {
         [PSCustomObject]$Result,
         [string]$ID,
         [string]$Target,
+
+        [Parameter(Mandatory)]
         [double]$WarningThreshold = 150,
+
+        [Parameter(Mandatory)]
         [double]$ErrorThreshold = 500
     )
     if (
@@ -124,18 +146,21 @@ function Test-SDICMPLatencyRule {
     [double]::IsInfinity($WarningThreshold) -or
     [double]::IsInfinity($ErrorThreshold)
     ) {
-        throw "Configuration des seuils de latence ICMP invalide."
+        throw "Invalid ICMP latency threshold configuration."
     }
     
     $Status = "Unknown"
     $Message = "Impossible de mesurer le temps de réponse ICMP"
+    $MessageKey = "Rules.Connectivity.Latency.Unknown"
 
     if ($null -eq $Result -or $Result.CollectionSucceeded -ne $true) {
         $Status = "Unknown"
         $Message = "Impossible de mesurer le temps de réponse ICMP"
+        $MessageKey = "Rules.Connectivity.Latency.Unknown"
     } elseif ($Result.Reachable -eq $false) {
         $Status = "Skipped"
         $Message = "Contrôle ignoré : la destination ne répond pas"
+        $MessageKey = "Rules.Connectivity.Latency.Skipped"
     } elseif (
                 $Result.Reachable -ne $true -or
                 $null -eq $Result.AverageResponseTime -or
@@ -148,24 +173,28 @@ function Test-SDICMPLatencyRule {
             ) {
         $Status = "Unknown"
         $Message = "Impossible de mesurer le temps de réponse ICMP"
+        $MessageKey = "Rules.Connectivity.Latency.Unknown"
     } elseif ($Result.AverageResponseTime -lt $WarningThreshold){
         $Status = "OK"
         $Message = "Temps de réponse ICMP normal"
+        $MessageKey = "Rules.Connectivity.Latency.Normal"
     } elseif ($Result.AverageResponseTime -lt $ErrorThreshold) {
         $Status = "Warning"
         $Message = "Temps de réponse ICMP élevé"
+        $MessageKey = "Rules.Connectivity.Latency.High"
     } elseif ($Result.AverageResponseTime -ge $ErrorThreshold) {
         $Status = "Error"
         $Message = "Temps de réponse ICMP critique"
+        $MessageKey = "Rules.Connectivity.Latency.Critical"
     } 
-    [PSCustomObject]@{
-        ID = $ID
-        Status = $Status
-        Target = $Target
-        Message = $Message
-        Value = $Result.AverageResponseTime
-        Unit = "ms"
-        WarningThreshold = $WarningThreshold
-        ErrorThreshold = $ErrorThreshold
-    }
+    return New-SDAnalysisResult `
+        -ID $ID `
+        -Status $Status `
+        -Target $Target `
+        -Message $Message `
+        -MessageKey $MessageKey `
+        -Value $Result.AverageResponseTime `
+        -Unit "ms" `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold
 }

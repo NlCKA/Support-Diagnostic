@@ -4,6 +4,46 @@ Notable changes to Support Diagnostic are documented in this file.
 
 The format follows the categories of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project is currently in alpha development; interfaces and report formats may change between releases.
 
+## [0.7.0-alpha]
+
+### Added
+
+- French and English localization for the console, HTML and plain-text reports, CLI messages, and collector warnings.
+- Automatic language selection based on the Windows UI culture, with a fallback to English when no supported language matches.
+- Optional CLI language selection through `-Language`.
+- INI-style configuration files with built-in defaults and optional user overrides.
+- Typed configuration validation for strings, integers, decimal numbers, booleans, and comma-separated lists, including allowed values, numeric limits, and threshold consistency checks.
+- A documented user configuration template covering 21 settings across seven sections.
+- Configuration-driven memory and storage thresholds.
+- Configurable Internet test destination, DNS test domain, ICMP packet count, timeout, and latency thresholds.
+- Configurable Windows event log names, severity levels, collection period, and recurring event threshold.
+- Configurable monitored Windows service list.
+- Configuration-driven console view mode, export formats, report destination, automatic HTML opening, and initial HTML theme.
+- Explicit CLI parameter precedence over the corresponding file settings.
+- Configuration parser, validation, and integration tests using simulated data and temporary configuration files.
+- Expanded localization coverage, rule tests, and HTML theme configuration tests.
+
+### Changed
+
+- Centralized localization and propagated the language context from the CLI through diagnostic collection, presentation, and report exports.
+- Standardized localized export and import errors, while preserving underlying exception details where available.
+- Strengthened JSON report import validation and restoration of serialized duration and uptime values.
+- Replaced hard-coded diagnostic and reporting settings with validated configuration values where applicable.
+- HTML reports now initialize their theme from the report configuration; interactive theme switching remains available without browser-local preference persistence.
+- Improved the test runner with consolidated failure details, assertion counts, exception locations, stack traces, and an overall suite summary.
+
+### Fixed
+
+- Localized warnings when system, hardware, network, service, or event log collection fails.
+- Event log collection error reporting, including handling of queries with no matching events.
+- Language propagation across CLI execution and report export.
+- JSON and HTML export failure handling and literal report destination paths.
+- Tests and mock signatures updated to match configuration-driven diagnostic execution and report generation.
+
+### Removed
+
+- Browser-local HTML theme preference persistence, allowing the initial configured theme to take precedence when a report is opened.
+
 ## [0.6.0-alpha]
 
 ### Added

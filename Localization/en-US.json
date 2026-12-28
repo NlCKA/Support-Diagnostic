@@ -1,0 +1,546 @@
+{
+    "Common": {
+        "Yes": "Yes",
+        "No": "No",
+        "Unknown": "Unknown"
+    },
+    "Status": {
+        "OK": "OK",
+        "Warning": "Warning",
+        "Error": "Error",
+        "Unknown": "Unknown",
+        "Skipped": "Skipped",
+        "Info": "Information"
+    },
+    "Network": {
+        "InterfaceStatus": {
+            "Up": "Active",
+            "Disconnected": "Disconnected",
+            "Disabled": "Disabled",
+            "Down": "Inactive",
+            "NotPresent": "Not present",
+            "LowerLayerDown": "Lower layer down"
+        },
+        "DHCPStatus": {
+            "Enabled": "Enabled",
+            "Disabled": "Disabled"
+        }
+    },
+    "Rules": {
+        "Hardware": {
+            "Memory": {
+                "NormalUsage": "Normal memory usage",
+                "HighUsage": "High memory usage",
+                "CriticalUsage": "Critical memory usage",
+                "UnknownUsage": "Unable to determine memory usage",
+                "UnknownStatus": "Unable to determine memory status"
+            },
+            "Storage": {
+                "SufficientSpace": "Sufficient free disk space",
+                "LowSpace": "Low free disk space",
+                "CriticalSpace": "Critically low free disk space",
+                "UnknownStatus": "Unable to determine disk status"
+            }
+        },
+        "Network": {
+            "Common": {
+                "InactiveInterface": "Check skipped: inactive interface",
+                "UnknownInterfaceStatus": "Unable to determine network interface status"
+            },
+            "APIPA": {
+                "InvalidAddress": "Invalid or missing IP address",
+                "Detected": "APIPA address detected",
+                "NotDetected": "Non-APIPA IPv4 address",
+                "NotIPv4": "Provided address is not an IPv4 address"
+            },
+            "Gateway": {
+                "UnknownInterfaceStatus": "Unknown interface status",
+                "Configured": "Default gateway configured",
+                "UnknownRequirement": "Unable to determine whether a gateway is required",
+                "Missing": "Expected default gateway is missing",
+                "NotRequired": "No gateway required on this interface"
+            },
+            "DefaultRoute": {
+                "UnknownStatus": "Unknown gateway and interface status",
+                "UnknownPresence": "Unable to determine whether a default route exists",
+                "Configured": "Gateway configured and default route present",
+                "Missing": "Gateway configured, but no default route detected",
+                "WithoutGateway": "Default route present without a conventional gateway",
+                "NotConfigured": "No default route or gateway configured"
+            }
+        },
+        "Services": {
+            "UnknownState": "Unknown or unsupported service state",
+            "NotFound": "Service not found on the system",
+            "StartPending": "Service is starting",
+            "StopPending": "Service is stopping",
+            "AutoRunning": "Automatic service is running",
+            "AutoStopped": "Service configured for automatic startup is stopped",
+            "ManualRunning": "Manual service is running",
+            "ManualStopped": "Normal stopped state for a manual service",
+            "Disabled": "Service is disabled"
+        },
+        "EventLogs": {
+            "UnexpectedShutdown": {
+                "Target": "System shutdowns",
+                "Detected": "Events associated with unexpected shutdowns detected",
+                "NotDetected": "No events associated with unexpected shutdowns detected"
+            },
+            "HardwareError": {
+                "Target": "Hardware",
+                "Detected": "Events associated with hardware errors detected",
+                "NotDetected": "No events associated with hardware errors detected"
+            },
+            "StorageError": {
+                "Target": "Storage",
+                "Detected": "Events associated with storage errors detected",
+                "NotDetected": "No events associated with storage errors detected"
+            },
+            "ApplicationCrash": {
+                "Target": "Applications",
+                "Detected": "Events associated with application crashes or hangs detected",
+                "NotDetected": "No events associated with application incidents detected"
+            },
+            "RecurringError": {
+                "Target": "Recurring errors",
+                "Detected": "Recurring errors detected",
+                "NotDetected": "No recurring errors detected"
+            }
+        },
+        "Connectivity": {
+            "ICMP": {
+                "TestFailed": "Unable to perform the ICMP test",
+                "Unreachable": "The destination does not respond to ICMP requests",
+                "PacketLoss": "Packet loss detected",
+                "Reachable": "The destination responds correctly"
+            },
+            "DNS": {
+                "Resolved": "DNS resolution is working correctly",
+                "ResolutionFailed": "Unable to resolve the domain name",
+                "UnknownResult": "Unable to determine the DNS test result"
+            },
+            "Latency": {
+                "Unknown": "Unable to measure ICMP response time",
+                "Skipped": "Check skipped: the destination does not respond",
+                "Normal": "Normal ICMP response time",
+                "High": "High ICMP response time",
+                "Critical": "Critical ICMP response time"
+            },
+            "Gateway": {
+                "Target": "Gateway",
+                "NotAvailable": "No gateway eligible for testing"
+            }
+        },
+        "Collection": {
+            "Storage": {
+                "Target": "Storage",
+                "Failed": "Unable to retrieve volume information"
+            },
+            "Network": {
+                "Target": "Network interfaces",
+                "Failed": "Unable to retrieve network interface information"
+            },
+            "Services": {
+                "Target": "Windows services",
+                "Failed": "Unable to retrieve Windows service information"
+            },
+            "EventLogs": {
+                "Target": "Event logs",
+                "Failed": "Unable to retrieve Windows event logs"
+            }
+        }
+    },
+    "Console": {
+        "Sections": {
+            "Summary": "SUMMARY",
+            "System": "SYSTEM",
+            "Hardware": "HARDWARE",
+            "Services": "WINDOWS SERVICES",
+            "Network": "NETWORK",
+            "EventLogs": "EVENT LOGS"
+        },
+        "Analysis": {
+            "Memory": "MEMORY ANALYSIS",
+            "Storage": "STORAGE",
+            "Services": "SERVICE ANALYSIS",
+            "Network": "NETWORK ANALYSIS",
+            "Connectivity": "NETWORK CONNECTIVITY",
+            "EventLogs": "EVENT ANALYSIS",
+            "NoAttentionRequired": "No results requiring attention",
+            "NoChecksAvailable": "No checks available"
+        },
+        "Labels": {
+            "Total": "Total",
+            "ComputerName": "Computer",
+            "Windows": "Windows",
+            "Manufacturer": "Manufacturer",
+            "UpTime": "Uptime"
+        }
+    },
+    "TextReport": {
+        "Sections": {
+            "Report": "DIAGNOSTIC REPORT",
+            "Summary": "Summary",
+            "Attention": "ATTENTION POINTS",
+            "Technical": "TECHNICAL INFORMATION",
+            "System": "System",
+            "Hardware": "Hardware",
+            "Storage": "Storage",
+            "Network": "Network"
+        },
+        "Labels": {
+            "ComputerName": "Computer",
+            "Date": "Date",
+            "OperatingSystem": "Operating system",
+            "Duration": "Diagnostic duration",
+            "Model": "Model",
+            "Architecture": "Architecture",
+            "WindowsBuild": "Windows build",
+            "UpTime": "Uptime",
+            "Processor": "Processor",
+            "TotalMemory": "Total memory",
+            "UsedMemory": "Used memory",
+            "ActiveInterface": "Active interface",
+            "IPv4Address": "IPv4 address",
+            "Gateway": "Gateway",
+            "InternetConnectivity": "Internet connectivity",
+            "DNSResolution": "DNS resolution"
+        },
+        "Summary": {
+            "Total": "Total checks",
+            "OK": "Successful checks",
+            "Warning": "Warnings",
+            "Error": "Critical errors",
+            "Unknown": "Unknown results",
+            "Skipped": "Skipped checks",
+            "Info": "Information"
+        },
+        "Messages": {
+            "NoAttentionPoints": "No issues requiring attention detected.",
+            "NoStorageVolumes": "No storage volumes available.",
+            "NoActiveInterfaces": "No active network interfaces detected.",
+            "StorageAvailability": "{0} available / {1} ({2})",
+            "InternetReachable": "External destination reachable",
+            "InternetUnreachable": "No ICMP response",
+            "DNSResolved": "Resolution successful",
+            "DNSFailed": "Resolution failed",
+            "TestUnavailable": "Test unavailable"
+        },
+        "Export": {
+            "GenerationFailed": "Unable to generate the text report",
+            "SaveFailed": "Unable to save the TXT report",
+            "SaveSucceeded": "TXT report saved successfully",
+            "CopyFailed": "Unable to copy the report to the clipboard",
+            "CopySucceeded": "Report copied to the clipboard"
+        }
+    },
+    "Units": {
+        "Day": {
+            "Singular": "day",
+            "Plural": "days"
+        },
+        "Hour": {
+            "Singular": "hour",
+            "Plural": "hours"
+        },
+        "Minute": {
+            "Singular": "minute",
+            "Plural": "minutes"
+        },
+        "Second": {
+            "Singular": "second",
+            "Plural": "seconds"
+        },
+        "Event": {
+            "Singular": "event",
+            "Plural": "events"
+        },
+        "Group": {
+            "Singular": "group",
+            "Plural": "groups"
+        },
+        "SkippedCheck": {
+            "Singular": "skipped check",
+            "Plural": "skipped checks"
+        },
+        "Check": {
+            "Singular": "check",
+            "Plural": "checks"
+        },
+        "Result": {
+            "Singular": "result",
+            "Plural": "results"
+        },
+        "Warning": {
+            "Singular": "warning",
+            "Plural": "warnings"
+        },
+        "Error": {
+            "Singular": "error",
+            "Plural": "errors"
+        },
+        "SuccessfulCheck": {
+            "Singular": "successful check",
+            "Plural": "successful checks"
+        },
+        "UnknownCheck": {
+            "Singular": "unknown result",
+            "Plural": "unknown results"
+        },
+        "Information": {
+            "Singular": "information item",
+            "Plural": "information items"
+        },
+        "Core": {
+            "Singular": "core",
+            "Plural": "cores"
+        },
+        "Thread": {
+            "Singular": "thread",
+            "Plural": "threads"
+        }
+    },
+    "HtmlReport": {
+        "Common": {
+            "Status": "Status",
+            "Target": "Target",
+            "Description": "Description",
+            "Value": "Value",
+            "Model": "Model",
+            "Date": "Date",
+            "Name": "Name",
+            "AnalysisResults": "ANALYSIS RESULTS",
+            "Uptime": "Uptime",
+            "Processor": "Processor",
+            "UsedMemory": "Used memory",
+            "Gateway": "Gateway",
+            "DNSResolution": "DNS resolution"
+        },
+        "Header": {
+            "Title": "Support Diagnostic — Report",
+            "LocalReport": "Local report",
+            "ReportLabel": "COMPUTER DIAGNOSTIC"
+        },
+        "Theme": {
+            "GroupLabel": "Report theme",
+            "Light": "Light",
+            "Dark": "Dark",
+            "Auto": "Automatic",
+            "LightLabel": "Light theme",
+            "DarkLabel": "Dark theme",
+            "AutoLabel": "Automatic theme"
+        },
+        "Navigation": {
+            "Overview": "Overview",
+            "System": "System",
+            "Hardware": "Hardware",
+            "Network": "Network",
+            "Services": "Services",
+            "EventLogs": "Events"
+        },
+        "Overview": {
+            "SummaryTitle": "Diagnostic results",
+            "SummaryDistribution": "Diagnostic result distribution",
+            "AttentionTitle": "Attention points",
+            "TechnicalTitle": "Technical overview",
+            "HardwareTitle": "HARDWARE",
+            "ConnectivityTitle": "CONNECTIVITY",
+            "CoresThreads": "Cores / Threads",
+            "SystemStorage": "Storage C:",
+            "ActiveInterface": "Active interface",
+            "InternetAccess": "Internet access",
+            "InternetLatency": "Internet latency",
+            "PacketLoss": "Packet loss"
+        },
+        "System": {
+            "Title": "System information",
+            "Description": "Computer identification, Windows environment and startup information.",
+            "Sections": {
+                "Identification": "COMPUTER IDENTIFICATION",
+                "OperatingSystem": "OPERATING SYSTEM",
+                "Startup": "STARTUP AND AVAILABILITY"
+            },
+            "Labels": {
+                "ComputerName": "Computer name",
+                "Manufacturer": "Manufacturer",
+                "SerialNumber": "Serial number",
+                "BiosVersion": "BIOS version",
+                "OperatingSystem": "Operating system",
+                "Version": "Version",
+                "Build": "Build",
+                "Architecture": "Architecture",
+                "LastBootTime": "Last boot time"
+            }
+        },
+        "Hardware": {
+            "Title": "Hardware information",
+            "Description": "Hardware configuration, resource usage and storage status.",
+            "Sections": {
+                "Processor": "PROCESSOR",
+                "Memory": "MEMORY",
+                "Storage": "STORAGE VOLUMES"
+            },
+            "Labels": {
+                "CoreCount": "Core count",
+                "ThreadCount": "Thread count",
+                "TotalMemory": "Total memory",
+                "AvailableMemory": "Available memory",
+                "MemoryUsage": "Memory usage",
+                "Volume": "Volume",
+                "Capacity": "Capacity",
+                "Used": "Used",
+                "Available": "Available",
+                "Usage": "Usage"
+            }
+        },
+        "Network": {
+            "Title": "Network information",
+            "Description": "Network interface configuration and connectivity test results.",
+            "Sections": {
+                "Interfaces": "NETWORK INTERFACES",
+                "Connectivity": "CONNECTIVITY TESTS"
+            },
+            "Labels": {
+                "IPv4Address": "IPv4 address",
+                "InterfaceState": "Interface state",
+                "DefaultGateway": "Default gateway",
+                "DNSServers": "DNS servers",
+                "DHCP": "DHCP",
+                "DefaultRoute": "Default route",
+                "Test": "Test",
+                "Destination": "Destination",
+                "Latency": "Latency",
+                "Loss": "Loss"
+            },
+            "Tests": {
+                "Gateway": "Gateway ({0})",
+                "Internet": "Internet",
+                "DNS": "DNS"
+            }
+        },
+        "Services": {
+            "Title": "Windows services",
+            "Description": "Operational status and configuration of monitored Windows services.",
+            "Sections": {
+                "MonitoredServices": "MONITORED SERVICES"
+            },
+            "Labels": {
+                "Service": "Service",
+                "SystemName": "System name",
+                "State": "State",
+                "Startup": "Startup",
+                "PID": "PID"
+            },
+            "States": {
+                "Running": "Running",
+                "Stopped": "Stopped",
+                "Paused": "Paused"
+            },
+            "StartModes": {
+                "Auto": "Automatic",
+                "Manual": "Manual",
+                "Disabled": "Disabled"
+            }
+        },
+        "EventLogs": {
+            "Title": "Windows events",
+            "Description": "Critical events and errors recorded in Windows event logs.",
+            "Sections": {
+                "Collection": "COLLECTION INFORMATION",
+                "Events": "COLLECTED EVENTS"
+            },
+            "Labels": {
+                "CollectionStatus": "Collection status",
+                "Period": "Analyzed period",
+                "StartTime": "Period start time",
+                "EventCount": "Collected events",
+                "Level": "Level",
+                "Log": "Log",
+                "Source": "Source",
+                "ID": "ID",
+                "ShowMessage": "Show event message"
+            },
+            "Levels": {
+                "Critical": "Critical",
+                "Error": "Error"
+            },
+            "Collection": {
+                "Succeeded": "Successful",
+                "Failed": "Collection failed"
+            }
+        },
+        "Status": {
+            "Global": {
+                "Error": "Error detected",
+                "Warning": "Attention required",
+                "Unknown": "Incomplete diagnostic",
+                "OK": "No issues detected"
+            },
+            "Connectivity": {
+                "Reachable": "Reachable",
+                "Unreachable": "No ICMP response",
+                "PacketLoss": "Reachable with packet loss"
+            },
+            "DNS": {
+                "Succeeded": "Operational",
+                "Failed": "Resolution failed"
+            }
+        },
+        "Messages": {
+            "NoAnalysisResults": "No analysis results available.",
+            "NoAttentionPoints": "No issues requiring attention detected.",
+            "NoStorageVolumes": "No storage volumes available.",
+            "NoNetworkInterfaces": "No network interfaces available.",
+            "NoActiveInterface": "No active interface detected",
+            "NoConnectivityResults": "No connectivity results available.",
+            "NoServices": "No service information available.",
+            "NoEvents": "No events available."
+        },
+        "JavaScript": {
+            "PanelNotFound": "Panel not found: {0}",
+            "ThemeSaveFailed": "Unable to save the theme.",
+            "ThemeLoadFailed": "Unable to retrieve the saved theme."
+        },
+        "Export": {
+            "GenerationFailed": "Unable to generate the HTML report",
+            "SaveFailed": "Unable to save the HTML report",
+            "SaveSucceeded": "HTML report saved successfully",
+            "OpenFailed": "Unable to open the HTML report"
+        }
+    },
+    "JsonReport": {
+        "Export": {
+            "ConversionFailed": "Unable to convert diagnostic data to JSON",
+            "SaveFailed": "Unable to save the JSON report",
+            "EmptyContent": "The generated JSON data is empty",
+            "SaveSucceeded": "JSON report saved successfully"
+        },
+        "Import": {
+            "ReadFailed": "Unable to read the diagnostic file",
+            "DeserializationFailed": "Unable to deserialize diagnostic data from the JSON file",
+            "InvalidStructure": "The JSON report structure is invalid",
+            "RestorationFailed": "Unable to restore diagnostic data types"
+        }
+    },
+    "CLI": {
+        "InvalidLanguage": "Unsupported language: {0}. Available languages: {1}.",
+        "ExportFailed": "Unable to export the {0} report: {1}",
+        "OpenReportRequiresHtml": "The -OpenReport parameter requires the Html export format.",
+        "OutputPathNotDirectory": "The output path is not a directory.",
+        "OutputDirectoryCreationFailed": "Unable to create the output directory: {0}"
+    },
+    "Collectors": {
+        "OperatingSystemFailed": "Unable to retrieve operating system information: {0}",
+        "ComputerSystemFailed": "Unable to retrieve computer system information: {0}",
+        "BiosFailed": "Unable to retrieve BIOS information: {0}",
+        "ProcessorFailed": "Unable to retrieve processor information: {0}",
+        "VolumesFailed": "Unable to retrieve storage volume information: {0}",
+        "NetworkAdaptersFailed": "Unable to retrieve network adapter information: {0}",
+        "DefaultRoutesFailed": "Unable to retrieve default route information: {0}",
+        "DNSFailed": "Unable to retrieve DNS information: {0}",
+        "NetworkInterfaceFailed": "Unable to retrieve network interface information: {0}",
+        "DHCPFailed": "Unable to retrieve DHCP information: {0}",
+        "ServicesFailed": "Unable to retrieve service information: {0}",
+        "EventLogsFailed": "Unable to retrieve Windows event logs: {0}"
+    }
+}

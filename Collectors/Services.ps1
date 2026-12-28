@@ -1,14 +1,7 @@
 function Get-SDServiceInfo {
-    $Services = $null
-    try {
-        $Services = Get-CimInstance -ClassName Win32_Service -ErrorAction Stop
-        $CollectionSucceed = $true
-    }
-    catch {
-        Write-Warning "Impossible de recuperer les informations des services : $($_.Exception.Message)"    
-        $CollectionSucceed = $false
-    }
-    $MonitoredServices = @(
+    param (
+        [PSCustomObject]$Localization = (Get-SDLocalization),
+        [string[]]$MonitoredServices = @(
         "Dhcp",
         "Dnscache",
         "Spooler",
@@ -18,6 +11,19 @@ function Get-SDServiceInfo {
         "Winmgmt",
         "BITS"
     )
+    )
+    $Services = $null
+    try {
+        $Services = Get-CimInstance -ClassName Win32_Service -ErrorAction Stop
+        $CollectionSucceed = $true
+    }
+    catch {
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.ServicesFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
+        $CollectionSucceed = $false
+    }
 
     $AllServices = @(if ($CollectionSucceed) {
         @(foreach ($Service in $MonitoredServices) {

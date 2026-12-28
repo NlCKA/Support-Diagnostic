@@ -1,4 +1,8 @@
 function Get-SDSystemInfo {
+    param (
+        [PSCustomObject]$Localization = (Get-SDLocalization)
+    )
+
     $OperatingSystem = $null
     $ComputerSystem = $null
     $Bios = $null
@@ -7,19 +11,28 @@ function Get-SDSystemInfo {
         $OperatingSystem = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations du systeme d'operation : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.OperatingSystemFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     try {
         $ComputerSystem = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations systeme du poste : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.ComputerSystemFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     try {
         $Bios = Get-CimInstance Win32_BIOS -ErrorAction Stop
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations BIOS : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.BiosFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     
 

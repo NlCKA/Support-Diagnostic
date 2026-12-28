@@ -1,17 +1,17 @@
 function Get-SDHtmlHardwareDetails {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
 
     $Hardware = $Diagnostic.Hardware
-    # $Diagnostic.Hardware.AvailableMemory
 
     $Replacements = @{
         '{{CPU_CORES}}' = $Hardware.CoresCount
         '{{CPU_THREADS}}' = $Hardware.ThreadCount
-        '{{MEMORY_TOTAL}}' = Format-SDSize -Value $Hardware.TotalMemory
-        '{{MEMORY_USED}}' = Format-SDSize -Value $Hardware.UsedMemory
-        '{{MEMORY_AVAILABLE}}' = Format-SDSize -Value $Hardware.AvailableMemory
+        '{{MEMORY_TOTAL}}' = Format-SDSize -Value $Hardware.TotalMemory -Localization $Localization
+        '{{MEMORY_USED}}' = Format-SDSize -Value $Hardware.UsedMemory -Localization $Localization
+        '{{MEMORY_AVAILABLE}}' = Format-SDSize -Value $Hardware.AvailableMemory -Localization $Localization
 
     }
     $Replacements
@@ -19,16 +19,19 @@ function Get-SDHtmlHardwareDetails {
 
 function Format-SDHtmlStorageRows {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [pscustomobject]$Localization = (Get-SDLocalization)
     )
     $Rows = ""
     $Volumes = @($Diagnostic.Hardware.Volumes | Where-Object { $null -ne $_ })
 
     if (@($Volumes).Count -eq 0) {
+        $EmptyMessage = Get-SDLocalizedString -Key 'HtmlReport.Messages.NoStorageVolumes' -Localization $Localization
+        $EmptyMessage = [System.Net.WebUtility]::HtmlEncode($EmptyMessage)
         $Rows = @"
 <tr>
     <td colspan="5" class="empty-state">
-        Aucun volume de stockage disponible.
+        $EmptyMessage
     </td>
 </tr>
 "@
@@ -39,15 +42,32 @@ function Format-SDHtmlStorageRows {
                 Select-Object -First 1
 
             $StatusClass = Get-SDHtmlStatusClass -Status $StorageResult.Status
-            $UsedPercent =  [Math]::Round((100 - $Volume.VolumeFreeSpacePercent), 2)
-            $FormattedPercentage = Format-SDPercentage -Value $UsedPercent
-            $CssPercent = $UsedPercent.ToString([cultureinfo]::InvariantCulture)
+            $UsedPercent = if ($null -ne $Volume.VolumeFreeSpacePercent) {
+                [Math]::Round((100 - $Volume.VolumeFreeSpacePercent), 2)
+            } else {
+                $null
+            }
+
+            $FormattedPercentage = Format-SDPercentage -Value $UsedPercent -Localization $Localization
+
+            $CssPercent = if ($null -ne $UsedPercent) {
+                $UsedPercent.ToString([cultureinfo]::InvariantCulture)
+            } else {
+                '0'
+            }
+            
+            $VolumeLetter = [System.Net.WebUtility]::HtmlEncode([string]$Volume.VolumeLetter)
+            $TotalSize = [System.Net.WebUtility]::HtmlEncode((Format-SDSize -Value $Volume.VolumeTotalSize -Localization $Localization))
+            $UsedSize = [System.Net.WebUtility]::HtmlEncode((Format-SDSize -Value $Volume.VolumeUsedSpace -Localization $Localization))
+            $RemainingSize = [System.Net.WebUtility]::HtmlEncode((Format-SDSize -Value $Volume.VolumeRemainingSize -Localization $Localization))
+            $FormattedPercentage = [System.Net.WebUtility]::HtmlEncode($FormattedPercentage)
+            
             @"
 <tr>
-    <td>$($Volume.VolumeLetter):</td>
-    <td>$(Format-SDSize -Value $Volume.VolumeTotalSize)</td>
-    <td>$(Format-SDSize -Value $Volume.VolumeUsedSpace)</td>
-    <td>$(Format-SDSize -Value $Volume.VolumeRemainingSize)</td>
+    <td>${VolumeLetter}:</td>
+    <td>$TotalSize</td>
+    <td>$UsedSize</td>
+    <td>$RemainingSize</td>
     <td>
     <div class="table-usage">
         <span class="table-usage-value">$FormattedPercentage</span>

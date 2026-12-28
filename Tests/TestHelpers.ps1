@@ -1,4 +1,27 @@
-﻿function Assert-SDTestResult {
+﻿function Add-SDTestFailure {
+    param (
+        [string]$TestName,
+        [string]$Expected,
+        [string]$Actual
+    )
+
+    $FailureStore = Get-Variable `
+        -Name SDTestFailures `
+        -Scope Global `
+        -ErrorAction SilentlyContinue
+
+    if ($null -ne $FailureStore) {
+        $FailureStore.Value.Add(
+            [PSCustomObject]@{
+                TestName = $TestName
+                Expected = $Expected
+                Actual   = $Actual
+            }
+        )
+    }
+}
+
+function Assert-SDTestResult {
     param (
         [string]$TestName,
         $ExpectedResult,
@@ -6,12 +29,6 @@
     )
 
     $Passed = [object]::Equals($ExpectedResult, $ActualResult)
-
-    if ($Passed) {
-        Write-Host "[PASS] " -ForegroundColor Green -NoNewline
-    } else {
-        Write-Host "[FAIL] " -ForegroundColor Red -NoNewline
-    }
 
     $ExpectedText = if ($null -eq $ExpectedResult) {
         "<null>"
@@ -23,6 +40,17 @@
         "<null>"
     } else {
         [string]$ActualResult
+    }
+
+    if ($Passed) {
+        Write-Host "[PASS] " -ForegroundColor Green -NoNewline
+    } else {
+        Write-Host "[FAIL] " -ForegroundColor Red -NoNewline
+
+        Add-SDTestFailure `
+            -TestName $TestName `
+            -Expected $ExpectedText `
+            -Actual $ActualText
     }
 
     Write-Host "$TestName | Expected: $ExpectedText | Actual: $ActualText"
@@ -49,12 +77,17 @@ function Compare-SDTestResults {
             Write-Host "[FAIL] Missing property: $($Property.Name)" `
                 -ForegroundColor Red
 
+            Add-SDTestFailure `
+                -TestName "$TestName - $($Property.Name)" `
+                -Expected "Property exists" `
+                -Actual "Property missing"
+
             $FailCount++
             continue
         }
 
         $Passed = Assert-SDTestResult `
-            -TestName $Property.Name `
+            -TestName "$TestName - $($Property.Name)" `
             -ExpectedResult $Property.Value `
             -ActualResult $ActualProperty.Value
 

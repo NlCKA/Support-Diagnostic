@@ -1,4 +1,7 @@
 function Get-SDHardwareInfo {
+    param (
+        [PSCustomObject]$Localization = (Get-SDLocalization)
+    )
     $ProcessorInfo = $null
     $OperatingSystem = $null
     $TotalMemory = $null
@@ -15,21 +18,30 @@ function Get-SDHardwareInfo {
         $ProcessorCollectionSucceeded = $true
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations du processeur : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.ProcessorFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     try {
         $OperatingSystem = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
         $MemoryCollectionSucceeded = $true
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations du systeme d'operation : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.OperatingSystemFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     try {
         $Volumes = Get-Volume -ErrorAction Stop
         $VolumeCollectionSucceeded = $true
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations de volume : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.VolumesFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
 
     if ($null -ne $OperatingSystem -and $OperatingSystem.TotalVisibleMemorySize  -gt 0) {

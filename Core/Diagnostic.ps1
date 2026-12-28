@@ -1,19 +1,152 @@
-﻿function Invoke-SDDiagnostic {
+﻿function Test-SDStorageRule {
+    param (
+        [nullable[double]]$Value,
+        [string]$VolumeLetter,
+        [double]$WarningThreshold = 20,
+        [double]$ErrorThreshold = 10
+    )
+
+    $SpacePercentStatus = Get-SDThresholdStatus `
+        -Value $Value `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold `
+        -Direction "LowerIsWorse"
+
+    switch ($SpacePercentStatus) {
+        "OK" { 
+            $SpaceStatusMessage = "Espace disque disponible suffisant"
+            $MessageKey = "Rules.Hardware.Storage.SufficientSpace"
+        }
+        "Warning" { 
+            $SpaceStatusMessage = "Espace disque disponible faible"
+            $MessageKey = "Rules.Hardware.Storage.LowSpace"
+        }
+        "Error" { 
+            $SpaceStatusMessage = "Espace disque disponible critique" 
+            $MessageKey = "Rules.Hardware.Storage.CriticalSpace"
+        }
+        Default { 
+            $SpaceStatusMessage = "Impossible de déterminer le statut du disque" 
+            $MessageKey = "Rules.Hardware.Storage.UnknownStatus"
+        }
+    }
+
+    return New-SDAnalysisResult `
+        -ID "STORAGE_FREE_SPACE" `
+        -Status $SpacePercentStatus `
+        -Target "${VolumeLetter}:" `
+        -Message $SpaceStatusMessage `
+        -MessageKey $MessageKey `
+        -Value $Value `
+        -Unit "%" `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold `
+        -AdditionalProperties @{
+            Volume = $VolumeLetter
+        }
+}
+
+function Test-SDMemoryRule {
+    param (
+        [nullable[double]]$Value,
+        [double]$WarningThreshold = 80,
+        [double]$ErrorThreshold = 90
+    )
+    $UsedPercentStatus = Get-SDThresholdStatus `
+        -Value $Value `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold `
+        -Direction "HigherIsWorse"
+
+    switch ($UsedPercentStatus) {
+        "OK" { 
+            $MemoryStatusMessage = "Utilisation de la mémoire normale"
+            $MessageKey = "Rules.Hardware.Memory.NormalUsage"
+        }
+        "Warning" { 
+            $MemoryStatusMessage = "Utilisation de la mémoire élevée"
+            $MessageKey = "Rules.Hardware.Memory.HighUsage"
+        }
+        "Error" { 
+            $MemoryStatusMessage = "Utilisation de la mémoire critique"
+            $MessageKey = "Rules.Hardware.Memory.CriticalUsage"
+        }
+        "Unknown" { 
+            $MemoryStatusMessage = "Impossible de déterminer l'utilisation de la mémoire"
+            $MessageKey = "Rules.Hardware.Memory.UnknownUsage"
+        }
+        Default { 
+            $MemoryStatusMessage = "Impossible de déterminer le statut de la mémoire" 
+            $MessageKey = "Rules.Hardware.Memory.UnknownStatus"
+        }
+    }
+
+    $MemoryReturn = New-SDAnalysisResult `
+        -ID "MEMORY_USED" `
+        -Status $UsedPercentStatus `
+        -Target "RAM" `
+        -Message $MemoryStatusMessage `
+        -MessageKey $MessageKey `
+        -Value $Value `
+        -Unit "%" `
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold
+
+    return $MemoryReturn
+}
+function Invoke-SDDiagnostic {
+    param(
+        [pscustomobject]$Localization = (Get-SDLocalization),
+        [hashtable]$Configuration = (Get-SDConfiguration)
+    )
+
     $StartedAt = Get-Date
-    $SystemInfo = Get-SDSystemInfo
-    $HardwareInfo = Get-SDHardwareInfo
-    $NetworkInfo = Get-SDNetworkInfo
-    $ServicesInfo = Get-SDServiceInfo
-    $EventLogInfo = Get-SDEventLogInfo
-    $GatewayConnectivity = @(Get-SDGatewayConnectivity -NetworkInfo $NetworkInfo)
-    $InternetConnectivity = Get-SDInternetConnectivity -Destination "1.1.1.1"
-    $DNSConnectivity = Get-SDDNSConnectivity
-    $ConnectivityAnalysis = @(Invoke-SDConnectivityAnalysis -GatewayConnectivity $GatewayConnectivity -InternetConnectivity $InternetConnectivity -DNSConnectivity $DNSConnectivity)
-    $StorageAnalysis = @(Invoke-SDStorageAnalysis -Hardware $HardwareInfo)
+    $SystemInfo = Get-SDSystemInfo -Localization $Localization
+    $HardwareInfo = Get-SDHardwareInfo -Localization $Localization
+    $NetworkInfo = Get-SDNetworkInfo -Localization $Localization
+    $ServicesInfo = Get-SDServiceInfo `
+        -Localization $Localization `
+        -MonitoredServices $Configuration.Services.MonitoredServices
+
+    $EventLogInfo = Get-SDEventLogInfo `
+        -Localization $Localization `
+        -Hours $Configuration.EventLogs.Hours `
+        -LogNames $Configuration.EventLogs.LogNames `
+        -Levels $Configuration.EventLogs.Levels
+
+    $InternetConnectivity = Get-SDInternetConnectivity `
+        -Destination $configuration.Network.InternetDestination `
+        -PacketsSent $Configuration.Network.PingCount `
+        -Timeout $Configuration.Network.PingTimeout
+    $DNSConnectivity = Get-SDDNSConnectivity -DomainName $Configuration.Network.DNSDomain
+    $GatewayConnectivity = @(Get-SDGatewayConnectivity `
+        -NetworkInfo $NetworkInfo `
+        -PacketsSent $Configuration.Network.PingCount `
+        -Timeout $Configuration.Network.PingTimeout
+    )
+    $ConnectivityAnalysis = @(Invoke-SDConnectivityAnalysis `
+        -GatewayConnectivity $GatewayConnectivity `
+        -InternetConnectivity $InternetConnectivity `
+        -DNSConnectivity $DNSConnectivity `
+        -LatencyWarningThreshold $Configuration.Network.LatencyWarningThreshold `
+        -LatencyErrorThreshold $Configuration.Network.LatencyErrorThreshold
+    )
+    $StorageAnalysis = @(Invoke-SDStorageAnalysis `
+        -Hardware $HardwareInfo `
+        -WarningThreshold $Configuration.Storage.WarningThreshold `
+        -ErrorThreshold $Configuration.Storage.ErrorThreshold
+    )
     $NetworkAnalysis = @(Invoke-SDNetworkAnalysis -Network $NetworkInfo)
-    $MemoryAnalysis = @(Invoke-SDMemoryAnalysis -Hardware $HardwareInfo)
+    $MemoryAnalysis = @(Invoke-SDMemoryAnalysis `
+        -Hardware $HardwareInfo `
+        -WarningThreshold $Configuration.Memory.WarningThreshold `
+        -ErrorThreshold $Configuration.Memory.ErrorThreshold)
     $ServicesAnalysis = @(Invoke-SDServiceAnalysis -Services $ServicesInfo)
-    $EventsAnalysis = @(Invoke-SDEventLogAnalysis -EventLogInfo $EventLogInfo)
+    $EventsAnalysis = @(Invoke-SDEventLogAnalysis `
+        -EventLogInfo $EventLogInfo `
+        -RecurringEventThreshold $Configuration.EventLogs.RecurringEventThreshold
+    )
+
     $Analysis = [PSCustomObject]@{
         Storage = $StorageAnalysis
         Memory = $MemoryAnalysis
@@ -50,7 +183,13 @@
 
 function Invoke-SDStorageAnalysis {
     param (
-        $Hardware
+        $Hardware,
+
+        [parameter(Mandatory=$true)]
+        [double]$WarningThreshold,
+
+        [parameter(Mandatory=$true)]
+        [double]$ErrorThreshold
     )
 
     if ($Hardware.VolumeCollectionSucceeded) {
@@ -60,16 +199,19 @@ function Invoke-SDStorageAnalysis {
         $Result = foreach ($Volume in $Volumes) {
             Test-SDStorageRule `
                 -Value $Volume.VolumeFreeSpacePercent `
-                -VolumeLetter $Volume.VolumeLetter
+                -VolumeLetter $Volume.VolumeLetter `
+                -WarningThreshold $WarningThreshold `
+                -ErrorThreshold $ErrorThreshold
         }
     } else {
-        $Result = [PSCustomObject]@{
-            ID = "STORAGE_COLLECTION"
-            Status = "Unknown"
-            Target = "Stockage"
-            Value = $null
-            Message = "Impossible de récupérer les informations des volumes"
-        }
+        $Result = New-SDAnalysisResult `
+            -ID "STORAGE_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Stockage" `
+            -TargetKey "Rules.Collection.Storage.Target" `
+            -Message "Impossible de récupérer les informations des volumes" `
+            -MessageKey "Rules.Collection.Storage.Failed" `
+            -Value $null
     }
 
     $Result
@@ -77,15 +219,21 @@ function Invoke-SDStorageAnalysis {
 
 function Invoke-SDMemoryAnalysis {
     param (
-        $Hardware
+        $Hardware,
+
+        [Parameter(Mandatory)]
+        [double]$WarningThreshold,
+
+        [Parameter(Mandatory)]
+        [double]$ErrorThreshold
     )
 
     $UsedPercentage = $Hardware.UsedMemoryPercentage
 
     $Result = Test-SDMemoryRule `
         -Value $UsedPercentage `
-        -WarningThreshold 80 `
-        -ErrorThreshold 90
+        -WarningThreshold $WarningThreshold `
+        -ErrorThreshold $ErrorThreshold
     
     $Result
 }
@@ -115,13 +263,14 @@ function Invoke-SDNetworkAnalysis {
                 -HasDefaultRoute $Adapter.HasDefaultRoute
         }
     } else {
-        $Result = [PSCustomObject]@{
-            ID = "NETWORK_COLLECTION"
-            Status = "Unknown"
-            Target = "Interfaces réseau"
-            Value = $null
-            Message = "Impossible de récupérer les informations des interfaces réseau"
-        }
+        $Result = New-SDAnalysisResult `
+            -ID "NETWORK_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Interfaces réseau" `
+            -TargetKey "Rules.Collection.Network.Target" `
+            -Message "Impossible de récupérer les informations des interfaces réseau" `
+            -MessageKey "Rules.Collection.Network.Failed" `
+            -Value $null
     }
     $Result
 }
@@ -135,20 +284,24 @@ function Invoke-SDServiceAnalysis {
             Test-SDServiceRule -Service $Service
         })
     } else {
-        $Return = [PSCustomObject]@{
-            ID = "SERVICE_COLLECTION"
-            Status = "Unknown"
-            Target = "Services Window"
-            Value = $null
-            Message = "Impossible de récupérer les informations des services Windows"
-        }
+        $Return = New-SDAnalysisResult `
+            -ID "SERVICE_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Services Windows" `
+            -TargetKey "Rules.Collection.Services.Target" `
+            -Message "Impossible de récupérer les informations des services Windows" `
+            -MessageKey "Rules.Collection.Services.Failed" `
+            -Value $null
     }
     $Return
 }
 
 function Invoke-SDEventLogAnalysis {
     param (
-        [PSCustomObject]$EventLogInfo
+        [PSCustomObject]$EventLogInfo,
+
+        [Parameter(Mandatory)]
+        [int]$RecurringEventThreshold
     )
     $Events = $EventLogInfo.Events
     if ($EventLogInfo.CollectionSucceeded) {
@@ -156,14 +309,17 @@ function Invoke-SDEventLogAnalysis {
         Test-SDHardwareEventRule -Events $Events
         Test-SDStorageEventRule -Events $Events
         Test-SDApplicationCrashRule -Events $Events
-        Test-SDRecurringEventRule -Events $Events
+        Test-SDRecurringEventRule `
+            -Events $Events `
+            -Threshold $RecurringEventThreshold
     } else {
-        [PSCustomObject]@{
-            ID = "EVENT_LOG_COLLECTION"
-            Status = "Unknown"
-            Target = "Journaux d'événements"
-            Value = $null
-            Message = "Impossible de récupérer les journaux d'événements Windows"
-        }
+        New-SDAnalysisResult `
+            -ID "EVENT_LOG_COLLECTION" `
+            -Status "Unknown" `
+            -Target "Journaux d'événements" `
+            -TargetKey "Rules.Collection.EventLogs.Target" `
+            -Message "Impossible de récupérer les journaux d'événements Windows" `
+            -MessageKey "Rules.Collection.EventLogs.Failed" `
+            -Value $null
     }
 }

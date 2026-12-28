@@ -1,42 +1,39 @@
 ﻿function Format-SDTextReport {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
-    $Name = $Diagnostic.System.ComputerName
-
-    $AttentionPoint = $Diagnostic | Where-Object { $_.Members -in @('Warning', 'Error', 'Unknown') }
-
-    $AttentionPoint
-
+    $SummaryLines = foreach ($Summary in $Diagnostic.Summary.PSObject.Properties) {
+        $Translation = Get-SDLocalizedString -Key "TextReport.Summary.$($Summary.Name)" -Localization $Localization
+        Format-SDTextLine -Label $Translation -Value $Summary.Value
+    }
+    $SummaryText = $SummaryLines -join "`n"
     $Text = @"
 SUPPORT DIAGNOSTIC
 
-RAPPORT DE DIAGNOSTIC
+$(Get-SDLocalizedString -Key "TextReport.Sections.Report" -Localization $Localization)
 ========================================
-Poste                   : $Name
-Date                    : $(Format-SDDateTime -Value $Diagnostic.StartedAt -IncludeSeconds)
-Système                 : $($Diagnostic.System.WindowsName)
-Durée du diagnostic     : $(Format-SDDuration -Value $Diagnostic.Duration)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.ComputerName" -Localization $Localization) -Value $Diagnostic.System.ComputerName)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.Date" -Localization $Localization) -Value (Format-SDDateTime -Value $Diagnostic.StartedAt -IncludeSeconds -Localization $Localization))
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.OperatingSystem" -Localization $Localization) -Value $Diagnostic.System.WindowsName)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.Duration" -Localization $Localization) -Value (Format-SDDuration -Value $Diagnostic.Duration -Localization $Localization))
 
-Synthèse
+$(Get-SDLocalizedString -Key "TextReport.Sections.Summary" -Localization $Localization)
 ========================================
-Total des contrôles     : $($Diagnostic.Summary.Total)
-Résultats conformes     : $($Diagnostic.Summary.OK)
-Avertissements          : $($Diagnostic.Summary.Warning)
-Erreurs critiques       : $($Diagnostic.Summary.Error)
-Résultats indéterminés  : $($Diagnostic.Summary.Unknown)
-Contrôles ignorés       : $($Diagnostic.Summary.Skipped)
-Informations            : $($Diagnostic.Summary.Info)
+$SummaryText
 
-$(Format-SDTextAttentionSection -Analysis $Diagnostic.Analysis)
+$(Format-SDTextAttentionSection -Analysis $Diagnostic.Analysis -Localization $Localization)
+
+$(Format-SDTextTechnicalSection -Diagnostic $Diagnostic -Localization $Localization)
 "@
 
-$Text
+    $Text
 }
 
 function Format-SDTextAttentionSection {
     param (
-        [PSCustomObject]$Analysis
+        [PSCustomObject]$Analysis,
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
 
     $AllResult = @(
@@ -59,82 +56,98 @@ function Format-SDTextAttentionSection {
         $AllResult | Where-Object { $_.Status -in $StatusList }
     )
     $Text = @"
-POINTS D'ATTENTION
+$(Get-SDLocalizedString -Key "TextReport.Sections.Attention" -Localization $Localization)
 ========================================
 "@
-    
     if ($Results.Count -eq 0) {
-        $Text += "`nAucun point d'attention détecté."
+        $AttentionPoint = Get-SDLocalizedString -Key "TextReport.Messages.NoAttentionPoints" -Localization $Localization
+        $Text += "`n$AttentionPoint"
     } else {
 
         foreach ($Result in $Results) {
-            $Text += @"
-    
-    
-[$(Format-SDStatusLabel -Value $Result.Status)] $($Result.Target)
-$($Result.Message) ($(Format-SDAnalysisValue $Result))`n`n
-"@
+            $StatusLabel = Format-SDStatusLabel -Value $Result.Status -Localization $Localization
+            $Target = Get-SDAnalysisTarget -Result $Result -Localization $Localization
+            $Message = Get-SDAnalysisMessage -Result $Result -Localization $Localization
+            $FormattedValue = Format-SDAnalysisValue -Result $Result -Localization $Localization
+            if ($FormattedValue -ne "—") {
+                $Text += "`n`n[$StatusLabel] $Target`n$Message ($FormattedValue)"
+            } else {
+                $Text += "`n`n[$StatusLabel] $Target`n$Message"
+            }
         }
     }
-
-    $Text += Format-SDTextTechnicalSection -Diagnostic $Diagnostic
-
     $Text
 }
 
 function Format-SDTextTechnicalSection {
     param (
-        [PSCustomObject]$Diagnostic
+        [PSCustomObject]$Diagnostic,
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
     $System = $Diagnostic.System
     $Hardware = $Diagnostic.Hardware
     $Volumes = $Diagnostic.Hardware.Volumes
     $Networks = $Diagnostic.Network.Adapters
 
-    $VolumeText = "[Stockage]`n"
+    $VolumeText = "[$(Get-SDLocalizedString -Key 'TextReport.Sections.Storage' -Localization $Localization)]`n"
+
     if (@($Volumes).Count -gt 0) {
         foreach ($Volume in $Volumes) {
-            $VolumeText += "$($Volume.VolumeLetter)                 : $(Format-SDSize -Value $Volume.VolumeRemainingSize) disponibles / $(Format-SDSize -Value $Volume.VolumeTotalSize) ($(Format-SDPercentage -Value $Volume.VolumeFreeSpacePercent))`n"
+            $Arguments = @(
+                (Format-SDSize -Value $Volume.VolumeRemainingSize -Localization $Localization)
+                (Format-SDSize -Value $Volume.VolumeTotalSize -Localization $Localization)
+                (Format-SDPercentage -Value $Volume.VolumeFreeSpacePercent -Localization $Localization)
+            )
+
+            $Message = Get-SDLocalizedString -Key "TextReport.Messages.StorageAvailability" -Arguments $Arguments -Localization $Localization
+
+            $VolumeText += (Format-SDTextLine -Label $Volume.VolumeLetter -Value $Message) + "`n"
         }
     } else {
-        $VolumeText += "Aucun volume de stockage disponible.`n"
+        $VolumeText += (Get-SDLocalizedString -Key "TextReport.Messages.NoStorageVolumes" -Localization $Localization) + "`n"
     }
 
-    $NetworkText = "[Réseau]`n"
-    if (@($Networks).Count -gt 0) {
-        $NetworkUp = $Networks | Where-Object { $_.InterfaceStatus -eq 'Up'}
+    $NetworkText = "[$(Get-SDLocalizedString -Key 'TextReport.Sections.Network' -Localization $Localization)]`n"
+
+    $NetworkUp = @(
+        $Networks | Where-Object { $_.InterfaceStatus -eq 'Up' }
+    )
+
+    if ($NetworkUp.Count -gt 0) {
         foreach ($Network in $NetworkUp) {
             $NetworkText += @"
-Interface active                : $($Network.InterfaceName)
-Adresse IPv4                    : $($Network.InterfaceIPV4Address)
-Passerelle                      : $($Network.InterfaceDefaultGateway)`n`n
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key 'TextReport.Labels.ActiveInterface' -Localization $Localization) -Value $Network.InterfaceName -Width 32)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key 'TextReport.Labels.IPv4Address' -Localization $Localization) -Value $Network.InterfaceIPV4Address -Width 32)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key 'TextReport.Labels.Gateway' -Localization $Localization) -Value $Network.InterfaceDefaultGateway -Width 32)`n`n
 "@
         }
-    } else { $NetworkText += "Aucune interface réseau active détectée.`n`n" }
-    $InternetMess =     if ($Diagnostic.Connectivity.Internet.Reachable -eq $true) { 'Destination externe accessible' } 
-                        elseif ($Diagnostic.Connectivity.Internet.Reachable -eq $false) { 'Aucune réponse ICMP' }
-                        else { 'Test indisponible' }
-    $DnsMess =          if ($Diagnostic.Connectivity.DNS.ResolutionSucceeded -eq $true) { 'Résolution réussie' } 
-                        elseif ($Diagnostic.Connectivity.DNS.ResolutionSucceeded -eq $false) { 'Échec de résolution' }
-                        else { 'Test indisponible' } 
+    } else { 
+            $NetworkText += (Get-SDLocalizedString -Key 'TextReport.Messages.NoActiveInterfaces' -Localization $Localization) + "`n`n"
+    }
+    $InternetMess =     if ($Diagnostic.Connectivity.Internet.Reachable -eq $true) { Get-SDLocalizedString -Key 'TextReport.Messages.InternetReachable' -Localization $Localization } 
+                        elseif ($Diagnostic.Connectivity.Internet.Reachable -eq $false) { Get-SDLocalizedString -Key 'TextReport.Messages.InternetUnreachable' -Localization $Localization }
+                        else { Get-SDLocalizedString -Key 'TextReport.Messages.TestUnavailable' -Localization $Localization }
+    $DnsMess =          if ($Diagnostic.Connectivity.DNS.ResolutionSucceeded -eq $true) { Get-SDLocalizedString -Key 'TextReport.Messages.DNSResolved' -Localization $Localization } 
+                        elseif ($Diagnostic.Connectivity.DNS.ResolutionSucceeded -eq $false) { Get-SDLocalizedString -Key 'TextReport.Messages.DNSFailed' -Localization $Localization }
+                        else { Get-SDLocalizedString -Key 'TextReport.Messages.TestUnavailable' -Localization $Localization } 
     
     $NetworkText += @"
-Connectivité Internet           : $($InternetMess)
-Résolution DNS                  : $($DnsMess)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key 'TextReport.Labels.InternetConnectivity' -Localization $Localization) -Value $InternetMess -Width 32)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key 'TextReport.Labels.DNSResolution' -Localization $Localization) -Value $DnsMess -Width 32)
 "@
     $Text = @"
-INFORMATIONS TECHNIQUES
+$(Get-SDLocalizedString -Key "TextReport.Sections.Technical" -Localization $Localization)
 ========================================
-[Système]
-Modèle                  : $($System.Model)
-Architecture            : $($System.Architecture)
-Build Windows           : $($System.WindowsBuild)
-Temps de fonctionnement : $(Format-SDDuration -Value $System.UpTime)
+[$(Get-SDLocalizedString -Key "TextReport.Sections.System" -Localization $Localization)]
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.Model" -Localization $Localization) -Value $System.Model)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.Architecture" -Localization $Localization) -Value $System.Architecture)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.WindowsBuild" -Localization $Localization) -Value $System.WindowsBuild)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.UpTime" -Localization $Localization) -Value (Format-SDDuration -Value $System.UpTime -Localization $Localization))
 
-[Matériel]
-Processeur              : $($Hardware.ProcessorName)
-Mémoire totale          : $(Format-SDSize -Value $Hardware.TotalMemory)
-Mémoire utilisée        : $(Format-SDSize -Value $Hardware.UsedMemory) ($(Format-SDPercentage -Value $Hardware.UsedMemoryPercentage))
+[$(Get-SDLocalizedString -Key "TextReport.Sections.Hardware" -Localization $Localization)]
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.Processor" -Localization $Localization) -Value $Hardware.ProcessorName)
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.TotalMemory" -Localization $Localization) -Value (Format-SDSize -Value $Hardware.TotalMemory -Localization $Localization))
+$(Format-SDTextLine -Label (Get-SDLocalizedString -Key "TextReport.Labels.UsedMemory" -Localization $Localization) -Value "$(Format-SDSize -Value $Hardware.UsedMemory -Localization $Localization) ($(Format-SDPercentage -Value $Hardware.UsedMemoryPercentage -Localization $Localization))")
 
 $VolumeText
 
@@ -144,3 +157,19 @@ $NetworkText
     $Text
 }
 
+function Format-SDTextLine {
+    param (
+        [string]$Label,
+        $Value,
+        [int]$Width = 24
+    )
+
+    # Gestion des valeurs absentes
+    if ([string]::IsNullOrWhiteSpace([string]$Value)) {
+        $Value = "—"
+    }
+
+    $Characters = "{0, -$Width} : {1}" -f $Label, $Value 
+
+    return $Characters
+}

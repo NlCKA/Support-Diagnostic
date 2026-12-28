@@ -1,4 +1,7 @@
 function Get-SDNetworkInfo {
+    param (
+        [PSCustomObject]$Localization = (Get-SDLocalization)
+    )
     $NetAdapterInfo = $null
     $DefaultRoutes = $null  
     $AdapterCollectionSucceeded = $false
@@ -9,7 +12,10 @@ function Get-SDNetworkInfo {
         $AdapterCollectionSucceeded = $true
     }
     catch {
-        Write-Warning "Impossible de recuperer les informations de l'adaptateur réseau : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.NetworkAdaptersFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     try {
         $DefaultRoutes = @(
@@ -19,7 +25,10 @@ function Get-SDNetworkInfo {
         $RouteCollectionSucceeded = $true
     }
     catch {
-        Write-Warning "Impossible de recuperer les information des routes par defaut : $($_.Exception.Message)"
+        Write-SDLocalizedWarning `
+            -Key 'Collectors.DefaultRoutesFailed' `
+            -Localization $Localization `
+            -Arguments @($_.Exception.Message)
     }
     
 
@@ -32,20 +41,29 @@ function Get-SDNetworkInfo {
                 $DNSInfo = Get-DnsClientServerAddress -InterfaceIndex $Adapter.ifIndex -AddressFamily "IPv4"  -ErrorAction Stop
             }
             catch {
-                Write-Warning "Impossible de recuperer les informations DNS : $($_.Exception.Message)"
+                Write-SDLocalizedWarning `
+                    -Key 'Collectors.DNSFailed' `
+                    -Localization $Localization `
+                    -Arguments @($_.Exception.Message)
             }
             try {
                 
                 $IPConfig = Get-NetIPConfiguration -InterfaceIndex $Adapter.ifIndex -ErrorAction Stop
             }
             catch {
-                Write-Warning "Impossible de recuperer les informations de l'interface : $($_.Exception.Message)"
+                Write-SDLocalizedWarning `
+                    -Key 'Collectors.NetworkInterfaceFailed' `
+                    -Localization $Localization `
+                    -Arguments @($_.Exception.Message)
             }
             try {
                 $DHCPInfo = Get-NetIPInterface -AddressFamily IPv4 -InterfaceIndex $Adapter.ifIndex -ErrorAction Stop
             }
             catch {
-                Write-Warning "Impossible de recuperer les informations DHCP : $($_.Exception.Message)"
+                Write-SDLocalizedWarning `
+                    -Key 'Collectors.DHCPFailed' `
+                    -Localization $Localization `
+                    -Arguments @($_.Exception.Message)
             }
             $interfaceRoutes = @(
                 $DefaultRoutes | Where-Object {

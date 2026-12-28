@@ -1,6 +1,7 @@
 ﻿$ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\..\Output\Formatting.ps1"
+. "$PSScriptRoot\..\Localization\Localization.ps1"
 . "$PSScriptRoot\TestHelpers.ps1"
 
 # Test 1: Storage sizes

@@ -70,7 +70,8 @@ function Invoke-SDICMPTest {
 function Get-SDGatewayConnectivity {
     param (
         [Parameter(Mandatory)]$NetworkInfo,
-        [ValidateRange(1, 10)][int]$PacketsSent = 2
+        [ValidateRange(1, 10)][int]$PacketsSent = 2,
+        [ValidateRange(100, 10000)][int]$Timeout = 1000
     )
 
     $ActiveAdapters = @(
@@ -85,7 +86,8 @@ function Get-SDGatewayConnectivity {
     foreach ($Adapter in $ActiveAdapters) {
         $Result = Invoke-SDICMPTest `
             -Destination $Adapter.InterfaceDefaultGateway `
-            -PacketsSent $PacketsSent
+            -PacketsSent $PacketsSent `
+            -Timeout $Timeout
 
         [PSCustomObject]@{
             InterfaceName           = $Adapter.InterfaceName
@@ -105,12 +107,15 @@ function Get-SDGatewayConnectivity {
 function Get-SDInternetConnectivity {
     param (
         [Parameter(Mandatory)][string]$Destination,
-        [ValidateRange(1, 10)][int]$PacketsSent = 2
+        [ValidateRange(1, 10)][int]$PacketsSent = 2,
+        [ValidateRange(100, 10000)][int]$Timeout = 1000
+
     )
 
     Invoke-SDICMPTest `
         -Destination $Destination `
-        -PacketsSent $PacketsSent
+        -PacketsSent $PacketsSent `
+        -Timeout $Timeout
 }
 
 

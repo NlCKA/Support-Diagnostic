@@ -2,86 +2,76 @@
     param (
         $Diagnostic,
         [ValidateSet("Summary", "Detailed")]
-        [string]$ViewMode = "Detailed"
+        [string]$ViewMode = "Detailed",
+        [PSCustomObject]$Localization = (Get-SDLocalization)
     )
     $Analysis = $Diagnostic.Analysis
 
-    $UpTime = Format-SDDuration -Value $Diagnostic.System.UpTime
+    $UpTime = Format-SDDuration -Value $Diagnostic.System.UpTime -Localization $Localization
 
-    Write-Host("SUPPORT DIAGNOSTIC — V1")
+    Write-Host "SUPPORT DIAGNOSTIC — v$(Get-SDVersion)"
     Write-Host("─────────────────────────────────")
 
-    Write-Host("`n[SYNTHESE]")
+    Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.Summary' -Localization $Localization)]"
     $Summary = Get-SDDiagnosticSummary -Analysis $Analysis
-    Write-SDDiagnosticSummary -Summary $Summary
+    Write-SDDiagnosticSummary -Summary $Summary -Localization $Localization
 
-    Write-Host("`n[SYSTEME]")
-    Write-SDConsoleLine -Label "Poste" -Value $Diagnostic.System.ComputerName
-    Write-SDConsoleLine -Label "Windows" -Value $Diagnostic.System.WindowsName
-    Write-SDConsoleLine -Label "Constructeur" -Value $Diagnostic.System.Manufacturer
-    Write-SDConsoleLine -Label "UpTime" -Value $UpTime
+    Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.System' -Localization $Localization)]"
+    Write-SDConsoleLine `
+        -Label (Get-SDLocalizedString -Key 'Console.Labels.ComputerName' -Localization $Localization) `
+        -Value $Diagnostic.System.ComputerName
+    Write-SDConsoleLine `
+        -Label (Get-SDLocalizedString -Key 'Console.Labels.Windows' -Localization $Localization) `
+        -Value $Diagnostic.System.WindowsName
+    Write-SDConsoleLine `
+        -Label (Get-SDLocalizedString -Key 'Console.Labels.Manufacturer' -Localization $Localization) `
+        -Value $Diagnostic.System.Manufacturer
+    Write-SDConsoleLine `
+        -Label (Get-SDLocalizedString -Key 'Console.Labels.UpTime' -Localization $Localization) `
+        -Value $UpTime
 
 
-    Write-Host("`n[MATERIEL]")
+    Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.Hardware' -Localization $Localization)]"
     
     Write-SDAnalysisSection `
-        -Title "ANALYSE MEMOIRE" `
+        -Title (Get-SDLocalizedString -Key 'Console.Analysis.Memory' -Localization $Localization) `
         -Results @($Analysis.Memory) `
-        -ViewMode $ViewMode
+        -ViewMode $ViewMode `
+        -Localization $Localization
     
     Write-SDAnalysisSection `
-        -Title "STOCKAGE" `
+        -Title (Get-SDLocalizedString -Key 'Console.Analysis.Storage' -Localization $Localization) `
         -Results @($Analysis.Storage) `
-        -ViewMode $ViewMode
+        -ViewMode $ViewMode `
+        -Localization $Localization
 
-    Write-Host("`n[SERVICES WINDOWS]")
+    Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.Services' -Localization $Localization)]"
 
     Write-SDAnalysisSection `
-        -Title "ANALYSE SERVICES" `
+        -Title (Get-SDLocalizedString -Key 'Console.Analysis.Services' -Localization $Localization) `
         -Results @($Analysis.Services) `
-        -ViewMode $ViewMode
+        -ViewMode $ViewMode `
+        -Localization $Localization
 
-    Write-Host("`n[RESEAU]")
+    Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.Network' -Localization $Localization)]"
     
     Write-SDAnalysisSection `
-        -Title "ANALYSE RESEAU" `
+        -Title (Get-SDLocalizedString -Key 'Console.Analysis.Network' -Localization $Localization) `
         -Results @($Analysis.Network) `
-        -ViewMode $ViewMode
+        -ViewMode $ViewMode `
+        -Localization $Localization
     
     Write-SDAnalysisSection `
-        -Title "CONNECTIVITÉ RÉSEAU" `
-        -Result @($Analysis.Connectivity) `
-        -ViewMode $ViewMode
+        -Title (Get-SDLocalizedString -Key 'Console.Analysis.Connectivity' -Localization $Localization) `
+        -Results @($Analysis.Connectivity) `
+        -ViewMode $ViewMode `
+        -Localization $Localization
 
-    Write-Host("`n[JOURNAUX D'EVENEMENTS]")
+    Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.EventLogs' -Localization $Localization)]"
+
     Write-SDAnalysisSection `
-        -Title "ANALYSE EVENEMENTS" `
-        -Results @($Analysis.Event)
-
-    # $Adapters = $Diagnostic.Network.Adapters | Sort-Object -Property InterfaceIndex
-    # foreach($Adapter in $Adapters) {
-    #     # if ($null -ne $Adapter.InterfaceIPPrefixLength -and
-    #     #     $null -ne $Adapter.InterfaceIPV4Address) {
-    #     #     $IPv4 = "$($Adapter.InterfaceIPV4Address)/$($Adapter.InterfaceIPPrefixLength)"
-    #     # } else {
-    #     #     $IPv4 = "Indisponible"
-    #     # }
-    #     if ($null -ne $Adapter.InterfaceDefaultGateway) {
-    #         $Gateway = $Adapter.InterfaceDefaultGateway
-    #     } else {
-    #         $Gateway = "Aucune"
-    #     }
-    #     if (@($Adapter.InterfaceDNSServers).Count -ne 0) {
-    #         $DNS = $Adapter.InterfaceDNSServers -join ", "
-    #     } else {
-    #         $DNS = "Aucun serveur configuré"
-    #     }
-
-
-    #     Write-Host("$($Adapter.InterfaceName) ($($Adapter.InterfaceStatus))")
-    #     Write-SDConsoleLine -Label "    IPv4"  -Value $IPv4
-    #     Write-SDConsoleLine -Label "    Passerelle" -Value "$($Gateway)"
-    #     Write-SDConsoleLine -Label "    DNS" -Value "$($DNS)"
-    #     Write-SDConsoleLine -Label "    DHCP" -Value "$($Adapter.InterfaceDHCPStatus)"
-    # }
+        -Title (Get-SDLocalizedString -Key 'Console.Analysis.EventLogs' -Localization $Localization) `
+        -Results @($Analysis.Event) `
+        -ViewMode $ViewMode `
+        -Localization $Localization
 }

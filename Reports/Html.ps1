@@ -5,19 +5,40 @@
 
         [Parameter(Mandatory=$true)]
         [string]$Path,
-        [switch]$Open
+        [switch]$Open,
+
+        [pscustomobject]$Localization = (Get-SDLocalization),
+
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
 
     )
 
     try {
-        $Html = Format-SDHtmlReport -Diagnostic $Diagnostic -ErrorAction Stop
-        $Html | Set-Content -Encoding UTF8 -Path $Path -ErrorAction Stop
+        $Html = Format-SDHtmlReport -Diagnostic $Diagnostic -Localization $Localization -Theme $Theme -ErrorAction Stop
     }
     catch {
-        throw "Impossible d'exporter le rapport HTML : $($_.Exception.Message)"
+        $Message = Get-SDLocalizedString -Key 'HtmlReport.Export.GenerationFailed' -Localization $Localization
+        throw "${Message} : $($_.Exception.Message)"
+    }
+    try {
+        $Html | Set-Content -Encoding UTF8 -LiteralPath $Path -ErrorAction Stop
+    }
+    catch {
+        $Message = Get-SDLocalizedString -Key 'HtmlReport.Export.SaveFailed' -Localization $Localization
+        throw "${Message} : $($_.Exception.Message)"
     }
 
+    $Message = Get-SDLocalizedString -Key 'HtmlReport.Export.SaveSucceeded' -Localization $Localization
+    Write-Host "${Message} : $Path" -ForegroundColor Green
+
     if ($Open) {
-        Invoke-Item -LiteralPath $Path
+        try {
+            Invoke-Item -LiteralPath $Path -ErrorAction Stop
+        }
+        catch {
+            $Message = Get-SDLocalizedString -Key 'HtmlReport.Export.OpenFailed' -Localization $Localization
+            throw "${Message} : $($_.Exception.Message)"
+        }
     }
 }
