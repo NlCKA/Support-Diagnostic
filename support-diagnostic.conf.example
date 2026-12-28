@@ -1,0 +1,90 @@
+# ========================================
+# Support Diagnostic - User Configuration
+# ========================================
+#
+# Copy this file to support-diagnostic.conf
+# to customize Support Diagnostic.
+#
+# Uncomment the settings you want to override.
+# Unspecified settings use the built-in defaults.
+
+[General]
+
+# Report language: Auto, en-US, fr-FR
+# Auto uses the Windows UI language.
+# Unsupported system languages fall back to English.
+# Language = Auto
+
+
+[Memory]
+
+# RAM usage thresholds (%).
+# WarningThreshold = 80
+# ErrorThreshold = 95
+
+
+[Storage]
+
+# Available disk space thresholds (%).
+# WarningThreshold must be greater than ErrorThreshold.
+# WarningThreshold = 20
+# ErrorThreshold = 10
+
+
+[Network]
+
+# Destination used for Internet connectivity testing.
+# InternetDestination = 1.1.1.1
+
+# Domain used for DNS resolution testing.
+# DNSDomain = example.com
+
+# Number of ICMP requests (1-10).
+# PingCount = 2
+
+# Timeout per ICMP request in milliseconds.
+# PingTimeout = 1000
+
+# ICMP latency thresholds in milliseconds.
+# LatencyWarningThreshold = 150
+# LatencyErrorThreshold = 500
+
+
+[EventLogs]
+
+# Event collection period in hours (1-168).
+# Hours = 24
+
+# Minimum occurrences for recurring event detection.
+# RecurringEventThreshold = 5
+
+# Windows event levels: 1 = Critical, 2 = Error.
+# Levels = 1, 2
+
+# Comma-separated Windows event log names.
+# LogNames = System, Application
+
+
+[Services]
+
+# Comma-separated Windows service names to monitor.
+# MonitoredServices = Dhcp, Dnscache, Spooler, EventLog, wuauserv, Winmgmt, BITS
+
+
+[Reporting]
+
+# Console presentation: Detailed or Summary.
+# ViewMode = Detailed
+
+# Export formats: Html, Json, Txt.
+# Leave empty to disable automatic exports.
+# OutputFormats =
+
+# Report destination directory.
+# OutputPath = .
+
+# Automatically open the generated HTML report.
+# OpenReport = false
+
+# Default HTML report theme: Auto, Light, Dark.
+# Theme = Auto
