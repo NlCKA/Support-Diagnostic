@@ -3,16 +3,17 @@ const tabPanels = document.querySelectorAll(".tab-panel");
 const themeButtons = document.querySelectorAll(".theme-button");
 const htmlElement = document.documentElement;
 const systemTheme = window.matchMedia("(prefers-color-scheme: light)");
-const themeStorageKey = "sd-report-theme";
 const availableThemes = ["light", "dark", "auto"];
 
 const translations = {
-    panelNotFound: htmlElement.dataset.panelNotFound,
-    themeSaveFailed: htmlElement.dataset.themeSaveFailed,
-    themeLoadFailed: htmlElement.dataset.themeLoadFailed
+    panelNotFound: htmlElement.dataset.panelNotFound
 };
 
-let currentTheme = getSavedTheme();
+const initialTheme = htmlElement.dataset.initialTheme;
+
+let currentTheme = availableThemes.includes(initialTheme)
+    ? initialTheme
+    : "auto";
 
 applyTheme(currentTheme);
 updateThemeButtons(currentTheme);
@@ -47,7 +48,6 @@ themeButtons.forEach(button => {
         currentTheme = e.currentTarget.dataset.theme;
 
         applyTheme(currentTheme);
-        saveTheme(currentTheme);
         updateThemeButtons(currentTheme);
     });
 });
@@ -72,28 +72,6 @@ function applyTheme(theme) {
     }
 
     htmlElement.dataset.theme = changeValue;
-}
-
-function saveTheme(theme) {
-    try {
-        localStorage.setItem(themeStorageKey, theme);
-    } catch (error) {
-        console.warn(translations.themeSaveFailed, error);
-    }
-}
-
-function getSavedTheme() {
-    try {
-        const savedTheme = localStorage.getItem(themeStorageKey);
-
-        if (availableThemes.includes(savedTheme)) {
-            return savedTheme;
-        }
-    } catch (error) {
-        console.warn(translations.themeLoadFailed, error);
-    }
-
-    return "auto";
 }
 
 function updateThemeButtons(theme) {

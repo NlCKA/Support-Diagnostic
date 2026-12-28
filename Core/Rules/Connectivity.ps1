@@ -77,7 +77,13 @@ function Invoke-SDConnectivityAnalysis {
     param (
         [array]$GatewayConnectivity,
         [PSCustomObject]$InternetConnectivity,
-        [PSCustomObject]$DNSConnectivity
+        [PSCustomObject]$DNSConnectivity,
+
+        [Parameter(Mandatory)]
+        [double]$LatencyWarningThreshold,
+
+        [Parameter(Mandatory)]
+        [double]$LatencyErrorThreshold
     )
 
     if ($GatewayConnectivity.Count -eq 0) {
@@ -96,10 +102,13 @@ function Invoke-SDConnectivityAnalysis {
                 -Result $Gateway `
                 -ID "CONNECTIVITY_GATEWAY" `
                 -Target $Gateway.InterfaceName
+
             Test-SDICMPLatencyRule `
                 -Result $Gateway `
                 -ID "CONNECTIVITY_GATEWAY_LATENCY" `
-                -Target $Gateway.InterfaceName
+                -Target $Gateway.InterfaceName `
+                -WarningThreshold $LatencyWarningThreshold `
+                -ErrorThreshold $LatencyErrorThreshold
         }
     }
 
@@ -110,7 +119,9 @@ function Invoke-SDConnectivityAnalysis {
     Test-SDICMPLatencyRule `
         -Result $InternetConnectivity `
         -ID "CONNECTIVITY_INTERNET_LATENCY" `
-        -Target "Internet"
+        -Target "Internet" `
+        -WarningThreshold $LatencyWarningThreshold `
+        -ErrorThreshold $LatencyErrorThreshold
 
     Test-SDDNSConnectivityRule -Result $DNSConnectivity
 }
@@ -120,7 +131,11 @@ function Test-SDICMPLatencyRule {
         [PSCustomObject]$Result,
         [string]$ID,
         [string]$Target,
+
+        [Parameter(Mandatory)]
         [double]$WarningThreshold = 150,
+
+        [Parameter(Mandatory)]
         [double]$ErrorThreshold = 500
     )
     if (

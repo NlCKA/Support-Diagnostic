@@ -1,6 +1,16 @@
 function Get-SDServiceInfo {
     param (
-        [PSCustomObject]$Localization = (Get-SDLocalization)
+        [PSCustomObject]$Localization = (Get-SDLocalization),
+        [string[]]$MonitoredServices = @(
+        "Dhcp",
+        "Dnscache",
+        "Spooler",
+        "EventLog",
+        "wuauserv",
+        "WlanSvc",
+        "Winmgmt",
+        "BITS"
+    )
     )
     $Services = $null
     try {
@@ -14,16 +24,6 @@ function Get-SDServiceInfo {
             -Arguments @($_.Exception.Message)
         $CollectionSucceed = $false
     }
-    $MonitoredServices = @(
-        "Dhcp",
-        "Dnscache",
-        "Spooler",
-        "EventLog",
-        "wuauserv",
-        "WlanSvc",
-        "Winmgmt",
-        "BITS"
-    )
 
     $AllServices = @(if ($CollectionSucceed) {
         @(foreach ($Service in $MonitoredServices) {

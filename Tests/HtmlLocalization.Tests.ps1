@@ -310,16 +310,19 @@ function New-HtmlMockDiagnostic {
 function Invoke-HtmlTestGeneration {
     param (
         [PSCustomObject]$Diagnostic,
-        [PSCustomObject]$Localization
+        [PSCustomObject]$Localization,
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
     )
 
     & (Get-Module SupportDiagnostic) {
-        param ($Diagnostic, $Localization)
+        param ($Diagnostic, $Localization, $Theme)
 
         Format-SDHtmlReport `
             -Diagnostic $Diagnostic `
-            -Localization $Localization
-    } $Diagnostic $Localization
+            -Localization $Localization `
+            -Theme $Theme
+    } $Diagnostic $Localization $Theme
 }
 
 function Get-HtmlEncodedText {
@@ -464,7 +467,9 @@ foreach ($Report in @(
     Assert-HtmlContains "$Language light theme" $Html 'data-theme="light"'
     Assert-HtmlContains "$Language dark theme" $Html 'data-theme="dark"'
     Assert-HtmlContains "$Language auto theme" $Html 'data-theme="auto"'
-    Assert-HtmlContains "$Language theme storage key" $Html 'sd-report-theme'
+    Assert-HtmlContains "$Language default initial theme" $Html 'data-initial-theme="auto"'
+    Assert-HtmlNotContains "$Language obsolete theme storage key removed" $Html 'sd-report-theme'
+    Assert-HtmlNotContains "$Language localStorage not used" $Html 'localStorage'
 }
 
 
@@ -787,8 +792,6 @@ Assert-HtmlContains 'EN analysis event count' $EnglishHtml '2 events'
 
 $JavaScriptTranslations = @{
     'data-panel-not-found' = 'HtmlReport.JavaScript.PanelNotFound'
-    'data-theme-save-failed' = 'HtmlReport.JavaScript.ThemeSaveFailed'
-    'data-theme-load-failed' = 'HtmlReport.JavaScript.ThemeLoadFailed'
 }
 
 foreach ($Attribute in $JavaScriptTranslations.Keys) {
@@ -824,15 +827,31 @@ Assert-HtmlContains `
     $EnglishHtml `
     'translations.panelNotFound.replace'
 
-Assert-HtmlContains `
-    'JavaScript theme save translation usage' `
-    $EnglishHtml `
-    'console.warn(translations.themeSaveFailed'
+foreach ($Report in @(
+    @{ Language = 'FR'; Html = $FrenchHtml }
+    @{ Language = 'EN'; Html = $EnglishHtml }
+)) {
+    $Language = $Report.Language
+    $Html = $Report.Html
 
-Assert-HtmlContains `
-    'JavaScript theme load translation usage' `
-    $EnglishHtml `
-    'console.warn(translations.themeLoadFailed'
+    Assert-HtmlContains "$Language reads initial theme" $Html 'htmlElement.dataset.initialTheme'
+    Assert-HtmlContains "$Language validates initial theme" $Html 'availableThemes.includes(initialTheme)'
+    Assert-HtmlContains "$Language initializes fallback to auto" $Html ': "auto"'
+    Assert-HtmlContains "$Language updates theme buttons" $Html 'updateThemeButtons(currentTheme)'
+    Assert-HtmlContains "$Language applies selected theme" $Html 'applyTheme(currentTheme)'
+    Assert-HtmlNotContains "$Language no old save error attribute" $Html 'data-theme-save-failed'
+    Assert-HtmlNotContains "$Language no old load error attribute" $Html 'data-theme-load-failed'
+}
+
+foreach ($Localization in @($French, $English)) {
+    foreach ($Theme in @('Auto', 'Light', 'Dark', 'dArK')) {
+        $ThemeHtml = Invoke-HtmlTestGeneration -Diagnostic $Diagnostic -Localization $Localization -Theme $Theme
+        $ExpectedTheme = 'data-initial-theme="{0}"' -f $Theme.ToLowerInvariant()
+
+        Assert-HtmlContains "$($Localization.Language) configured theme $Theme" $ThemeHtml $ExpectedTheme
+        Assert-HtmlTest "$($Localization.Language) theme placeholder resolved ($Theme)" $false ($ThemeHtml -match '\{\{[^{}]+\}\}')
+    }
+}
 
 Assert-HtmlNotContains `
     'JavaScript hardcoded French panel error' `
@@ -970,7 +989,8 @@ try {
             Export-SDHtmlReport `
                 -Diagnostic $Diagnostic `
                 -Path $Path `
-                -Localization $Localization
+                -Localization $Localization `
+                -Theme 'Dark'
         } $Diagnostic $ExportPath $Localization 6>&1
 
         Assert-HtmlTest `
@@ -992,6 +1012,8 @@ try {
             "$Language exported report placeholders" `
             $false `
             ($ExportedHtml -match '\{\{[^{}]+\}\}')
+
+        Assert-HtmlContains "$Language exported report theme" $ExportedHtml 'data-initial-theme="dark"'
 
         $SuccessMessage = Get-SDLocalizedString `
             -Key 'HtmlReport.Export.SaveSucceeded' `

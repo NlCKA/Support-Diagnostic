@@ -112,11 +112,36 @@ try {
         -Destination $TemporaryRoot `
         -Recurse
 
+    Copy-Item `
+        -LiteralPath "$ProjectRoot\Configuration" `
+        -Destination $TemporaryRoot `
+        -Recurse
+
+    # Keep test configuration isolated from the real user's .conf.
+    $TemporaryConfig = Join-Path $TemporaryRoot 'support-diagnostic.conf'
+    $BaseConfig = @'
+[General]
+Language = Auto
+
+[Reporting]
+ViewMode = Detailed
+OpenReport = false
+OutputFormats =
+OutputPath = .
+Theme = Auto
+'@
+
+    Set-Content -LiteralPath $TemporaryConfig -Value $BaseConfig -Encoding UTF8
+
     # Mock diagnostic and presentation functions.
     # Real localization functions are preserved.
 
     $MockModule = @'
 . "$PSScriptRoot\Localization\Localization.ps1"
+. "$PSScriptRoot\Configuration\Parser.ps1"
+. "$PSScriptRoot\Configuration\Schema.ps1"
+. "$PSScriptRoot\Configuration\Validation.ps1"
+. "$PSScriptRoot\Configuration\Configuration.ps1"
 
 function Get-UICulture {
     [System.Globalization.CultureInfo]::GetCultureInfo(
@@ -125,10 +150,18 @@ function Get-UICulture {
 }
 
 function Invoke-SDDiagnostic {
+    [CmdletBinding()]
+    param(
+        $Localization,
+        [hashtable]$Configuration
+    )
+
     $global:SDTestCalls.Add(
         [PSCustomObject]@{
             Function = 'Invoke-SDDiagnostic'
-            Language = $null
+            Language = $Localization.Language
+            FallbackLanguage = $Localization.FallbackLanguage
+            ConfigTheme = $Configuration.Reporting.Theme
         }
     )
 
@@ -147,6 +180,7 @@ function Show-SDDiagnostic {
     $global:SDTestCalls.Add(
         [PSCustomObject]@{
             Function = 'Show-SDDiagnostic'
+            ViewMode = $ViewMode
             Language = $Localization.Language
             FallbackLanguage = $Localization.FallbackLanguage
         }
@@ -164,6 +198,7 @@ function Export-SDJsonReport {
     $global:SDTestCalls.Add(
         [PSCustomObject]@{
             Function = 'Export-SDJsonReport'
+            Path = $Path
             Language = $Localization.Language
             FallbackLanguage = $Localization.FallbackLanguage
         }
@@ -181,6 +216,7 @@ function Export-SDTextReport {
     $global:SDTestCalls.Add(
         [PSCustomObject]@{
             Function = 'Export-SDTextReport'
+            Path = $Path
             Language = $Localization.Language
             FallbackLanguage = $Localization.FallbackLanguage
         }
@@ -193,12 +229,16 @@ function Export-SDHtmlReport {
         $Diagnostic,
         $Path,
         $Localization,
-        [switch]$Open
+        [switch]$Open,
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
     )
 
     $global:SDTestCalls.Add(
         [PSCustomObject]@{
             Function = 'Export-SDHtmlReport'
+            Path = $Path
+            Theme = $Theme
             Language = $Localization.Language
             FallbackLanguage = $Localization.FallbackLanguage
             Open = $Open.IsPresent
@@ -215,6 +255,7 @@ Export-ModuleMember -Function @(
     'Get-SDAvailableLanguages'
     'Get-SDLocalization'
     'Get-SDLocalizedString'
+    'Get-SDConfiguration'
     'Invoke-SDDiagnostic'
     'Show-SDDiagnostic'
     'Export-SDJsonReport'
@@ -262,6 +303,7 @@ Export-ModuleMember -Function @(
     )
 
     $ExpectedFunctions = @(
+        'Invoke-SDDiagnostic'
         'Show-SDDiagnostic'
         'Export-SDJsonReport'
         'Export-SDTextReport'
@@ -334,6 +376,100 @@ Export-ModuleMember -Function @(
         } else {
             $Failed++
         }
+    }
+
+    # --------------------------------------------------
+    # Reporting configuration and explicit CLI overrides
+
+    $ConfiguredOutputPath = Join-Path $TemporaryRoot 'configured-reports'
+    $ExplicitOutputPath = Join-Path $TemporaryRoot 'explicit-reports'
+
+    $ReportingConfig = @"
+[General]
+Language = en-US
+
+[Reporting]
+ViewMode = Summary
+OpenReport = true
+OutputFormats = Html, Json
+OutputPath = $ConfiguredOutputPath
+Theme = Dark
+"@
+
+    Set-Content -LiteralPath $TemporaryConfig -Value $ReportingConfig -Encoding UTF8
+
+    $ReportingCases = @(
+        @{
+            Name = 'Configured reporting'
+            Parameters = @{}
+            ExpectedFormats = 'Export-SDHtmlReport,Export-SDJsonReport'
+            ExpectedPath = $ConfiguredOutputPath
+            ExpectedOpen = $true
+            ExpectedTheme = 'Dark'
+        }
+        @{
+            Name = 'Explicit TXT overrides configured formats'
+            Parameters = @{ OutputFormat = @('Txt'); OutputPath = $ExplicitOutputPath; ViewMode = 'Detailed' }
+            ExpectedFormats = 'Export-SDTextReport'
+            ExpectedPath = $ExplicitOutputPath
+            ExpectedOpen = $null
+            ExpectedTheme = $null
+        }
+        @{
+            Name = 'Explicit false OpenReport overrides configuration'
+            Parameters = @{ OutputFormat = @('Html'); OpenReport = $false }
+            ExpectedFormats = 'Export-SDHtmlReport'
+            ExpectedPath = $ConfiguredOutputPath
+            ExpectedOpen = $false
+            ExpectedTheme = 'Dark'
+        }
+    )
+
+    foreach ($Case in $ReportingCases) {
+        $global:SDTestCalls.Clear()
+        $Parameters = $Case.Parameters
+        & $TemporaryCLI @Parameters
+
+        $ExportCalls = @($global:SDTestCalls | Where-Object { $_.Function -like 'Export-SD*Report' })
+        $HtmlCalls = @($ExportCalls | Where-Object { $_.Function -eq 'Export-SDHtmlReport' })
+
+        $ShowCalls = @($global:SDTestCalls | Where-Object { $_.Function -eq 'Show-SDDiagnostic' })
+        $DiagnosticCalls = @($global:SDTestCalls | Where-Object { $_.Function -eq 'Invoke-SDDiagnostic' })
+        $ExpectedViewMode = if ($Parameters.ContainsKey('ViewMode')) { $Parameters.ViewMode } else { 'Summary' }
+
+        $ActualPaths = @($ExportCalls | ForEach-Object { Split-Path -Parent $_.Path } | Sort-Object -Unique)
+
+        $Checks = @(
+            @{ Name = 'view mode'; Expected = $ExpectedViewMode; Actual = $(if ($ShowCalls.Count -eq 1) { $ShowCalls[0].ViewMode }) }
+            @{ Name = 'configuration passed to diagnostic'; Expected = 'Dark'; Actual = $(if ($DiagnosticCalls.Count -eq 1) { $DiagnosticCalls[0].ConfigTheme }) }
+            @{ Name = 'formats'; Expected = $Case.ExpectedFormats; Actual = ($ExportCalls.Function -join ',') }
+            @{ Name = 'output path'; Expected = $Case.ExpectedPath; Actual = ($ActualPaths -join ',') }
+            @{ Name = 'HTML open switch'; Expected = $Case.ExpectedOpen; Actual = $(if ($HtmlCalls.Count -eq 1) { $HtmlCalls[0].Open }) }
+            @{ Name = 'HTML theme'; Expected = $Case.ExpectedTheme; Actual = $(if ($HtmlCalls.Count -eq 1) { $HtmlCalls[0].Theme }) }
+        )
+
+        foreach ($Check in $Checks) {
+            if (Assert-SDTestResult `
+                -TestName "$($Case.Name) - $($Check.Name)" `
+                -ExpectedResult $Check.Expected `
+                -ActualResult $Check.Actual) {
+                $Passed++
+            } else {
+                $Failed++
+            }
+        }
+    }
+
+    # Empty configured formats disable automatic exports.
+    Set-Content -LiteralPath $TemporaryConfig -Value $BaseConfig -Encoding UTF8
+    $global:SDTestCalls.Clear()
+    & $TemporaryCLI
+
+    $ExportCalls = @($global:SDTestCalls | Where-Object { $_.Function -like 'Export-SD*Report' })
+    if (Assert-SDTestResult -TestName 'Empty configured formats - no exports' -ExpectedResult 0 -ActualResult $ExportCalls.Count) {
+        $Passed++
+    } else {
+        $Failed++
     }
 
     # --------------------------------------------------

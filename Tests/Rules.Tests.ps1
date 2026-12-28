@@ -409,15 +409,20 @@ $EventCases = @(
 foreach ($Case in $EventCases) {
     $Rule = $Case.Rule
 
+    $RuleParameters = @{}
+    if ($Case.ID -eq "EVENT_RECURRING_ERROR") {
+        $RuleParameters.Threshold = 5
+    }
+
     foreach ($Detected in @($true, $false)) {
         if ($Detected) {
-            $ActualResult = & $Rule -Events $MockEvents
+            $ActualResult = & $Rule -Events $MockEvents @RuleParameters
             $ExpectedStatus = "Warning"
             $ExpectedCount = $Case.Count
             $Suffix = "Detected"
         }
         else {
-            $ActualResult = & $Rule -Events @()
+            $ActualResult = & $Rule -Events @() @RuleParameters
             $ExpectedStatus = "OK"
             $ExpectedCount = 0
             $Suffix = "NotDetected"
@@ -561,7 +566,9 @@ foreach ($Case in $ICMPCases) {
     $ActualResult = Test-SDICMPLatencyRule `
         -Result $MockResult `
         -ID "CONNECTIVITY_INTERNET_LATENCY" `
-        -Target "Internet"
+        -Target "Internet" `
+        -WarningThreshold 150 `
+        -ErrorThreshold 500
 
     Compare-SDTestResults `
         -TestName "Latency: $($Case.LatencyKey)" `
@@ -626,7 +633,9 @@ $MockDNS = [PSCustomObject]@{
 $ActualResults = @(Invoke-SDConnectivityAnalysis `
     -GatewayConnectivity @() `
     -InternetConnectivity $MockInternet `
-    -DNSConnectivity $MockDNS)
+    -DNSConnectivity $MockDNS `
+    -LatencyWarningThreshold 150 `
+    -LatencyErrorThreshold 500)
 
 if (-not (Assert-SDTestResult `
     -TestName "Connectivity without gateway result count" `
@@ -672,7 +681,9 @@ $MockGateway = [PSCustomObject]@{
 $ActualResults = @(Invoke-SDConnectivityAnalysis `
     -GatewayConnectivity @($MockGateway) `
     -InternetConnectivity $MockInternet `
-    -DNSConnectivity $MockDNS)
+    -DNSConnectivity $MockDNS `
+    -LatencyWarningThreshold 150 `
+    -LatencyErrorThreshold 500)
 
 if (-not (Assert-SDTestResult `
     -TestName "Connectivity with gateway result count" `
@@ -702,6 +713,197 @@ Compare-SDTestResults `
     -ActualResult $ActualResults[1]
 
 
+# Configuration propagation through analysis functions
+
+$ConfiguredHardware = [PSCustomObject]@{
+    VolumeCollectionSucceeded = $true
+    UsedMemoryPercentage = 85.0
+    Volumes = @(
+        [PSCustomObject]@{
+            VolumeLetter = "C"
+            VolumeFreeSpacePercent = 25.0
+        }
+        [PSCustomObject]@{
+            VolumeLetter = "D"
+            VolumeFreeSpacePercent = 15.0
+        }
+    )
+}
+
+$ConfiguredStorageResults = @(Invoke-SDStorageAnalysis `
+    -Hardware $ConfiguredHardware `
+    -WarningThreshold 30 `
+    -ErrorThreshold 20)
+
+if (-not (Assert-SDTestResult -TestName "Configured storage result count" -ExpectedResult 2 -ActualResult $ConfiguredStorageResults.Count)) {
+    throw "Invalid configured storage result count."
+}
+
+Compare-SDTestResults `
+    -TestName "Configured storage threshold changes C: to Warning" `
+    -ExpectedResult ([PSCustomObject]@{
+        ID = "STORAGE_FREE_SPACE"
+        Target = "C:"
+        Status = "Warning"
+        WarningThreshold = [double]30
+        ErrorThreshold = [double]20
+    }) `
+    -ActualResult $ConfiguredStorageResults[0]
+
+Compare-SDTestResults `
+    -TestName "Configured storage threshold changes D: to Error" `
+    -ExpectedResult ([PSCustomObject]@{
+        ID = "STORAGE_FREE_SPACE"
+        Target = "D:"
+        Status = "Error"
+        WarningThreshold = [double]30
+        ErrorThreshold = [double]20
+    }) `
+    -ActualResult $ConfiguredStorageResults[1]
+
+$ConfiguredMemoryResult = Invoke-SDMemoryAnalysis `
+    -Hardware $ConfiguredHardware `
+    -WarningThreshold 70 `
+    -ErrorThreshold 80
+
+Compare-SDTestResults `
+    -TestName "Configured memory threshold changes status to Error" `
+    -ExpectedResult ([PSCustomObject]@{
+        ID = "MEMORY_USED"
+        Status = "Error"
+        WarningThreshold = [double]70
+        ErrorThreshold = [double]80
+    }) `
+    -ActualResult $ConfiguredMemoryResult
+
+$ConfiguredGateway = [PSCustomObject]@{
+    InterfaceName = "Demo Ethernet"
+    Gateway = "192.0.2.1"
+    CollectionSucceeded = $true
+    Reachable = $true
+    PacketLossPercentage = 0
+    AverageResponseTime = 100
+}
+
+$ConfiguredInternet = [PSCustomObject]@{
+    CollectionSucceeded = $true
+    Reachable = $true
+    PacketLossPercentage = 0
+    AverageResponseTime = 200
+}
+
+$ConfiguredResults = @(Invoke-SDConnectivityAnalysis `
+    -GatewayConnectivity @($ConfiguredGateway) `
+    -InternetConnectivity $ConfiguredInternet `
+    -DNSConnectivity $MockDNS `
+    -LatencyWarningThreshold 50 `
+    -LatencyErrorThreshold 150)
+
+$GatewayLatency = $ConfiguredResults | Where-Object { $_.ID -eq "CONNECTIVITY_GATEWAY_LATENCY" }
+$InternetLatency = $ConfiguredResults | Where-Object { $_.ID -eq "CONNECTIVITY_INTERNET_LATENCY" }
+
+Compare-SDTestResults `
+    -TestName "Configured gateway latency" `
+    -ExpectedResult ([PSCustomObject]@{
+        Status = "Warning"
+        WarningThreshold = [double]50
+        ErrorThreshold = [double]150
+        MessageKey = "Rules.Connectivity.Latency.High"
+    }) `
+    -ActualResult $GatewayLatency
+
+Compare-SDTestResults `
+    -TestName "Configured Internet latency" `
+    -ExpectedResult ([PSCustomObject]@{
+        Status = "Error"
+        WarningThreshold = [double]50
+        ErrorThreshold = [double]150
+        MessageKey = "Rules.Connectivity.Latency.Critical"
+    }) `
+    -ActualResult $InternetLatency
+
+# Explicit inclusive ICMP latency boundaries, zero, and invalid threshold pairs.
+
+foreach ($Case in @(
+    @{ Value = 0; Warning = 10.0; Error = 20.0; Status = "OK" }
+    @{ Value = 9; Warning = 10.0; Error = 20.0; Status = "OK" }
+    @{ Value = 10; Warning = 10.0; Error = 20.0; Status = "Warning" }
+    @{ Value = 20; Warning = 10.0; Error = 20.0; Status = "Error" }
+    @{ Value = 0; Warning = 0.0; Error = 20.0; Status = "Warning" }
+)) {
+    $MockResult = [PSCustomObject]@{
+        CollectionSucceeded = $true
+        Reachable = $true
+        AverageResponseTime = $Case.Value
+    }
+
+    $Actual = Test-SDICMPLatencyRule -Result $MockResult `
+        -ID "CONNECTIVITY_INTERNET_LATENCY" -Target "Internet" `
+        -WarningThreshold $Case.Warning -ErrorThreshold $Case.Error
+
+    Compare-SDTestResults `
+        -TestName "Custom latency $($Case.Value) ms, thresholds $($Case.Warning)/$($Case.Error)" `
+        -ExpectedResult ([PSCustomObject]@{
+            Status = $Case.Status
+            WarningThreshold = [double]$Case.Warning
+            ErrorThreshold = [double]$Case.Error
+        }) `
+        -ActualResult $Actual
+}
+
+foreach ($Case in @(
+    @{ Warning = -1.0; Error = 20.0 }
+    @{ Warning = 20.0; Error = 20.0 }
+    @{ Warning = 30.0; Error = 20.0 }
+    @{ Warning = [double]::NaN; Error = 20.0 }
+    @{ Warning = 10.0; Error = [double]::PositiveInfinity }
+)) {
+    $Actual = $false
+    try {
+        $null = Test-SDICMPLatencyRule -Result $ConfiguredInternet `
+            -ID "CONNECTIVITY_INTERNET_LATENCY" -Target "Internet" `
+            -WarningThreshold $Case.Warning -ErrorThreshold $Case.Error
+    }
+    catch {
+        $Actual = $_.Exception.Message -eq "Invalid ICMP latency threshold configuration."
+    }
+
+    if (-not (Assert-SDTestResult `
+        -TestName "Reject invalid latency thresholds $($Case.Warning)/$($Case.Error)" `
+        -ExpectedResult $true -ActualResult $Actual)) {
+        throw "Invalid latency threshold validation."
+    }
+}
+
+# The recurrence threshold applies to the count of events within each group.
+
+$EventInfo = [PSCustomObject]@{
+    CollectionSucceeded = $true
+    Events = $MockEvents
+}
+
+foreach ($Case in @(
+    @{ Threshold = 5; Status = "Warning"; Count = 2 }
+    @{ Threshold = 6; Status = "Warning"; Count = 1 }
+    @{ Threshold = 7; Status = "OK"; Count = 0 }
+)) {
+    $ConfiguredEvents = @(Invoke-SDEventLogAnalysis `
+        -EventLogInfo $EventInfo `
+        -RecurringEventThreshold $Case.Threshold)
+
+    $Recurring = $ConfiguredEvents | Where-Object { $_.ID -eq "EVENT_RECURRING_ERROR" }
+
+    Compare-SDTestResults `
+        -TestName "Configured recurring event threshold $($Case.Threshold)" `
+        -ExpectedResult ([PSCustomObject]@{
+            Status = $Case.Status
+            Value = $Case.Count
+            Threshold = $Case.Threshold
+            Unit = "groups"
+        }) `
+        -ActualResult $Recurring
+}
+
 # Collection failures
 
 $CollectionCases = @(
@@ -712,6 +914,8 @@ $CollectionCases = @(
                 VolumeCollectionSucceeded = $false
                 Volumes = @()
             }
+            WarningThreshold = 20
+            ErrorThreshold = 10
         }
         ID = "STORAGE_COLLECTION"
         Target = "Stockage"
@@ -748,6 +952,7 @@ $CollectionCases = @(
                 CollectionSucceeded = $false
                 Events = @()
             }
+            RecurringEventThreshold = 5
         }
         ID = "EVENT_LOG_COLLECTION"
         Target = "Journaux d'événements"

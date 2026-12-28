@@ -1,14 +1,14 @@
 ﻿[CmdletBinding()]
 param(
     [ValidateSet('Detailed', 'Summary')]
-    [string]    $ViewMode = 'Detailed',
+    [string] $ViewMode = 'Detailed',
 
     [ValidateSet('Html', 'Json', 'Txt')]
-    [string[]]  $OutputFormat,
+    [string[]] $OutputFormat,
 
-    [string]    $OutputPath = ".",
+    [string] $OutputPath = ".",
 
-    [switch]    $OpenReport,
+    [switch] $OpenReport,
 
     [string] $Language
 )
@@ -20,6 +20,11 @@ $Configuration = Get-SDConfiguration
 if (-not $PSBoundParameters.ContainsKey('ViewMode')) {
     $ViewMode = $Configuration.Reporting.ViewMode
 }
+
+if (-not $PSBoundParameters.ContainsKey('OutputFormat')) {
+    $OutputFormat = $Configuration.Reporting.OutputFormats
+}
+
 if (-not $PSBoundParameters.ContainsKey('OpenReport') -and
     $OutputFormat -contains 'Html') {
     $OpenReport = $Configuration.Reporting.OpenReport
@@ -27,6 +32,10 @@ if (-not $PSBoundParameters.ContainsKey('OpenReport') -and
 
 if (-not $PSBoundParameters.ContainsKey('Language')) {
     $Language = $Configuration.General.Language
+}
+
+if (-not $PSBoundParameters.ContainsKey('OutputPath')) {
+    $OutputPath = $Configuration.Reporting.OutputPath
 }
 
 if ($Language -eq 'Auto') {
@@ -48,7 +57,10 @@ function Export-SDReports {
         [switch]$OpenReport,
 
         [parameter(Mandatory=$true)]
-        [pscustomObject]$Localization
+        [pscustomObject]$Localization,
+
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
     )
     $Date = $Diagnostic.StartedAt.ToString("yyyy-MM-dd_HH-mm-ss")
     $FileName = "diagnostic_${Date}" 
@@ -57,7 +69,7 @@ function Export-SDReports {
             switch ($Output) {
                 'Json' { Export-SDJsonReport -Diagnostic $Diagnostic -Path (Join-Path $OutputPath "$FileName.json") -Localization $Localization -ErrorAction Stop }
                 'Txt'  { Export-SDTextReport -Diagnostic $Diagnostic -Path (Join-Path $OutputPath "$FileName.txt") -Localization $Localization -ErrorAction Stop }
-                'Html' { Export-SDHtmlReport -Diagnostic $Diagnostic -Path (Join-Path $OutputPath "$FileName.html") -Localization $Localization -Open:$OpenReport  -ErrorAction Stop}
+                'Html' { Export-SDHtmlReport -Diagnostic $Diagnostic -Path (Join-Path $OutputPath "$FileName.html") -Localization $Localization -Open:$OpenReport -Theme $Theme -ErrorAction Stop}
             }
         }
         catch {
@@ -93,7 +105,13 @@ $Diagnostic = Invoke-SDDiagnostic -Localization $Localization -Configuration $Co
 Show-SDDiagnostic -Diagnostic $Diagnostic -ViewMode $ViewMode -Localization $Localization
 
 if ($OutputFormat) {
-    Export-SDReports -Diagnostic $Diagnostic -OutputFormat $OutputFormat -OutputPath $OutputPath -Localization $Localization -OpenReport:$OpenReport
+    Export-SDReports `
+        -Diagnostic $Diagnostic `
+        -OutputFormat $OutputFormat `
+        -OutputPath $OutputPath `
+        -Localization $Localization `
+        -OpenReport:$OpenReport `
+        -Theme $Configuration.Reporting.Theme
 }
 
 

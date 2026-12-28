@@ -7,12 +7,15 @@
         [string]$Path,
         [switch]$Open,
 
-        [pscustomobject]$Localization = (Get-SDLocalization)
+        [pscustomobject]$Localization = (Get-SDLocalization),
+
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
 
     )
 
     try {
-        $Html = Format-SDHtmlReport -Diagnostic $Diagnostic -Localization $Localization -ErrorAction Stop
+        $Html = Format-SDHtmlReport -Diagnostic $Diagnostic -Localization $Localization -Theme $Theme -ErrorAction Stop
     }
     catch {
         $Message = Get-SDLocalizedString -Key 'HtmlReport.Export.GenerationFailed' -Localization $Localization

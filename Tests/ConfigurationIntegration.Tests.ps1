@@ -1,4 +1,4 @@
-
+$ErrorActionPreference = "Stop"
 . "$PSScriptRoot\TestHelpers.ps1"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
@@ -62,6 +62,17 @@ function Invoke-SDIntegrationCLI {
         InternetPingCount = $null
         GatewayPingCount = $null
         DNSDomain = $null
+        InternetDestination = $null
+        InternetTimeout = $null
+        GatewayTimeout = $null
+        EventHours = $null
+        EventLogNames = $null
+        EventLevels = $null
+        MonitoredServices = $null
+        HtmlPath = $null
+        JsonPath = $null
+        TextPath = $null
+        Theme = $null
         Language = $null
         FallbackLanguage = $null
         ViewMode = $null
@@ -70,21 +81,46 @@ function Invoke-SDIntegrationCLI {
     }
 
     $Arguments = $Parameters.Clone()
-    $Arguments.OutputPath = $TemporaryRoot
 
     $ErrorMessage = $null
 
+    # A relative output path is resolved from the isolated temporary directory.
+    # Do not inject OutputPath, since that would hide the configured value.
+    Push-Location -LiteralPath $TemporaryRoot
     try {
         & $TemporaryCLI @Arguments | Out-Null
     }
     catch {
         $ErrorMessage = $_.Exception.Message
     }
+    finally {
+        Pop-Location
+    }
 
     return [PSCustomObject]@{
         State = $global:SDConfigurationIntegrationState
         ErrorMessage = $ErrorMessage
     }
+}
+
+function Get-SDIntegrationAnalysisResult {
+    param(
+        $Diagnostic,
+        [string]$Section,
+        [string]$ID,
+        [string]$Target
+    )
+
+    if ($null -eq $Diagnostic -or $null -eq $Diagnostic.Analysis) {
+        return
+    }
+
+    $Diagnostic.Analysis.$Section |
+        Where-Object {
+            $_.ID -eq $ID -and
+            (-not $Target -or $_.Target -eq $Target)
+        } |
+        Select-Object -First 1
 }
 
 try {
@@ -133,6 +169,8 @@ try {
 . "$PSScriptRoot\Core\Thresholds.ps1"
 . "$PSScriptRoot\Core\Summary.ps1"
 . "$PSScriptRoot\Core\Rules\Hardware.ps1"
+. "$PSScriptRoot\Core\Rules\Connectivity.ps1"
+. "$PSScriptRoot\Core\Rules\EventLogs.ps1"
 . "$PSScriptRoot\Core\Diagnostic.ps1"
 
 # --------------------------------------------------
@@ -188,7 +226,22 @@ function Get-SDHardwareInfo {
         AvailableMemory = $TotalMemory - $UsedMemory
         UsedMemory = $UsedMemory
         UsedMemoryPercentage = $Usage
-        Volumes = @()
+        Volumes = @(
+            [PSCustomObject]@{
+                VolumeLetter = 'C'
+                VolumeTotalSize = 100.0
+                VolumeRemainingSize = 25.0
+                VolumeUsedSpace = 75.0
+                VolumeFreeSpacePercent = 25.0
+            }
+            [PSCustomObject]@{
+                VolumeLetter = 'D'
+                VolumeTotalSize = 100.0
+                VolumeRemainingSize = 15.0
+                VolumeUsedSpace = 85.0
+                VolumeFreeSpacePercent = 15.0
+            }
+        )
     }
 }
 
@@ -203,40 +256,96 @@ function Get-SDNetworkInfo {
 }
 
 function Get-SDServiceInfo {
-    param($Localization)
+    [CmdletBinding()]
+    param(
+        $Localization,
+        [string[]]$MonitoredServices
+    )
+
+    $global:SDConfigurationIntegrationState.MonitoredServices = $MonitoredServices
 
     return [PSCustomObject]@{
         CollectionSucceed = $true
-        Services = @()
+        Services = @(
+            foreach ($ServiceName in $MonitoredServices) {
+                [PSCustomObject]@{
+                    ServiceName = $ServiceName
+                    ServiceExists = $true
+                    ServiceDisplayName = $ServiceName
+                    ServiceState = 'Running'
+                    ServiceStatus = 'OK'
+                    ServiceStartMode = 'Auto'
+                    ServiceProcessId = 1234
+                    ServiceExitCode = 0
+                }
+            }
+        )
     }
 }
 
 function Get-SDEventLogInfo {
-    param($Localization)
+    [CmdletBinding()]
+    param(
+        $Localization,
+        [int]$Hours,
+        [string[]]$LogNames,
+        [int[]]$Levels
+    )
+
+    $global:SDConfigurationIntegrationState.EventHours = $Hours
+    $global:SDConfigurationIntegrationState.EventLogNames = $LogNames
+    $global:SDConfigurationIntegrationState.EventLevels = $Levels
+
+    # Fixed fictitious records: two groups with five and six occurrences.
+    # The mock captures collector inputs; the real recurrence rule analyzes them.
+    $Events = @(
+        1..5 | ForEach-Object {
+            [PSCustomObject]@{
+                EventID = 100
+                EventProvider = 'Demo Provider'
+                EventLogName = 'Application'
+                EventLevel = 2
+            }
+        }
+        1..6 | ForEach-Object {
+            [PSCustomObject]@{
+                EventID = 101
+                EventProvider = 'Demo Provider'
+                EventLogName = 'Application'
+                EventLevel = 2
+            }
+        }
+    )
 
     return [PSCustomObject]@{
         CollectionSucceeded = $true
-        Hours = 24
-        StartTime = [datetime]'2026-01-01T00:00:00'
-        Events = @()
+        Hours = $Hours
+        LogNames = $LogNames
+        Levels = $Levels
+        StartTime = ([datetime]'2026-01-01T12:00:00').AddHours(-$Hours)
+        Events = $Events
     }
 }
 
 function Get-SDInternetConnectivity {
+    [CmdletBinding()]
     param(
         [string]$Destination,
-        [int]$PacketsSent = 2
+        [int]$PacketsSent,
+        [int]$Timeout
     )
 
     $global:SDConfigurationIntegrationState.InternetCalls++
     $global:SDConfigurationIntegrationState.InternetPingCount = $PacketsSent
+    $global:SDConfigurationIntegrationState.InternetDestination = $Destination
+    $global:SDConfigurationIntegrationState.InternetTimeout = $Timeout
 
     return [PSCustomObject]@{
-        Destination = '198.51.100.10'
+        Destination = $Destination
         CollectionSucceeded = $true
         PacketsSent = $PacketsSent
         PacketsReceived = $PacketsSent
-        AverageResponseTime = 20.0
+        AverageResponseTime = 200.0
         PacketLossPercentage = 0.0
         Reachable = $true
         ErrorMessage = $null
@@ -244,13 +353,16 @@ function Get-SDInternetConnectivity {
 }
 
 function Get-SDGatewayConnectivity {
+    [CmdletBinding()]
     param(
         $NetworkInfo,
-        [int]$PacketsSent = 2
+        [int]$PacketsSent,
+        [int]$Timeout
     )
 
     $global:SDConfigurationIntegrationState.GatewayCalls++
     $global:SDConfigurationIntegrationState.GatewayPingCount = $PacketsSent
+    $global:SDConfigurationIntegrationState.GatewayTimeout = $Timeout
 
     return [PSCustomObject]@{
         InterfaceName = 'Demo Ethernet'
@@ -258,7 +370,7 @@ function Get-SDGatewayConnectivity {
         CollectionSucceeded = $true
         PacketsSent = $PacketsSent
         PacketsReceived = $PacketsSent
-        AverageResponseTime = 1.0
+        AverageResponseTime = 75.0
         PacketLossPercentage = 0.0
         Reachable = $true
         ErrorMessage = $null
@@ -285,13 +397,9 @@ function Get-SDDNSConnectivity {
 # --------------------------------------------------
 # Simulated unrelated analysis functions
 #
-# Invoke-SDDiagnostic and Invoke-SDMemoryAnalysis
-# remain the real production functions.
+# Invoke-SDDiagnostic, memory/storage/latency/event analysis
+# and their rules remain real production functions.
 # --------------------------------------------------
-
-function Invoke-SDStorageAnalysis {
-    param($Hardware)
-}
 
 function Invoke-SDNetworkAnalysis {
     param($Network)
@@ -299,18 +407,6 @@ function Invoke-SDNetworkAnalysis {
 
 function Invoke-SDServiceAnalysis {
     param($Services)
-}
-
-function Invoke-SDEventLogAnalysis {
-    param($EventLogInfo)
-}
-
-function Invoke-SDConnectivityAnalysis {
-    param(
-        $GatewayConnectivity,
-        $InternetConnectivity,
-        $DNSConnectivity
-    )
 }
 
 # --------------------------------------------------
@@ -337,11 +433,15 @@ function Export-SDHtmlReport {
         $Diagnostic,
         $Path,
         $Localization,
-        [switch]$Open
+        [switch]$Open,
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
     )
 
     $global:SDConfigurationIntegrationState.HtmlCalls++
     $global:SDConfigurationIntegrationState.OpenReport = $Open.IsPresent
+    $global:SDConfigurationIntegrationState.HtmlPath = $Path
+    $global:SDConfigurationIntegrationState.Theme = $Theme
 }
 
 function Export-SDJsonReport {
@@ -353,6 +453,7 @@ function Export-SDJsonReport {
     )
 
     $global:SDConfigurationIntegrationState.JsonCalls++
+    $global:SDConfigurationIntegrationState.JsonPath = $Path
 }
 
 function Export-SDTextReport {
@@ -364,6 +465,7 @@ function Export-SDTextReport {
     )
 
     $global:SDConfigurationIntegrationState.TextCalls++
+    $global:SDConfigurationIntegrationState.TextPath = $Path
 }
 
 Export-ModuleMember -Function @(
@@ -407,10 +509,30 @@ Export-ModuleMember -Function @(
     Assert-SDConfigurationIntegration 'Default - DNS domain' 'example.com' $State.DNSDomain
     Assert-SDConfigurationIntegration 'Default - Internet ping count' 2 $State.InternetPingCount
     Assert-SDConfigurationIntegration 'Default - Gateway ping count' 2 $State.GatewayPingCount
-    Assert-SDConfigurationIntegration 'Default - Memory status at 90%' 'Warning' $State.Diagnostic.Analysis.Memory[0].Status
+    Assert-SDConfigurationIntegration 'Default - Memory status at 90%' 'Warning' (Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Memory -ID "MEMORY_USED").Status
     Assert-SDConfigurationIntegration 'Default - HTML exports' 0 $State.HtmlCalls
     Assert-SDConfigurationIntegration 'Default - JSON exports' 0 $State.JsonCalls
     Assert-SDConfigurationIntegration 'Default - Text exports' 0 $State.TextCalls
+    Assert-SDConfigurationIntegration 'Default - Internet destination' '1.1.1.1' $State.InternetDestination
+    Assert-SDConfigurationIntegration 'Default - Internet timeout' 1000 $State.InternetTimeout
+    Assert-SDConfigurationIntegration 'Default - Gateway timeout' 1000 $State.GatewayTimeout
+    Assert-SDConfigurationIntegration 'Default - Event hours' 24 $State.EventHours
+    Assert-SDConfigurationIntegration 'Default - Log names' 'System,Application' ($State.EventLogNames -join ',')
+    Assert-SDConfigurationIntegration 'Default - Event levels' '1,2' ($State.EventLevels -join ',')
+    Assert-SDConfigurationIntegration 'Default - Monitored services' 'Dhcp,Dnscache,Spooler,EventLog,wuauserv,WlanSvc,Winmgmt,BITS' ($State.MonitoredServices -join ',')
+
+    $DefaultStorage = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Storage -ID 'STORAGE_FREE_SPACE' -Target 'C:'
+    $DefaultLatency = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Connectivity -ID 'CONNECTIVITY_INTERNET_LATENCY'
+    $DefaultRecurring = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Event -ID 'EVENT_RECURRING_ERROR'
+
+    Assert-SDConfigurationIntegration 'Default - Storage warning threshold' ([double]20) $DefaultStorage.WarningThreshold
+    Assert-SDConfigurationIntegration 'Default - Storage error threshold' ([double]10) $DefaultStorage.ErrorThreshold
+    Assert-SDConfigurationIntegration 'Default - Storage C status' 'OK' $DefaultStorage.Status
+    Assert-SDConfigurationIntegration 'Default - Latency warning threshold' ([double]150) $DefaultLatency.WarningThreshold
+    Assert-SDConfigurationIntegration 'Default - Latency error threshold' ([double]500) $DefaultLatency.ErrorThreshold
+    Assert-SDConfigurationIntegration 'Default - Internet latency status' 'Warning' $DefaultLatency.Status
+    Assert-SDConfigurationIntegration 'Default - Recurrence threshold' 5 $DefaultRecurring.Threshold
+    Assert-SDConfigurationIntegration 'Default - Recurring groups' 2 $DefaultRecurring.Value
 
     # --------------------------------------------------
     # Scenario 2 - Custom configuration
@@ -426,13 +548,31 @@ Language = en-US
 WarningThreshold = 60
 ErrorThreshold = 85
 
+[Storage]
+WarningThreshold = 30
+ErrorThreshold = 20
+
 [Network]
+InternetDestination = 198.51.100.10
 DNSDomain = example.org
 PingCount = 5
+PingTimeout = 2400
+LatencyWarningThreshold = 50
+LatencyErrorThreshold = 150
+
+[EventLogs]
+Hours = 48
+LogNames = Application
+Levels = 2, 3
+RecurringEventThreshold = 6
+
+[Services]
+MonitoredServices = Spooler, BITS
 
 [Reporting]
 ViewMode = Summary
 OpenReport = true
+Theme = Dark
 "@
 
     Set-SDIntegrationConfiguration $CustomConfiguration
@@ -456,11 +596,38 @@ OpenReport = true
     Assert-SDConfigurationIntegration 'Custom - Internet collector calls' 1 $State.InternetCalls
     Assert-SDConfigurationIntegration 'Custom - Gateway collector calls' 1 $State.GatewayCalls
     Assert-SDConfigurationIntegration 'Custom - DNS collector calls' 1 $State.DNSCalls
-    Assert-SDConfigurationIntegration 'Custom - Memory status at 70%' 'Warning' $State.Diagnostic.Analysis.Memory[0].Status
+    Assert-SDConfigurationIntegration 'Custom - Memory status at 70%' 'Warning' (Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Memory -ID "MEMORY_USED").Status
     Assert-SDConfigurationIntegration 'Custom - HTML exports' 1 $State.HtmlCalls
     Assert-SDConfigurationIntegration 'Custom - JSON exports' 1 $State.JsonCalls
     Assert-SDConfigurationIntegration 'Custom - Text exports' 1 $State.TextCalls
     Assert-SDConfigurationIntegration 'Custom - Open HTML report' $true $State.OpenReport
+    Assert-SDConfigurationIntegration 'Custom - Internet destination' '198.51.100.10' $State.InternetDestination
+    Assert-SDConfigurationIntegration 'Custom - Internet timeout' 2400 $State.InternetTimeout
+    Assert-SDConfigurationIntegration 'Custom - Gateway timeout' 2400 $State.GatewayTimeout
+    Assert-SDConfigurationIntegration 'Custom - Event hours' 48 $State.EventHours
+    Assert-SDConfigurationIntegration 'Custom - Log names' 'Application' ($State.EventLogNames -join ',')
+    Assert-SDConfigurationIntegration 'Custom - Event levels' '2,3' ($State.EventLevels -join ',')
+    Assert-SDConfigurationIntegration 'Custom - Monitored services' 'Spooler,BITS' ($State.MonitoredServices -join ',')
+    Assert-SDConfigurationIntegration 'Custom - HTML theme' 'Dark' $State.Theme
+
+    $CustomStorageC = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Storage -ID 'STORAGE_FREE_SPACE' -Target 'C:'
+    $CustomStorageD = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Storage -ID 'STORAGE_FREE_SPACE' -Target 'D:'
+    $CustomGatewayLatency = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Connectivity -ID 'CONNECTIVITY_GATEWAY_LATENCY'
+    $CustomInternetLatency = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Connectivity -ID 'CONNECTIVITY_INTERNET_LATENCY'
+    $CustomRecurring = Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Event -ID 'EVENT_RECURRING_ERROR'
+
+    Assert-SDConfigurationIntegration 'Custom - Storage warning threshold' ([double]30) $CustomStorageC.WarningThreshold
+    Assert-SDConfigurationIntegration 'Custom - Storage error threshold' ([double]20) $CustomStorageC.ErrorThreshold
+    Assert-SDConfigurationIntegration 'Custom - Storage C status' 'Warning' $CustomStorageC.Status
+    Assert-SDConfigurationIntegration 'Custom - Storage D status' 'Error' $CustomStorageD.Status
+    Assert-SDConfigurationIntegration 'Custom - Gateway latency warning threshold' ([double]50) $CustomGatewayLatency.WarningThreshold
+    Assert-SDConfigurationIntegration 'Custom - Gateway latency error threshold' ([double]150) $CustomGatewayLatency.ErrorThreshold
+    Assert-SDConfigurationIntegration 'Custom - Gateway latency status' 'Warning' $CustomGatewayLatency.Status
+    Assert-SDConfigurationIntegration 'Custom - Internet latency warning threshold' ([double]50) $CustomInternetLatency.WarningThreshold
+    Assert-SDConfigurationIntegration 'Custom - Internet latency error threshold' ([double]150) $CustomInternetLatency.ErrorThreshold
+    Assert-SDConfigurationIntegration 'Custom - Internet latency status' 'Error' $CustomInternetLatency.Status
+    Assert-SDConfigurationIntegration 'Custom - Recurrence threshold' 6 $CustomRecurring.Threshold
+    Assert-SDConfigurationIntegration 'Custom - Recurring groups' 1 $CustomRecurring.Value
 
     # --------------------------------------------------
     # Scenario 3 - Memory threshold boundaries
@@ -490,7 +657,7 @@ OpenReport = true
         Assert-SDConfigurationIntegration `
             "Memory $($Case.Usage)% - Status" `
             $Case.Expected `
-            $Run.State.Diagnostic.Analysis.Memory[0].Status
+            (Get-SDIntegrationAnalysisResult -Diagnostic $Run.State.Diagnostic -Section Memory -ID "MEMORY_USED").Status
     }
 
     # --------------------------------------------------
@@ -649,8 +816,11 @@ PingCount = 7
     Assert-SDConfigurationIntegration 'Partial - Default DNS domain' 'example.com' $State.DNSDomain
     Assert-SDConfigurationIntegration 'Partial - Internet ping count' 7 $State.InternetPingCount
     Assert-SDConfigurationIntegration 'Partial - Gateway ping count' 7 $State.GatewayPingCount
-    Assert-SDConfigurationIntegration 'Partial - Default memory thresholds' 'Warning' $State.Diagnostic.Analysis.Memory[0].Status
+    Assert-SDConfigurationIntegration 'Partial - Default memory thresholds' 'Warning' (Get-SDIntegrationAnalysisResult -Diagnostic $State.Diagnostic -Section Memory -ID "MEMORY_USED").Status
     Assert-SDConfigurationIntegration 'Partial - Default report opening' $false $State.OpenReport
+    Assert-SDConfigurationIntegration 'Partial - Default theme' 'Auto' $State.Theme
+    Assert-SDConfigurationIntegration 'Partial - Default ping timeout' 1000 $State.InternetTimeout
+    Assert-SDConfigurationIntegration 'Partial - Default event hours' 24 $State.EventHours
 
     # Explicit true overrides the default false value.
 
@@ -746,6 +916,42 @@ Language = $Language
         @{
             Name = 'Ping count above maximum'
             Content = "[Network]`nPingCount = 11"
+        }
+        @{
+            Name = 'Reversed storage thresholds'
+            Content = "[Storage]`nWarningThreshold = 5`nErrorThreshold = 10"
+        }
+        @{
+            Name = 'Equal latency thresholds'
+            Content = "[Network]`nLatencyWarningThreshold = 500`nLatencyErrorThreshold = 500"
+        }
+        @{
+            Name = 'Invalid ping timeout'
+            Content = "[Network]`nPingTimeout = 99"
+        }
+        @{
+            Name = 'Invalid event hours'
+            Content = "[EventLogs]`nHours = 169"
+        }
+        @{
+            Name = 'Invalid event level'
+            Content = "[EventLogs]`nLevels = 1, 6"
+        }
+        @{
+            Name = 'Empty monitored services'
+            Content = "[Services]`nMonitoredServices ="
+        }
+        @{
+            Name = 'Invalid recurrence threshold'
+            Content = "[EventLogs]`nRecurringEventThreshold = 1"
+        }
+        @{
+            Name = 'Invalid report theme'
+            Content = "[Reporting]`nTheme = Invalid"
+        }
+        @{
+            Name = 'Invalid output format list'
+            Content = "[Reporting]`nOutputFormats = Html, Invalid"
         }
         @{
             Name = 'Invalid view mode'
@@ -850,7 +1056,7 @@ Language = en-US
     Assert-SDConfigurationIntegration `
         'Direct module - Memory status' `
         'Error' `
-        $Diagnostic.Analysis.Memory[0].Status
+        (Get-SDIntegrationAnalysisResult -Diagnostic $Diagnostic -Section Memory -ID "MEMORY_USED").Status
 
     Assert-SDConfigurationIntegration `
         'Direct module - DNS domain' `
@@ -877,13 +1083,33 @@ Language = en-US
             WarningThreshold = 90.0
             ErrorThreshold = 99.0
         }
+        Storage = @{
+            WarningThreshold = 40.0
+            ErrorThreshold = 30.0
+        }
         Network = @{
+            InternetDestination = '203.0.113.10'
             DNSDomain = 'example.net'
             PingCount = 3
+            PingTimeout = 3200
+            LatencyWarningThreshold = 250.0
+            LatencyErrorThreshold = 400.0
+        }
+        EventLogs = @{
+            Hours = 12
+            LogNames = [string[]]@('System')
+            Levels = [int[]]@(1)
+            RecurringEventThreshold = 7
+        }
+        Services = @{
+            MonitoredServices = [string[]]@('BITS')
         }
         Reporting = @{
             ViewMode = 'Detailed'
             OpenReport = $false
+            OutputPath = '.'
+            OutputFormats = [string[]]@()
+            Theme = 'Light'
         }
     }
 
@@ -894,7 +1120,7 @@ Language = en-US
     Assert-SDConfigurationIntegration `
         'Direct module override - Memory status' `
         'OK' `
-        $Diagnostic.Analysis.Memory[0].Status
+        (Get-SDIntegrationAnalysisResult -Diagnostic $Diagnostic -Section Memory -ID "MEMORY_USED").Status
 
     Assert-SDConfigurationIntegration `
         'Direct module override - DNS domain' `
@@ -910,6 +1136,110 @@ Language = en-US
         'Direct module override - Gateway ping count' `
         3 `
         $global:SDConfigurationIntegrationState.GatewayPingCount
+
+    $ExplicitState = $global:SDConfigurationIntegrationState
+    Assert-SDConfigurationIntegration 'Direct module override - Internet destination' '203.0.113.10' $ExplicitState.InternetDestination
+    Assert-SDConfigurationIntegration 'Direct module override - Internet timeout' 3200 $ExplicitState.InternetTimeout
+    Assert-SDConfigurationIntegration 'Direct module override - Gateway timeout' 3200 $ExplicitState.GatewayTimeout
+    Assert-SDConfigurationIntegration 'Direct module override - Event hours' 12 $ExplicitState.EventHours
+    Assert-SDConfigurationIntegration 'Direct module override - Log names' 'System' ($ExplicitState.EventLogNames -join ',')
+    Assert-SDConfigurationIntegration 'Direct module override - Event levels' '1' ($ExplicitState.EventLevels -join ',')
+    Assert-SDConfigurationIntegration 'Direct module override - Monitored services' 'BITS' ($ExplicitState.MonitoredServices -join ',')
+
+    $ExplicitStorage = Get-SDIntegrationAnalysisResult -Diagnostic $Diagnostic -Section Storage -ID 'STORAGE_FREE_SPACE' -Target 'C:'
+    $ExplicitLatency = Get-SDIntegrationAnalysisResult -Diagnostic $Diagnostic -Section Connectivity -ID 'CONNECTIVITY_INTERNET_LATENCY'
+    $ExplicitRecurring = Get-SDIntegrationAnalysisResult -Diagnostic $Diagnostic -Section Event -ID 'EVENT_RECURRING_ERROR'
+
+    Assert-SDConfigurationIntegration 'Direct module override - Storage status' 'Error' $ExplicitStorage.Status
+    Assert-SDConfigurationIntegration 'Direct module override - Latency status' 'OK' $ExplicitLatency.Status
+    Assert-SDConfigurationIntegration 'Direct module override - Recurrence threshold' 7 $ExplicitRecurring.Threshold
+    Assert-SDConfigurationIntegration 'Direct module override - Recurrence status' 'OK' $ExplicitRecurring.Status
+
+    # --------------------------------------------------
+    # Scenario 13 - Configured output formats, path and theme
+    # --------------------------------------------------
+
+    Write-Host "`n[TEST] Configured reporting" -ForegroundColor Cyan
+
+    $ConfiguredOutputPath = Join-Path $TemporaryRoot 'configured reports'
+    $ExplicitOutputPath = Join-Path $TemporaryRoot 'explicit reports'
+
+    Set-SDIntegrationConfiguration @"
+[General]
+Language = en-US
+
+[Reporting]
+OutputFormats = Html, Json
+OutputPath = $ConfiguredOutputPath
+OpenReport = true
+Theme = Light
+"@
+
+    $Run = Invoke-SDIntegrationCLI
+    $State = $Run.State
+
+    Assert-SDConfigurationIntegration 'Configured exports - No error' $null $Run.ErrorMessage
+    Assert-SDConfigurationIntegration 'Configured exports - HTML export' 1 $State.HtmlCalls
+    Assert-SDConfigurationIntegration 'Configured exports - JSON export' 1 $State.JsonCalls
+    Assert-SDConfigurationIntegration 'Configured exports - No text export' 0 $State.TextCalls
+    Assert-SDConfigurationIntegration 'Configured exports - HTML opening' $true $State.OpenReport
+    Assert-SDConfigurationIntegration 'Configured exports - Light theme' 'Light' $State.Theme
+    Assert-SDConfigurationIntegration 'Configured exports - Directory created' $true (Test-Path -LiteralPath $ConfiguredOutputPath -PathType Container)
+    Assert-SDConfigurationIntegration 'Configured exports - HTML output directory' $ConfiguredOutputPath $(if ($State.HtmlPath) { Split-Path -Parent $State.HtmlPath })
+    Assert-SDConfigurationIntegration 'Configured exports - JSON output directory' $ConfiguredOutputPath $(if ($State.JsonPath) { Split-Path -Parent $State.JsonPath })
+
+    $Run = Invoke-SDIntegrationCLI -Parameters @{
+        OutputFormat = @('Txt')
+        OutputPath = $ExplicitOutputPath
+    }
+
+    $State = $Run.State
+
+    Assert-SDConfigurationIntegration 'Explicit path and formats - No error' $null $Run.ErrorMessage
+    Assert-SDConfigurationIntegration 'Explicit path and formats - No HTML export' 0 $State.HtmlCalls
+    Assert-SDConfigurationIntegration 'Explicit path and formats - No JSON export' 0 $State.JsonCalls
+    Assert-SDConfigurationIntegration 'Explicit path and formats - Text export' 1 $State.TextCalls
+    Assert-SDConfigurationIntegration 'Explicit path and formats - Text directory' $ExplicitOutputPath $(if ($State.TextPath) { Split-Path -Parent $State.TextPath })
+    Assert-SDConfigurationIntegration 'Explicit path and formats - Directory created' $true (Test-Path -LiteralPath $ExplicitOutputPath -PathType Container)
+
+    $Run = Invoke-SDIntegrationCLI -Parameters @{
+        OpenReport = $false
+    }
+
+    Assert-SDConfigurationIntegration 'Configured formats and explicit false - No error' $null $Run.ErrorMessage
+    Assert-SDConfigurationIntegration 'Configured formats and explicit false - HTML export' 1 $Run.State.HtmlCalls
+    Assert-SDConfigurationIntegration 'Configured formats and explicit false - Opening disabled' $false $Run.State.OpenReport
+
+    $UnusedPath = Join-Path $TemporaryRoot 'unused reports'
+    Set-SDIntegrationConfiguration @"
+[Reporting]
+OutputFormats =
+OutputPath = $UnusedPath
+OpenReport = true
+Theme = Dark
+"@
+
+    $Run = Invoke-SDIntegrationCLI
+    Assert-SDConfigurationIntegration 'Empty configured formats - No error' $null $Run.ErrorMessage
+    Assert-SDConfigurationIntegration 'Empty configured formats - No HTML export' 0 $Run.State.HtmlCalls
+    Assert-SDConfigurationIntegration 'Empty configured formats - No JSON export' 0 $Run.State.JsonCalls
+    Assert-SDConfigurationIntegration 'Empty configured formats - No text export' 0 $Run.State.TextCalls
+    Assert-SDConfigurationIntegration 'Empty configured formats - No directory created' $false (Test-Path -LiteralPath $UnusedPath)
+
+    foreach ($Theme in @('Auto', 'Light', 'Dark')) {
+        Set-SDIntegrationConfiguration @"
+[Reporting]
+OutputFormats = Html
+OutputPath = $ConfiguredOutputPath
+Theme = $Theme
+"@
+
+        $Run = Invoke-SDIntegrationCLI
+
+        Assert-SDConfigurationIntegration "Configured $Theme theme - No error" $null $Run.ErrorMessage
+        Assert-SDConfigurationIntegration "Configured $Theme theme - HTML export" 1 $Run.State.HtmlCalls
+        Assert-SDConfigurationIntegration "Configured $Theme theme - Theme forwarded" $Theme $Run.State.Theme
+    }
 }
 finally {
     Get-Module SupportDiagnostic |

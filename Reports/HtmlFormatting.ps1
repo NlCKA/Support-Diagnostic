@@ -2,7 +2,9 @@
     param (
         [parameter(Mandatory=$true)]
         [PSCustomObject]$Diagnostic,
-        [PSCustomObject]$Localization = (Get-SDLocalization)
+        [PSCustomObject]$Localization = (Get-SDLocalization),
+        [ValidateSet('Auto', 'Light', 'Dark')]
+        [string]$Theme = 'Auto'
     )
     $HtmlPath = Join-Path -Path $PSScriptRoot -ChildPath 'Templates\index.html'             # Get template file path
 
@@ -57,6 +59,7 @@
         '{{SUMMARY_SKIPPED_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Skipped -UnitKey 'Units.SkippedCheck' -Localization $Localization)
         '{{SUMMARY_UNKNOWN_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Unknown -UnitKey 'Units.UnknownCheck' -Localization $Localization)
         '{{SUMMARY_INFO_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Info -UnitKey 'Units.Information' -Localization $Localization)
+        '{{REPORT_THEME}}' = $Theme.ToLowerInvariant()
     }
 
     $Replacements += (Get-SDHtmlHardwareOverview -Diagnostic $Diagnostic -Localization $Localization)
