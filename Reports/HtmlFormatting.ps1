@@ -60,6 +60,7 @@
         '{{SUMMARY_UNKNOWN_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Unknown -UnitKey 'Units.UnknownCheck' -Localization $Localization)
         '{{SUMMARY_INFO_TEXT}}' = (Format-SDCount -Value $Diagnostic.Summary.Info -UnitKey 'Units.Information' -Localization $Localization)
         '{{REPORT_THEME}}' = $Theme.ToLowerInvariant()
+        '{{REPORT_VERSION}}' = (Get-SDVersion)
     }
 
     $Replacements += (Get-SDHtmlHardwareOverview -Diagnostic $Diagnostic -Localization $Localization)

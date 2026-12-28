@@ -5,6 +5,7 @@
 . "$PSScriptRoot\..\Output\Grouping.ps1"
 . "$PSScriptRoot\..\Output\ConsoleWriter.ps1"
 . "$PSScriptRoot\..\Output\Console.ps1"
+. "$PSScriptRoot\..\Core\Version.ps1"
 
 $French = Get-SDLocalization -Language "fr-FR"
 $English = Get-SDLocalization -Language "en-US"

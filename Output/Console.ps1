@@ -9,7 +9,7 @@
 
     $UpTime = Format-SDDuration -Value $Diagnostic.System.UpTime -Localization $Localization
 
-    Write-Host("SUPPORT DIAGNOSTIC — V1")
+    Write-Host "SUPPORT DIAGNOSTIC — v$(Get-SDVersion)"
     Write-Host("─────────────────────────────────")
 
     Write-Host "`n[$(Get-SDLocalizedString -Key 'Console.Sections.Summary' -Localization $Localization)]"

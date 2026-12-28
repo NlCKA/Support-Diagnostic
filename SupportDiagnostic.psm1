@@ -14,6 +14,7 @@ foreach ($Rule in $Rules) {
 # Load diagnostic engine
 . "$PSScriptRoot\Core\Diagnostic.ps1"
 . "$PSScriptRoot\Core\Result.ps1"
+. "$PSScriptRoot\Core\Version.ps1"
 
 # Load output components
 . "$PSScriptRoot\Output\Formatting.ps1" 
